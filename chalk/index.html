@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>粉筆行書練習板</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+/* VOICE: 安靜、像教室後面的一塊練習小黑板，鼓勵而不說教
+   IDEA: 一塊有木框和粉筆槽的小黑板，旁邊夾著老師的訣竅卡
+   PICTURE: 黑板本身就是主畫面，米字格、粉筆字、範字疊影
+   COLOUR and TYPE: 黑板綠＋木框棕＋粉筆黃；標題霞鶩文楷，內文系統黑體
+   LAYOUT: 手機：標題→黑板→工具→選字→訣竅；寬螢幕：黑板左、工具與訣竅右 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f0e6,#141b17);--ink:light-dark(#22261f,#e9ece4);--soft:light-dark(#5d6459,#a9b2a5);
+--card:light-dark(#fffdf7,#1d2620);--line:light-dark(#ddd6c4,#2f3b33);
+--board:#2c4a3a;--board2:#24402f;--wood:#8b5a32;--chalk:#f6f3e8;--yellow:#f2d14b;--red:#ff6b5e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,.kai{font-family:"LXGW WenKai TC","BiauKai","DFKai-SB",serif}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:24px;margin:0 0 12px}
+h3{font-size:19px;margin:0 0 6px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(4vw,14px) 48px}
+header p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.main{display:grid;gap:22px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,560px) minmax(0,1fr);align-items:start}}
+/* board */
+.frame{background:linear-gradient(160deg,#9b6a3e,#74482a);padding:12px 12px 0;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+.board{position:relative;aspect-ratio:1/1;width:100%;background:radial-gradient(120% 90% at 30% 20%,#356047,var(--board) 55%,var(--board2));border-radius:6px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.board>*{position:absolute;inset:0;width:100%;height:100%}
+#grid line{stroke:rgba(255,255,255,.22);stroke-width:2}
+#grid .d{stroke-dasharray:10 10}
+@font-face{font-family:HanWangXing;src:url(xingshu.woff2) format('woff2');font-display:swap}
+.xing{font-family:HanWangXing,"LXGW WenKai TC",serif}
+#tpl text,#cmp text{font-family:HanWangXing,"LXGW WenKai TC",serif}
+#tpl text.kai,#cmp text.kai{font-family:"LXGW WenKai TC",serif}
+#ink{z-index:3}
+#hw{z-index:4;display:none}
+#cmp{z-index:5;pointer-events:none}
+.tray{height:22px;margin:0 -12px;background:linear-gradient(#a8763f,#6e4426);border-radius:0 0 14px 14px;position:relative}
+.tray i{position:absolute;top:6px;height:8px;border-radius:4px;background:#fbf8ee}
+.tray i:nth-child(1){left:16%;width:46px}.tray i:nth-child(2){left:30%;width:28px;background:var(--yellow)}
+.hint{position:absolute;left:0;right:0;bottom:10px;height:auto;inset:auto 0 10px 0;text-align:center;color:rgba(255,255,255,.6);font-size:14px;z-index:6;pointer-events:none;transition:opacity .4s}
+.status{min-height:26px;margin:12px 2px 0;font-size:15px;color:var(--soft)}
+.status b{color:var(--ink)}
+/* controls */
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px}
+.tabs button{border:0;background:none;border-radius:9px;min-height:44px;font:inherit;font-size:15px;color:var(--soft);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--board);color:#fff;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.btn.main-b{background:var(--yellow);border-color:#d9b52e;color:#2b2610;font-weight:600}
+.btn[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;min-height:40px;padding:0 12px;font:inherit;font-size:14px;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+label.sm{font-size:14px;color:var(--soft);display:flex;align-items:center;gap:6px}
+input[type=range]{width:110px;accent-color:var(--board)}
+/* side panel */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel+.panel{margin-top:16px}
+.cur{display:flex;gap:14px;align-items:center}
+.big{font-family:"LXGW WenKai TC",serif;font-size:64px;line-height:1;width:84px;height:84px;display:grid;place-items:center;background:var(--board);color:var(--chalk);border-radius:10px;flex:none}
+.cur .meta{font-size:14px;color:var(--soft)}
+.nav{display:flex;gap:8px;margin-left:auto}
+.nav .btn{padding:0 14px;font-size:20px}
+.groups{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:14px 0 8px}
+.groups button{flex:none;min-height:38px;padding:0 12px;border-radius:19px;border:1px solid var(--line);background:none;color:var(--soft);font:inherit;font-size:14px;cursor:pointer}
+.groups button[aria-pressed=true]{background:var(--board);color:#fff;border-color:var(--board)}
+.chars{display:flex;flex-wrap:wrap;gap:6px}
+.chars button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font-family:"LXGW WenKai TC",serif;font-size:24px;cursor:pointer}
+.chars button[aria-current=true]{background:var(--yellow);border-color:#d9b52e;color:#2b2610}
+.custom{display:flex;gap:8px;margin-top:12px}
+.custom input{flex:1;min-height:44px;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.tip{border-left:0;background:var(--board);color:var(--chalk);border-radius:14px;padding:16px 18px}
+.tip h3{color:var(--yellow)}
+.tip p{margin:0;font-size:16px}
+.book{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.book figure{margin:0;flex:none;text-align:center;font-size:12px;color:var(--soft)}
+.book img{width:84px;height:84px;border-radius:8px;display:block;border:2px solid transparent}
+.book .del{border:0;background:none;color:var(--soft);font-size:12px;cursor:pointer;min-height:28px}
+.empty{color:var(--soft);font-size:14px;margin:0}
+.note{font-size:13px;color:var(--soft);margin:10px 0 0}
+/* tips */
+.tips{margin-top:40px}
+.tips>p{color:var(--soft);margin:-4px 0 14px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 16px}
+details[open]{padding-bottom:12px}
+summary{cursor:pointer;min-height:52px;display:flex;align-items:center;gap:10px;font-family:"LXGW WenKai TC",serif;font-size:19px;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:10px;height:10px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(-45deg);transition:transform .2s;flex:none}
+details[open] summary::before{transform:rotate(45deg)}
+details ul{margin:0;padding-left:1.2em}
+details li{margin:6px 0}
+details li b{color:var(--board)}
+:root[data-theme=dark] details li b{color:var(--yellow)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) details li b{color:var(--yellow)}}
+footer{margin-top:32px;font-size:13px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>粉筆行書練習板</h1>
+  <p>用手指在黑板上寫，看筆順、描字、臨寫，再疊上範字自己比對。</p>
+</header>
+
+<div class="main">
+  <section aria-label="練習黑板">
+    <div class="frame">
+      <div class="board" id="board">
+        <svg id="grid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <svg id="tpl" viewBox="0 0 1024 1024" aria-hidden="true"></svg>
+        <canvas id="ink" aria-label="手寫區"></canvas>
+        <div id="hw"></div>
+        <svg id="cmp" viewBox="0 0 1024 1024" aria-hidden="true"></svg>
+        <div class="hint" id="hint">用手指在這裡寫字</div>
+      </div>
+      <div class="tray" aria-hidden="true"><i></i><i></i></div>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+
+    <div class="tabs" role="group" aria-label="練習模式" style="margin-top:12px">
+      <button data-mode="anim" aria-pressed="false">看筆順</button>
+      <button data-mode="trace" aria-pressed="true">描字</button>
+      <button data-mode="copy" aria-pressed="false">臨寫</button>
+      <button data-mode="quiz" aria-pressed="false">筆順測驗</button>
+    </div>
+
+    <div class="row" id="writeTools">
+      <button class="btn" id="undo">復原</button>
+      <button class="btn" id="clear">清除</button>
+      <button class="btn" id="cmpBtn" aria-pressed="false">疊上範字比對</button>
+      <button class="btn main-b" id="save">存入練習簿</button>
+    </div>
+    <div class="row" id="animTools" hidden>
+      <button class="btn main-b" id="play">播放筆順</button>
+      <button class="btn" id="step">下一筆</button>
+      <label class="sm">速度 <input type="range" id="speed" min="0.3" max="2.5" step="0.1" value="1"></label>
+    </div>
+    <div class="row" id="quizTools" hidden>
+      <button class="btn main-b" id="requiz">重新測驗</button>
+    </div>
+    <div class="row" id="styleRow">
+      <span class="seg" role="group" aria-label="範字字體">
+        <button data-style="xing" aria-pressed="true">行書範字</button>
+        <button data-style="kai" aria-pressed="false">楷書範字</button>
+      </span>
+    </div>
+    <div class="row">
+      <span class="seg" role="group" aria-label="格線">
+        <button data-grid="mi" aria-pressed="true">米字格</button>
+        <button data-grid="tian" aria-pressed="false">田字格</button>
+        <button data-grid="none" aria-pressed="false">無格</button>
+      </span>
+      <label class="sm">粉筆粗細 <input type="range" id="width" min="0.5" max="1.8" step="0.1" value="1"></label>
+    </div>
+  </section>
+
+  <aside>
+    <div class="panel">
+      <div class="cur">
+        <div class="big xing" id="bigChar">河</div>
+        <div>
+          <div class="kai" style="font-size:20px;font-weight:700" id="curTitle">河</div>
+          <div class="meta" id="curMeta"></div>
+        </div>
+        <div class="nav">
+          <button class="btn" id="prev" aria-label="上一個字">‹</button>
+          <button class="btn" id="next" aria-label="下一個字">›</button>
+        </div>
+      </div>
+      <div class="groups" id="groups" role="group" aria-label="字組"></div>
+      <div class="chars" id="chars"></div>
+      <form class="custom" id="customForm">
+        <input id="customIn" placeholder="輸入想練的字或句子" maxlength="40" aria-label="自訂練習字">
+        <button class="btn" type="submit">練這些</button>
+      </form>
+      <p class="note">描字、臨寫比對可切換行書或楷書範字；筆順動畫與測驗是楷書骨架，依開源字庫資料，少數字的筆順可能和教育部標準不同，請以課本為準。字庫沒有的字仍可描字、臨寫和比對。</p>
+    </div>
+
+    <div class="panel tip">
+      <h3 id="tipTitle">行書訣竅</h3>
+      <p id="tipText"></p>
+    </div>
+
+    <div class="panel">
+      <h3>練習簿：<span id="bookChar" class="kai">河</span></h3>
+      <div class="book" id="book"></div>
+      <p class="note">只存在這支手機的瀏覽器裡。存幾次之後左右滑動，就能看出自己有沒有進步。</p>
+    </div>
+  </aside>
+</div>
+
+<section class="tips" aria-labelledby="tipsH">
+  <h2 id="tipsH">板書行書技巧總整理</h2>
+  <p>照片裡這種「楷書骨架＋輕度連筆」寫得快，學生又看得懂。點開各張卡片看重點。</p>
+  <div class="cards" id="cards"></div>
+</section>
+
+<footer>園藝與休閒學程・蔡易霖老師。範例句〈荷塘月色〉取自朱自清散文。筆順資料：Make Me a Hanzi／Hanzi Writer（開源）。行書範字：王漢宗中行書繁（王漢宗教授捐贈，GNU GPL v2 授權，<a href="LICENSE-font.txt">授權全文</a>、<a href="https://github.com/rschiang/wangfonts">字型原始檔</a>）。</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const GROUPS=[
+ {name:'行書偏旁',chars:'河海流洗花草茶葉說請語課紅給級紗問開關間銀鐵錢'},
+ {name:'橫畫練習',chars:'三王書春年生天目日'},
+ {name:'板書常用',chars:'今天作業學生老師題目重點報告考試答案注意同時期'},
+ {name:'園藝科',chars:'園藝植物種子葉肥土壤花草實習'},
+ {name:'荷塘月色',chars:'月光如流水一般靜地寫在這片葉子和花上薄的霧浮起在荷塘裡'},
+ {name:'自訂',chars:''}
+];
+const TIPS=[
+ {k:'河海港流洗浮',t:'三點水',p:'寫成「點、點、提」連成一條往右上甩的弧：第二點順勢往下拉，筆不離板直接挑出提。三點的位置靠左、排成一條斜線。'},
+ {k:'花草茶藝薄荷葉',t:'草字頭',p:'左右兩個豎縮成「兩點」，橫一筆帶過，整個草字頭寫得扁而寬，讓下面的部件有空間。'},
+ {k:'說請語課',t:'言字旁',p:'首點直接連到第一橫，下面兩橫可以連成一筆，「口」寫小。整個偏旁窄長，右邊才寫得開。'},
+ {k:'紅給級紗',t:'絞絲旁',p:'上面兩個撇折連成一個 Z 字形，底下三點縮成一個由左往右上的提，一筆就完成偏旁。'},
+ {k:'問開關間',t:'門字框',p:'左邊的豎往下時順勢帶出內部筆勢，右邊橫折鉤一筆到底；門內的字寫小、往上靠，不要塞滿。'},
+ {k:'銀鐵錢',t:'金字旁',p:'偏旁寫窄，最後一橫改成往右上的提，接到右邊的字。上面人字頭的撇捺收短。'},
+ {k:'三王書春年生',t:'多橫的字',p:'每一橫都微微左低右高（約 5 度），長短要有變化，主橫最長；橫和橫之間的距離要平均，字才穩。'},
+ {k:'天目日',t:'口形的轉角',p:'轉折處改成圓轉，筆不停頓；框寫得略窄、略長，橫畫一樣保持往右上微斜。'},
+ {k:'月光如流水一般靜地寫在這片子和上的起裡塘',t:'寫一整句',p:'字距緊、行距寬，每個字的重心排在同一條隱形線上；重複的字可以用「々」，連筆只連順路的地方。'}
+];
+const GENERAL={t:'先求穩、再求連',p:'先用楷書骨架把字寫正，再只把「順路」的筆畫連起來。橫畫微微往右上，起筆收筆稍微用力，中段放輕，粉筆字就會有骨力。'};
+const CARDS=[
+ {t:'一、先看懂範例好看在哪',li:['<b>橫畫微微左低右高</b>：每一橫往右上斜一點，字就有精神。','<b>重心一致、大小統一</b>：每行字排在同一條隱形線上，整面黑板就整齊。','<b>只連順路的筆畫</b>：三點水寫成一點一提、言字旁點橫連寫、重複字用「々」，其他筆畫大多還是分開的。','<b>字距緊、行距寬</b>：版面看起來舒服的關鍵。']},
+ {t:'二、行書的基本規律',li:['<b>點畫連寫</b>：三點水、草字頭（兩點＋一橫）、四點底寫成一條帶波的橫。','<b>方折改圓轉</b>：口、日、月的轉角稍圓，筆不用停。','<b>筆順微調</b>：王字旁、木字旁最後一筆改成挑，方便連到右邊。','<b>偏旁簡化</b>：糸、門、言、金有固定的行書寫法，學會一個旁就能套用到幾百個字。','照片是簡體字，很多簡體字本來就來自行草；寫繁體時參考它的筆勢和連法，字形照繁體寫。']},
+ {t:'三、粉筆技巧',li:['<b>粉筆折一半</b>用，好控制也不易斷。','<b>握法</b>：拇指、食指、中指捏在離尖端約 1 公分處，粉筆和黑板約成 45 度。','<b>邊寫邊轉粉筆</b>：每寫幾個字轉一下，筆尖保持銳利，線條才有粗細變化。','<b>有輕有重</b>：起筆、收筆稍壓，中段放輕，這就是字有骨力的祕密。','<b>用手臂帶動</b>：字寫在肩膀到眼睛的高度，人跟著字往右移。','站在字的側邊寫，學生才看得到書寫過程。']},
+ {t:'四、練習方法',li:['<b>先紙後板</b>：選一本繁體硬筆行書字帖，每天臨 10～15 分鐘。','<b>從常用字開始</b>：把上課最常寫的 30～50 個字挑出來重點練（這個網頁的「板書常用」「園藝科」就是起點）。','<b>上黑板模擬</b>：下課後挑一段課文或詩，寫 3～5 行。','<b>拍照檢討</b>：退到教室最後面拍照，看每行有沒有歪、字有沒有忽大忽小、後排看不看得清楚。','<b>打隱形格</b>：剛開始用尺淡淡畫直線，或用磁鐵壓紙條當基準，手感穩了再拿掉。']},
+ {t:'五、常見地雷',li:['<b>連太多變潦草</b>：考試重點、作業說明，寧可少連一點寫清楚。','<b>字太小</b>：教室後排大約要每字 8～10 公分以上才看得清楚。','<b>越寫越斜、越寫越小</b>：每寫完一行，退一步看一下再繼續。']},
+ {t:'六、用這個網頁練的建議流程',li:['<b>看筆順</b>：先看 1～2 次動畫，注意哪幾筆可以連。','<b>描字</b>：選「行書範字」，沿著淡淡的範字寫 3 次，感受連筆的走向和比例；覺得太難就先切「楷書範字」。','<b>臨寫</b>：關掉範字自己寫，寫完按「疊上範字比對」，紅色就是範字，看哪裡偏大、偏斜。','<b>筆順測驗</b>：確認筆順真的記住了。','<b>存入練習簿</b>：每週同一個字存一次，左右滑就看得到進步。','每天 5 個字、10 分鐘，比一次練一小時有效。']}
+];
+
+let style='xing', DATA={}, list=[...GROUPS[0].chars], gi=0, idx=0, mode='trace', gridType='mi', cmpOn=false, writer=null, stepI=0;
+const board=$('#board'), cv=$('#ink'), ctx=cv.getContext('2d');
+let strokes=[], cur=null, dpr=1, W=0;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+
+/* grid */
+function drawGrid(){
+  const g=$('#grid');let h='';
+  if(gridType!=='none'){h+='<line class="d" x1="50" y1="0" x2="50" y2="100" vector-effect="non-scaling-stroke"/><line class="d" x1="0" y1="50" x2="100" y2="50" vector-effect="non-scaling-stroke"/>';
+    if(gridType==='mi')h+='<line class="d" x1="0" y1="0" x2="100" y2="100" vector-effect="non-scaling-stroke"/><line class="d" x1="100" y1="0" x2="0" y2="100" vector-effect="non-scaling-stroke"/>';}
+  g.innerHTML=h;
+}
+const ch=()=>list[idx]||'河';
+function pathsSVG(c,fill,op){
+  const d=DATA[c];
+  if(style==='xing')return `<text x="512" y="545" text-anchor="middle" dominant-baseline="central" font-size="900" fill="${fill}" opacity="${op}">${esc(c)}</text>`;
+  if(d)return `<g transform="translate(0,900) scale(1,-1)" fill="${fill}" opacity="${op}">${d.strokes.map(p=>`<path d="${esc(p)}"/>`).join('')}</g>`;
+  return `<text class="kai" x="512" y="512" text-anchor="middle" dominant-baseline="central" font-size="860" fill="${fill}" opacity="${op}">${esc(c)}</text>`;
+}
+function drawTpl(){$('#tpl').innerHTML=mode==='trace'?pathsSVG(ch(),'#ffffff',style==='xing'?.26:.2):'';}
+function drawCmp(){$('#cmp').innerHTML=cmpOn&&(mode==='trace'||mode==='copy')?pathsSVG(ch(),'#ff6b5e',.45):'';$('#cmpBtn').setAttribute('aria-pressed',cmpOn)}
+
+/* chalk canvas */
+function resize(){
+  const r=board.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,3);W=r.width;
+  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);redraw();
+}
+function seg(a,b){
+  const s=W/400;
+  ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle='rgba(246,243,232,.92)';ctx.lineWidth=b.w*s*dpr;
+  ctx.beginPath();ctx.moveTo(a.x*W*dpr,a.y*W*dpr);ctx.lineTo(b.x*W*dpr,b.y*W*dpr);ctx.stroke();
+  // chalk grain
+  ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,.5)';
+  const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)*W/3);
+  for(let i=0;i<n;i++){const t=Math.random(),r=b.w*s*dpr*.5*Math.random();const ang=Math.random()*6.283;
+    ctx.fillRect((a.x+(b.x-a.x)*t)*W*dpr+Math.cos(ang)*r,(a.y+(b.y-a.y)*t)*W*dpr+Math.sin(ang)*r,dpr*1.2,dpr*1.2);}
+  ctx.restore();
+}
+function dot(p){const s=W/400;ctx.fillStyle='rgba(246,243,232,.92)';ctx.beginPath();ctx.arc(p.x*W*dpr,p.y*W*dpr,p.w*s*dpr/2,0,6.283);ctx.fill()}
+function redraw(){ctx.clearRect(0,0,cv.width,cv.height);for(const st of strokes){if(st.length===1)dot(st[0]);for(let i=1;i<st.length;i++)seg(st[i-1],st[i])}}
+function pos(e){const r=board.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,t:performance.now()}}
+cv.addEventListener('pointerdown',e=>{
+  if(mode==='anim'||mode==='quiz')return;
+  e.preventDefault();cv.setPointerCapture(e.pointerId);
+  const p=pos(e);p.w=16*+$('#width').value;cur=[p];strokes.push(cur);dot(p);$('#hint').style.opacity=0;
+});
+cv.addEventListener('pointermove',e=>{
+  if(!cur)return;e.preventDefault();
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  for(const ev of evs){const p=pos(ev),a=cur[cur.length-1];
+    const dist=Math.hypot(p.x-a.x,p.y-a.y)*400,dt=Math.max(p.t-a.t,1),v=dist/dt;
+    if(dist<.8)continue;
+    const base=16*+$('#width').value;const target=base*Math.max(.45,Math.min(1.25,1.3-v*.35));
+    p.w=a.w+(target-a.w)*.35;cur.push(p);seg(a,p);}
+});
+const end=()=>{cur=null};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+
+/* hanzi writer */
+function hwSize(){return board.getBoundingClientRect().width}
+function makeWriter(){
+  const box=$('#hw');box.innerHTML='';writer=null;stepI=0;
+  if(mode!=='anim'&&mode!=='quiz'){box.style.display='none';return}
+  box.style.display='block';
+  const c=ch();
+  if(!DATA[c]||!window.HanziWriter){setStatus(window.HanziWriter?`字庫裡沒有「${esc(c)}」的筆順資料，請改用描字或臨寫。`:'筆順元件載入失敗，請檢查網路後重新整理。');return}
+  const s=hwSize();
+  writer=HanziWriter.create(box,c,{width:s,height:s,padding:0,
+    charDataLoader:(x,ok)=>ok(DATA[x]),
+    showCharacter:mode==='anim',showOutline:true,
+    strokeColor:'#f6f3e8',outlineColor:'rgba(255,255,255,.16)',radicalColor:null,
+    highlightColor:'#f2d14b',drawingColor:'#f6f3e8',drawingWidth:Math.max(8,s/32),
+    strokeAnimationSpeed:+$('#speed').value,delayBetweenStrokes:250,
+    showHintAfterMisses:2,highlightOnComplete:true});
+  if(mode==='quiz')startQuiz();
+}
+function startQuiz(){
+  if(!writer)return;
+  setStatus(`請依筆順寫「${esc(ch())}」，共 <b>${DATA[ch()].strokes.length}</b> 筆。錯兩次會提示下一筆。`);
+  writer.quiz({
+    onMistake:d=>setStatus(`第 <b>${d.strokeNum+1}</b> 筆不對，再試一次（這筆已錯 ${d.mistakesOnStroke} 次）`),
+    onCorrectStroke:d=>setStatus(`第 <b>${d.strokeNum+1}</b> 筆正確！還剩 ${d.strokesRemaining} 筆`),
+    onComplete:d=>setStatus(d.totalMistakes===0?'全部正確，筆順記得很熟！':`完成！總共錯了 <b>${d.totalMistakes}</b> 次，可以按「重新測驗」再練一次。`)
+  });
+}
+function setStatus(h){$('#status').innerHTML=h}
+
+/* modes */
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
+  $('#writeTools').hidden=!(m==='trace'||m==='copy');$('#styleRow').hidden=!(m==='trace'||m==='copy');$('#animTools').hidden=m!=='anim';$('#quizTools').hidden=m!=='quiz';
+  cv.style.display=(m==='trace'||m==='copy')?'block':'none';
+  $('#hint').style.display=(m==='trace'||m==='copy')&&!strokes.length?'block':'none';
+  if(document.fonts)document.fonts.load('100px HanWangXing','河');
+  const msg={anim:'按「播放筆順」看整個字，或按「下一筆」一筆一筆看。',trace:'沿著淡淡的範字描寫，寫完可以疊上範字比對。',copy:'不看範字自己寫，寫完按「疊上範字比對」，紅色是範字。'};
+  if(m!=='quiz')setStatus(msg[m]);
+  drawTpl();drawCmp();makeWriter();
+}
+
+/* character */
+function showChar(){
+  const c=ch();
+  $('#bigChar').textContent=c;$('#curTitle').textContent=c;$('#bookChar').textContent=c;
+  const d=DATA[c];
+  $('#curMeta').textContent=(d?`${d.strokes.length} 畫`:'字庫無筆順資料')+`・第 ${idx+1}／${list.length} 個字`;
+  document.querySelectorAll('#chars button').forEach((b,i)=>b.setAttribute('aria-current',i===idx));
+  const tip=TIPS.find(t=>t.k.includes(c))||GENERAL;
+  $('#tipTitle').textContent='行書訣竅・'+tip.t;$('#tipText').textContent=tip.p;
+  strokes=[];redraw();cmpOn=false;$('#hint').style.opacity=1;
+  setMode(mode);renderBook();
+  store.set('yilin-chalk-last',{gi,idx,list:list.join('')});
+}
+function renderGroups(){
+  $('#groups').innerHTML=GROUPS.map((g,i)=>g.chars||i===gi?`<button data-g="${i}" aria-pressed="${i===gi}">${esc(g.name)}</button>`:'').join('');
+}
+function renderChars(){
+  $('#chars').innerHTML=list.map((c,i)=>`<button data-i="${i}" aria-current="${i===idx}" aria-label="練習 ${esc(c)}">${esc(c)}</button>`).join('');
+}
+function pickGroup(i){gi=i;list=[...new Set([...GROUPS[i].chars])];idx=0;renderGroups();renderChars();showChar()}
+
+/* book */
+function renderBook(){
+  const all=store.get('yilin-chalk-book',{}),items=all[ch()]||[];
+  $('#book').innerHTML=items.length?items.map((it,i)=>`<figure><img src="${esc(it.img)}" alt="${esc(ch())} 練習 ${i+1}"><figcaption>${esc(it.d)}</figcaption><button class="del" data-del="${i}">刪除</button></figure>`).join(''):'<p class="empty">這個字還沒有存過，寫完按「存入練習簿」。</p>';
+}
+function save(){
+  if(!strokes.length){setStatus('黑板上還沒有字喔。');return}
+  const o=document.createElement('canvas');o.width=o.height=168;const x=o.getContext('2d');
+  x.fillStyle='#2c4a3a';x.fillRect(0,0,168,168);x.drawImage(cv,0,0,168,168);
+  const all=store.get('yilin-chalk-book',{}),arr=all[ch()]||[];const n=new Date();
+  arr.push({img:o.toDataURL('image/jpeg',.75),d:`${n.getMonth()+1}/${n.getDate()} ${mode==='trace'?'描':'臨'}`});
+  all[ch()]=arr.slice(-12);
+  if(store.set('yilin-chalk-book',all)){setStatus('已存入練習簿！');renderBook();const b=$('#book');b.scrollLeft=b.scrollWidth}
+  else setStatus('這個瀏覽器不允許儲存，練習簿暫時無法使用。');
+}
+
+/* events */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{strokes=[];redraw();cmpOn=false;setMode(b.dataset.mode)});
+document.querySelectorAll('[data-grid]').forEach(b=>b.onclick=()=>{gridType=b.dataset.grid;document.querySelectorAll('[data-grid]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawGrid();store.set('yilin-chalk-grid',gridType)});
+document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{style=b.dataset.style;document.querySelectorAll('[data-style]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#bigChar').classList.toggle('xing',style==='xing');drawTpl();drawCmp();store.set('yilin-chalk-style',style)});
+$('#undo').onclick=()=>{strokes.pop();redraw()};
+$('#clear').onclick=()=>{strokes=[];redraw();cmpOn=false;drawCmp();$('#hint').style.opacity=1};
+$('#cmpBtn').onclick=()=>{cmpOn=!cmpOn;drawCmp();if(cmpOn)setStatus('紅色是範字：看看你的字哪裡偏大、偏小、偏斜，或橫畫角度不同。')};
+$('#save').onclick=save;
+$('#play').onclick=()=>{if(writer){stepI=0;writer.showCharacter();writer.animateCharacter()}};
+$('#step').onclick=()=>{if(!writer)return;const n=DATA[ch()].strokes.length;if(stepI===0)writer.hideCharacter();writer.animateStroke(stepI);setStatus(`第 <b>${stepI+1}</b>／${n} 筆`);stepI=(stepI+1)%n};
+$('#speed').oninput=()=>{if(mode==='anim')makeWriter()};
+$('#requiz').onclick=()=>makeWriter();
+$('#prev').onclick=()=>{idx=(idx-1+list.length)%list.length;showChar()};
+$('#next').onclick=()=>{idx=(idx+1)%list.length;showChar()};
+$('#groups').onclick=e=>{const b=e.target.closest('[data-g]');if(b)pickGroup(+b.dataset.g)};
+$('#chars').onclick=e=>{const b=e.target.closest('[data-i]');if(b){idx=+b.dataset.i;showChar()}};
+$('#book').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const all=store.get('yilin-chalk-book',{});(all[ch()]||[]).splice(+b.dataset.del,1);store.set('yilin-chalk-book',all);renderBook()};
+$('#customForm').addEventListener('submit',e=>{e.preventDefault();
+  const cs=[...new Set([...$('#customIn').value].filter(c=>/\p{Script=Han}/u.test(c)))];
+  if(!cs.length){setStatus('請輸入中文字。');return}
+  GROUPS[5].chars=cs.join('');pickGroup(5);});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()});
+
+$('#cards').innerHTML=CARDS.map((c,i)=>`<details ${i<2?'open':''}><summary>${c.t}</summary><ul>${c.li.map(l=>`<li>${l}</li>`).join('')}</ul></details>`).join('');
+
+const ro=new ResizeObserver(()=>{const w=board.getBoundingClientRect().width;if(Math.abs(w-W)>1){resize();if(writer)makeWriter()}});
+
+/* init */
+style=store.get('yilin-chalk-style','xing');document.querySelectorAll('[data-style]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.style===style));$('#bigChar').classList.toggle('xing',style==='xing');
+gridType=store.get('yilin-chalk-grid','mi');document.querySelectorAll('[data-grid]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.grid===gridType));
+const last=store.get('yilin-chalk-last',null);
+if(last&&last.list){gi=last.gi;list=[...last.list];idx=Math.min(last.idx||0,list.length-1);if(gi===5)GROUPS[5].chars=last.list}
+drawGrid();renderGroups();renderChars();resize();ro.observe(board);
+fetch('chars.json').then(r=>r.json()).then(d=>{DATA=d;showChar()}).catch(()=>{setStatus('筆順資料載入失敗，仍可描字與臨寫。');showChar()});
+showChar();
+}
+</script>
+</body>
+</html>

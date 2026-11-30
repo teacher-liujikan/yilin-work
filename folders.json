@@ -52,7 +52,8 @@
       "name": "教師自修",
       "open": false,
       "items": [
-        "hort-exam"
+        "hort-exam",
+        "chalk"
       ]
     }
   ]
