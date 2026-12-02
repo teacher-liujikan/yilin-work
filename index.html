@@ -115,6 +115,12 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
 /* ================= 網頁清單（新增網頁時在這裡加一筆） ================= */
 const PAGES = [
  {
+  "id": "agri-aidoc",
+  "url": "https://teacher-liujikan.github.io/agri-aidoc/",
+  "title": "數位植醫：AI 與資料庫的診斷實戰",
+  "desc": "農業概論 植物保護 第三節（觀課）：微影片＋AI 提問手冊＋WSQ 自學紀錄單、病例 A～E、數位診斷處方箋（自動產生 Gemini 提問）、Padlet 互評、病害三角總結"
+ },
+ {
   "id": "self-learning",
   "title": "自主學習：認識＋成果產生器",
   "desc": "什麼是自主學習、為什麼對升學（四技二專學習歷程）重要；上傳 8～9 週學習單自動整理成自主學習成果，學生只寫總結心得，可下載 Word／PDF"
@@ -217,7 +223,7 @@ const PAGES = [
 ];
 
 /* ================= 預設分類（和 folders.json 相同；讀不到檔案時使用） ================= */
-const DEFAULT_FOLDERS = {"folders": [{"name": "115-1 農業資源應用實習", "open": true, "items": ["agri-plan", "agri-leaf", "agri-paper", "agri-seed", "agri-dye"]}, {"name": "自主學習與學習歷程", "open": true, "items": ["self-learning"]}, {"name": "農業概論 總複習與測驗", "open": false, "items": ["agri-ch3", "agri-ch4", "agri-ch5", "agri-ch6", "agri-quiz13", "agri-quest345", "agri-quest", "agri-review"]}, {"name": "實習課備用單元", "open": false, "items": ["agri-worm", "agri-enzyme", "agri-flower"]}, {"name": "職業試探", "open": false, "items": ["agri-career"]}, {"name": "教師自修", "open": false, "items": ["hort-exam", "chalk"]}]};
+const DEFAULT_FOLDERS = {"folders": [{"name": "115-1 農業資源應用實習", "open": true, "items": ["agri-plan", "agri-leaf", "agri-paper", "agri-seed", "agri-dye"]}, {"name": "觀課・AI 融入教學", "open": true, "items": ["agri-aidoc"]}, {"name": "自主學習與學習歷程", "open": true, "items": ["self-learning"]}, {"name": "農業概論 總複習與測驗", "open": false, "items": ["agri-ch3", "agri-ch4", "agri-ch5", "agri-ch6", "agri-quiz13", "agri-quest345", "agri-quest", "agri-review"]}, {"name": "實習課備用單元", "open": false, "items": ["agri-worm", "agri-enzyme", "agri-flower"]}, {"name": "職業試探", "open": false, "items": ["agri-career"]}, {"name": "教師自修", "open": false, "items": ["hort-exam", "chalk"]}]};
 
 (function(){
 const $=id=>document.getElementById(id);
@@ -260,7 +266,7 @@ function render(){
         <select data-act="move" data-f="${fi}" data-i="${ii}" aria-label="移到資料夾">${data.folders.map((g,gi)=>`<option value="${gi}" ${gi===fi?"selected":""}>📁 ${esc(g.name)}</option>`).join("")}</select></div></div>`).join("")
         :`<div class="empty">（空資料夾）</div>`;
     } else {
-      body=shown.length?shown.map(p=>`<a class="item" href="${esc(p.id)}/"><b>${esc(p.title)}</b><small>${esc(p.desc)}</small></a>`).join(""):`<div class="empty">（這個資料夾還沒有網頁）</div>`;
+      body=shown.length?shown.map(p=>`<a class="item" href="${esc(p.url||(p.id+"/"))}"><b>${esc(p.title)}</b><small>${esc(p.desc)}</small></a>`).join(""):`<div class="empty">（這個資料夾還沒有網頁）</div>`;
     }
     const head= editing
       ? `<span class="ficon"></span><span class="fname"><input value="${esc(f.name)}" data-act="rename" data-f="${fi}" aria-label="資料夾名稱"></span><span class="fcount">${items.length}</span>
