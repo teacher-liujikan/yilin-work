@@ -1099,6 +1099,7 @@ TABS.forEach(([a])=>$(a).onclick=()=>show(a));
   document.addEventListener("touchend",e=>{
     if(x0===null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
     if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.5) return;
+    if(window.SLIDE_SWIPE&&window.SLIDE_SWIPE(dx<0?1:-1)) return;
     const cur=TABS.findIndex(([a])=>$(a).getAttribute("aria-selected")==="true"), n=cur+(dx<0?1:-1);
     if(n>=0&&n<TABS.length) show(TABS[n][0]);
   },{passive:true});
