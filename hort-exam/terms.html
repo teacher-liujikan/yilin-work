@@ -116,6 +116,36 @@ td .e{font-family:var(--display);font-style:italic}
 .rv .meta{font-size:.8rem;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .rv .rm{margin-left:auto;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:3px 10px;font-size:.8rem}
 
+
+/* ---- flashcards (same flow as review.html 名詞閃卡) ---- */
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;border-radius:10px;padding:8px;font-size:.92rem;color:var(--ink);min-height:40px}
+.seg button.on{background:var(--surface);font-weight:700;color:var(--leaf)}
+.ctop{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.flip{perspective:1200px}
+.fcard{display:grid;transition:transform .45s;transform-style:preserve-3d;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.fcard:focus-visible .face{outline:3px solid var(--leaf);outline-offset:2px}
+.fcard.f{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:26px 22px;min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;border:1px solid var(--line)}
+.face.front{background:var(--surface)}
+.face.back{background:var(--tag);border-color:var(--tag-edge);transform:rotateY(180deg)}
+.face .cno{font-size:.78rem;letter-spacing:.1em;color:var(--muted);font-variant-numeric:tabular-nums}
+.face .cen{font-family:var(--display);font-style:italic;font-weight:600;font-size:clamp(1.6rem,6.5vw,2.3rem);line-height:1.2;overflow-wrap:anywhere}
+.face .calt{font-family:var(--display);font-style:italic;color:var(--muted);font-size:.95rem;overflow-wrap:anywhere}
+.face .czh{font-size:1.5rem;font-weight:700;color:var(--leaf);line-height:1.4}
+.face .czalt{font-size:.9rem;color:var(--muted)}
+.face .cdef{font-size:1.05rem;line-height:1.8;max-width:34em;text-align:left}
+.face .tap{font-size:.8rem;color:var(--muted);margin-top:6px}
+.face .say{width:48px;height:48px}
+.face .say svg{width:24px;height:24px}
+.cmark{display:flex;gap:10px}
+.cmark button{flex:1;border:2px solid var(--line);border-radius:14px;padding:11px;background:var(--surface);font-weight:700;min-height:52px;font-size:1rem}
+.cmark .k{border-color:var(--ok);color:var(--ok)} .cmark .u{border-color:var(--bad);color:var(--bad)}
+.cmark .u.on{background:var(--bad-soft)}
+.crow{display:flex;gap:10px}
+.crow button{flex:1;min-height:50px}
+.cempty{color:var(--muted);font-size:1rem}
+
 /* ---- pronunciation buttons ---- */
 .say{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--leaf);vertical-align:middle;touch-action:manipulation}
 .say svg{width:18px;height:18px}
@@ -181,6 +211,7 @@ button,.choice label{touch-action:manipulation;-webkit-tap-highlight-color:trans
     <button data-v="start" aria-current="page">測驗</button>
     <button data-v="prog">題庫進度</button>
     <button data-v="book">錯題本 <span class="badge" id="bookN"></span></button>
+    <button data-v="cards">閃卡</button>
   </nav>
 
   <!-- start -->
@@ -230,7 +261,7 @@ button,.choice label{touch-action:manipulation;-webkit-tap-highlight-color:trans
       </table>
     </div>
     <div class="more"><span class="muted" id="pCount" style="font-size:.85rem"></span></div>
-    <div class="confirm" id="resetBox"><button class="btn ghost small" id="reset">清除所有作答紀錄</button></div>
+    <div class="confirm" id="resetBox"><button class="btn ghost small" id="reset">清除所有作答與閃卡紀錄</button></div>
   </section>
 
   <!-- wrong-answer notebook -->
@@ -252,6 +283,22 @@ button,.choice label{touch-action:manipulation;-webkit-tap-highlight-color:trans
     <div class="confirm" id="clearBox"></div>
   </section>
 
+
+  <!-- flashcards -->
+  <section id="cards" class="wrap" style="gap:12px" hidden>
+    <div class="seg" id="cardSeg">
+      <button data-m="all" class="on">全部</button><button data-m="unk">還不熟</button><button data-m="shuf">隨機</button>
+    </div>
+    <div class="ctop"><span id="cpos"></span><span id="cstat"></span></div>
+    <div class="flip"><div class="fcard" id="fcard" tabindex="0" role="button" aria-label="翻面">
+      <div class="face front" id="cFront"></div>
+      <div class="face back" id="cBack"></div>
+    </div></div>
+    <div class="cmark"><button class="u" id="cUnk">還不熟</button><button class="k" id="cKnow">記住了</button></div>
+    <div class="crow"><button class="btn ghost" id="cPrev">← 上一張</button><button class="btn" id="cNext">下一張 →</button></div>
+    <label class="check speech-only"><input type="checkbox" id="cAuto">換卡時自動朗讀英文</label>
+    <p class="muted" style="margin:0;font-size:.85rem">點卡片翻面；手機可左右滑換卡，電腦可用 ← → 換卡、空白鍵翻面。標成「還不熟」的卡片可以在上方「還不熟」單獨複習。</p>
+  </section>
   <!-- quiz -->
   <section id="quiz" class="wrap" style="gap:16px" hidden>
     <div class="bar"><span id="count">1 / 20</span><div class="track"><div class="fill" id="fill"></div></div><span id="live">答對 0</span><button class="btn ghost small" id="quit">結束</button></div>
@@ -754,6 +801,7 @@ let P={updated:0,s:{},wb:{}};
 let dbRef=null,dbState='local',saving=false,pendingDb=false;
 function valid(x){return x&&typeof x==='object'&&x.s&&typeof x.s==='object'&&x.wb&&typeof x.wb==='object'}
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(valid(x))P=x}catch(e){}
+function fix(){if(!P.fc||typeof P.fc!=='object')P.fc={};if(typeof P.ci!=='number')P.ci=0}fix();
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 async function saveDb(){
   if(!dbRef||dbState!=='cloud')return;
@@ -776,7 +824,7 @@ function syncText(){const t=dbState==='cloud'?'作答紀錄已同步到你的帳
     const snap=await dbRef.get();
     const d=snap.exists?snap.data():null;
     dbState='cloud';
-    if(valid(d)&&(d.updated||0)>(P.updated||0)){P=JSON.parse(JSON.stringify(d));saveLocal();refresh()}
+    if(valid(d)&&(d.updated||0)>(P.updated||0)){P=JSON.parse(JSON.stringify(d));fix();saveLocal();refresh()}
     else if(P.updated){await dbRef.set(JSON.parse(JSON.stringify(P)))}
   }catch(e){dbState='local'}
   syncText();
@@ -798,11 +846,11 @@ function distractors(q){
   for(const o of near){if(pick.length>=2)break;if(!seen.has(o.zh)){pick.push(o.zh);seen.add(o.zh)}}
   for(const o of shuffle(others.slice())){if(pick.length>=3)break;if(!seen.has(o.zh)){pick.push(o.zh);seen.add(o.zh)}}
   return pick}
-function show(id){view=id;document.body.classList.toggle('inquiz',id==='quiz');if(id!=='quiz'&&canSpeak)try{speechSynthesis.cancel()}catch(e){}['start','quiz','result','prog','book'].forEach(s=>$(s).hidden=s!==id);
+function show(id){view=id;document.body.classList.toggle('inquiz',id==='quiz');if(id!=='quiz'&&canSpeak)try{speechSynthesis.cancel()}catch(e){}['start','quiz','result','prog','book','cards'].forEach(s=>$(s).hidden=s!==id);
   $('nav').hidden=id==='quiz';
   const tab=id==='result'?'start':id;
   $('nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===tab?'page':'false'));
-  if(id==='prog')drawProg();if(id==='book')drawBook();window.scrollTo(0,0)}
+  if(id==='prog')drawProg();if(id==='book')drawBook();if(id==='cards')drawCard();window.scrollTo(0,0)}
 function start(m){mode=m||'normal';showExp=$('mode-on').checked;autoSay=canSpeak&&$('autoSay').checked;
   const qs=pickRound();if(!qs.length){show('book');return}
   round=qs.map(q=>({q,opts:shuffle([q.zh,...distractors(q)]),ans:null}));idx=0;right=0;show('quiz');render()}
@@ -865,9 +913,9 @@ function drawProg(){
 $('pq').addEventListener('input',()=>{pLimit=100;drawProg()});
 $('pf').querySelectorAll('button').forEach(b=>b.onclick=()=>{pFilter=b.dataset.f;pLimit=100;
   $('pf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawProg()});
-function resetIdle(){$('resetBox').innerHTML='<button class="btn ghost small" id="reset">清除所有作答紀錄</button>';$('reset').onclick=resetAsk}
-function resetAsk(){$('resetBox').innerHTML='<span>確定要清除全部 437 詞的作答紀錄和錯題本？清除後無法復原。</span><button class="btn danger small" id="rYes">確定清除</button><button class="btn ghost small" id="rNo">取消</button>';
-  $('rYes').onclick=()=>{P={updated:0,s:{},wb:{}};save(true);updBadge();resetIdle();drawProg()};$('rNo').onclick=resetIdle}
+function resetIdle(){$('resetBox').innerHTML='<button class="btn ghost small" id="reset">清除所有作答與閃卡紀錄</button>';$('reset').onclick=resetAsk}
+function resetAsk(){$('resetBox').innerHTML='<span>確定要清除全部 437 詞的作答紀錄、錯題本和閃卡「還不熟」標記？清除後無法復原。</span><button class="btn danger small" id="rYes">確定清除</button><button class="btn ghost small" id="rNo">取消</button>';
+  $('rYes').onclick=()=>{P={updated:0,s:{},wb:{},fc:{},ci:0};save(true);updBadge();resetIdle();drawProg()};$('rNo').onclick=resetIdle}
 resetIdle();
 
 /* ---------- wrong-answer notebook ---------- */
@@ -892,7 +940,47 @@ function clearIdle(n){$('clearBox').innerHTML=n?'<button class="btn ghost small"
 $('bs').querySelectorAll('button').forEach(b=>b.onclick=()=>{bSort=b.dataset.s;$('bs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawBook()});
 $('bQuiz').onclick=()=>{if(Object.keys(P.wb).length)start('review')};
 
-function refresh(){updBadge();if(view==='prog')drawProg();if(view==='book')drawBook()}
+
+/* ---------- flashcards ---------- */
+let cMode='all',cOrder=BANK.map(q=>q.no),cAuto=false;
+try{cAuto=localStorage.getItem('yilin-hort-terms-cauto')==='1'}catch(e){}
+$('cAuto').checked=cAuto;
+$('cAuto').onchange=()=>{cAuto=$('cAuto').checked;try{localStorage.setItem('yilin-hort-terms-cauto',cAuto?'1':'0')}catch(e){};if(cAuto){const q=curCard();if(q)speak(q.en)}};
+function cDeck(){return cMode==='unk'?BANK.map(q=>q.no).filter(n=>P.fc[n]):cOrder}
+function curCard(){const d=cDeck();return d.length?BY[d[Math.max(0,Math.min(d.length-1,P.ci))]]:null}
+function drawCard(speakIt){
+  const d=cDeck();$('fcard').classList.remove('f');
+  const nu=Object.keys(P.fc).length;$('cstat').textContent=`還不熟 ${nu} 張`;
+  if(!d.length){$('cpos').textContent='';$('cFront').innerHTML='<div class="cempty">目前沒有「還不熟」的卡片</div>';$('cBack').innerHTML='';$('cUnk').classList.remove('on');return}
+  P.ci=Math.max(0,Math.min(d.length-1,P.ci||0));const q=BY[d[P.ci]];
+  $('cpos').textContent=`${P.ci+1} / ${d.length}`;
+  $('cUnk').classList.toggle('on',!!P.fc[q.no]);
+  $('cFront').innerHTML=`<div class="cno">No. ${String(q.no).padStart(3,'0')}${P.fc[q.no]?' · 還不熟':''}</div>
+    <div class="cen">${esc(q.en)}</div>${q.enAlt?`<div class="calt">${esc(q.enAlt)}</div>`:''}
+    ${sayBtn(q.en)}<div class="tap">點卡片看中文與解釋</div>`;
+  // fill the back after the flip-back finishes so the answer never shows mid-turn
+  setTimeout(()=>{$('cBack').innerHTML=`<div class="czh">${esc(q.zh)}</div>${q.zhAlt?`<div class="czalt">（${esc(q.zhAlt)}）</div>`:''}
+    <div class="wline" style="justify-content:center">${sayBtn(q.en)}<span class="calt">${esc(q.en)}</span></div>
+    <div class="cdef">${esc(q.def)}</div>`},200);
+  if(speakIt&&cAuto)speak(q.en);
+}
+function cSave(){save(false);clearTimeout(cSave.t);cSave.t=setTimeout(()=>saveDb(),1500)}
+function cGo(step){const d=cDeck();if(!d.length)return;P.ci=(P.ci+step+d.length)%d.length;cSave();drawCard(true)}
+$('fcard').onclick=e=>{if(e.target.closest('.say'))return;$('fcard').classList.toggle('f')};
+$('cNext').onclick=()=>cGo(1);$('cPrev').onclick=()=>cGo(-1);
+$('cKnow').onclick=()=>{const q=curCard();if(!q)return;delete P.fc[q.no];if(cMode==='unk'){cSave();drawCard(true)}else cGo(1)};
+$('cUnk').onclick=()=>{const q=curCard();if(!q)return;P.fc[q.no]=1;cGo(1)};
+$('cardSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  $('cardSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  cMode=b.dataset.m==='unk'?'unk':'all';cOrder=b.dataset.m==='shuf'?shuffle(BANK.map(q=>q.no)):BANK.map(q=>q.no);P.ci=0;cSave();drawCard(true)};
+document.addEventListener('keydown',e=>{if($('cards').hidden||e.target.matches('input'))return;
+  if(e.key==='ArrowRight'){cGo(1);e.preventDefault()}else if(e.key==='ArrowLeft'){cGo(-1);e.preventDefault()}
+  else if(e.key===' '||e.key==='Enter'){if(e.target.closest('button')&&e.target.id!=='fcard')return;$('fcard').classList.toggle('f');e.preventDefault()}});
+{let sx=0,sy=0;$('fcard').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ $('fcard').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){cGo(dx<0?1:-1);$('fcard').dataset.sw=Date.now()}},{passive:true});
+ const oc=$('fcard').onclick;$('fcard').onclick=e=>{if(Date.now()-(+$('fcard').dataset.sw||0)<400)return;oc(e)};}
+function refresh(){updBadge();if(view==='prog')drawProg();if(view==='book')drawBook();if(view==='cards')drawCard()}
 updBadge();
 $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 $('go').onclick=()=>start('normal');$('next').onclick=next;$('again').onclick=()=>start(mode);$('home').onclick=()=>show('start');
