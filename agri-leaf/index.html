@@ -106,6 +106,9 @@ table.t td:first-child{white-space:nowrap}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .art{width:100%;height:auto;display:block}
 figure{margin:0}
+.exfill{color:#1d6fb8;background:#eaf4ff;font-weight:600}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .exfill{color:#9fd0ff;background:#13304a}}
+:root[data-theme="dark"] .exfill{color:#9fd0ff;background:#13304a}
 .vidwide{position:relative;width:100%;max-width:760px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}.vidwide iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .lfx{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:start}.lfx img{width:100%;height:auto;border-radius:10px;display:block}.lfx figcaption{font-size:14px;color:var(--muted);margin-top:4px}.lfxl{margin:0;padding-left:1.2em;line-height:1.7}.lfxl li{margin:4px 0}@media (max-width:640px){.lfx{grid-template-columns:1fr}.lfx figure{max-width:260px;margin:0 auto}}
 figcaption{font-size:15px;line-height:1.5;margin-top:6px;text-align:center;color:var(--muted)}
@@ -714,6 +717,34 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
   <!-- ===== 4 動手判斷 ===== -->
   <section class="panel" id="p6" hidden>
     <div class="card">
+      <h2>我的紀錄（寫進個人報告）</h2>
+      <div class="tblwrap"><table class="t" style="min-width:0">
+        <tr><th>項目</th><th>我的紀錄</th></tr>
+        <tr><td><b>植物名稱</b></td><td class="exfill">桃花心木</td></tr>
+        <tr><td><b>煮的時間（分鐘）</b></td><td class="exfill">60</td></tr>
+        <tr><td><b>刷的難易（1～3）</b></td><td class="exfill">3（一點就掉）</td></tr>
+        <tr><td><b>刷的時間（分鐘）</b></td><td class="exfill">15</td></tr>
+        <tr><td><b>葉脈完整度（1～5）</b></td><td class="exfill">4（細脈大致完整，葉緣破一小塊）</td></tr>
+        <tr><td><b>漂白時間（分鐘）</b></td><td class="exfill">15</td></tr>
+        <tr><td><b>漂白後顏色</b></td><td class="exfill">米白</td></tr>
+      </table></div>
+      <p class="ex"><span class="exfill" style="padding:1px 6px;border-radius:4px">淺藍色字</span>是範例，寫報告時換成自己作品的紀錄。刷的難易、完整度的分數意思看下面「葉脈完整度怎麼打分數？」。</p>
+      <h3>報告的討論可以想想</h3>
+      <ol>
+        <li>我的葉子煮的時間剛好嗎？從刷葉肉的情形判斷。</li>
+        <li>為什麼葉肉刷得掉，葉脈卻留得下來？</li>
+        <li>如果再做一次，我會怎麼改進？</li>
+      </ol>
+      <details class="teacher"><summary>老師參考</summary>
+        <ul>
+          <li>煮太短：葉肉刷不掉，用力刷反而把細脈刷斷。煮太久：葉脈也變軟，刷的時候容易破。</li>
+          <li>越厚、越革質的葉子需要的時間越長，但葉脈也越完整。實際時間依肥皂種類和火力而不同，以課前試煮為準。</li>
+          <li>肥皂水鹼性弱，時間比氫氧化鈉長很多；氫氧化鈉快、成功率高，但危險，不適合學生自己在家做。</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="card">
       <h2>每個人做自己的葉脈書籤</h2>
       <p>這次<b>不做煮的時間比較</b>。每個人挑自己的葉子、自己刷、自己做書籤，並<span class="key">記錄自己作品煮了多久</span>和結果，寫進個人報告。</p>
       <h3>怎麼知道煮好了？</h3>
@@ -730,33 +761,6 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
         <div class="box"><b class="t">完整度 1～5</b>對照上面的圖，看自己的作品</div>
         <div class="box"><b class="t">顏色</b>漂白後：白／米白／淡黃／還是褐色</div>
       </div>
-    </div>
-
-    <div class="card">
-      <h2>我的紀錄（寫進個人報告）</h2>
-      <div class="tblwrap"><table class="t" style="min-width:0">
-        <tr><th>項目</th><th>我的紀錄</th></tr>
-        <tr><td><b>植物名稱</b></td><td></td></tr>
-        <tr><td><b>煮的時間（分鐘）</b></td><td></td></tr>
-        <tr><td><b>刷的難易（1～3）</b></td><td></td></tr>
-        <tr><td><b>刷的時間（分鐘）</b></td><td></td></tr>
-        <tr><td><b>葉脈完整度（1～5）</b></td><td></td></tr>
-        <tr><td><b>漂白時間（分鐘）</b></td><td></td></tr>
-        <tr><td><b>漂白後顏色</b></td><td></td></tr>
-      </table></div>
-      <h3>報告的討論可以想想</h3>
-      <ol>
-        <li>我的葉子煮的時間剛好嗎？從刷葉肉的情形判斷。</li>
-        <li>為什麼葉肉刷得掉，葉脈卻留得下來？</li>
-        <li>如果再做一次，我會怎麼改進？</li>
-      </ol>
-      <details class="teacher"><summary>老師參考</summary>
-        <ul>
-          <li>煮太短：葉肉刷不掉，用力刷反而把細脈刷斷。煮太久：葉脈也變軟，刷的時候容易破。</li>
-          <li>越厚、越革質的葉子需要的時間越長，但葉脈也越完整。實際時間依肥皂種類和火力而不同，以課前試煮為準。</li>
-          <li>肥皂水鹼性弱，時間比氫氧化鈉長很多；氫氧化鈉快、成功率高，但危險，不適合學生自己在家做。</li>
-        </ul>
-      </details>
     </div>
   </section>
 
