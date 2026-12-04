@@ -505,6 +505,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
     
     
     
+    
     <!--RPT--><button class="tab" role="tab" id="t7" aria-selected="false"><span aria-hidden="true">📝</span> 報告與繳交</button><!--/RPT-->
     <button class="tab" role="tab" id="t5" aria-selected="false">小測驗</button>
   </nav>
@@ -719,17 +720,6 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
       <svg class="art" id="designSvg" viewBox="0 0 640 220" role="img" aria-label="試刷一角：葉肉刷不掉表示還沒煮好；葉肉一點就掉、露出葉脈表示剛好；整片糊爛、葉脈斷掉表示煮太久"></svg>
       <div class="tip"><b>每 15 分鐘試一次：</b>夾一片出來，用牙刷輕點一角。刷得掉就可以開始刷；刷不掉就放回鍋裡再煮。<b>記下下鍋和夾出的時間。</b></div>
       <div class="note"><b>氫氧化鈉的方法只由老師介紹，課堂不示範、不使用</b>：大家都用肥皂水，記錄自己作品的時間和結果就好。</div>
-    </div>
-
-    <div class="card">
-      <h2>同一鍋四人一組，工作輪流</h2>
-      <div class="role">
-        <div class="rl"><span class="tag" style="background:var(--g1)">顧鍋</span><b>顧鍋員</b>顧火、補熱水；記下鍋時間，每 15 分鐘提醒試刷</div>
-        <div class="rl"><span class="tag" style="background:var(--g2)">刷葉</span><b>每個人</b>刷自己的葉子；記下煮了多久、刷了幾分鐘</div>
-        <div class="rl"><span class="tag" style="background:var(--g3)">漂白</span><b>漂白員</b>配稀釋漂白水、計時；提醒戴手套、通風</div>
-        <div class="rl"><span class="tag" style="background:var(--g4)">紀錄</span><b>紀錄員</b>幫每個人拍步驟照片（報告至少 4 張）</div>
-      </div>
-      <p class="ex">每個人最後都做一張自己的書籤，也要寫自己的報告。三人組：漂白員兼紀錄員。</p>
     </div>
 
     <div class="card">
@@ -1291,7 +1281,7 @@ const REPORTS=(function(){
     HQ("3. 如果再做一次，我會怎麼改進？",["挑葉子、煮的時間、刷法、漂白，哪一步可以更好？","具體寫出要怎麼做，不要只寫「更小心」"])+
     BRK(3)+
     H("五、心得","約 100 字：自己負責什麼、學到什麼、最有成就感或最困難的地方。","寫自己的感受和具體的事，不要只寫「很好玩、學到很多」。")+
-    LN("我在組裡負責顧鍋和計時，每 15 分鐘提醒大家試刷。一開始刷太用力，刷破了一片，後來改成")+LN("垂直輕輕點，葉肉就一點一點掉下來，看到整片網子出現的時候很有成就感。我發現煮的時間")+LN("要一直試、一直看，刷之前先試一角很重要。下次想試試看山茶花的葉子。");
+    LN("我每 15 分鐘夾一片試刷一角，記下煮的時間。一開始刷太用力，刷破了一片，後來改成")+LN("垂直輕輕點，葉肉就一點一點掉下來，看到整片網子出現的時候很有成就感。我發現煮的時間")+LN("要一直試、一直看，刷之前先試一角很重要。下次想試試看山茶花的葉子。");
 
   /* 種子小精靈 */
   const ACO=(x,y,s,eyes=true,dx=0)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="4" rx="12" ry="16" fill="#a8743a"/><ellipse cx="-4" cy="2" rx="3" ry="7" fill="#fff" opacity=".2"/><path d="M-14 -6 Q-14 -18 0 -18 Q14 -18 14 -6 Z" fill="#9a8060"/><path d="M-13 -9 H13 M-12 -13 H12" stroke="#6a5236" stroke-width="1.3"/>${eyes?EY(0,2,3.4,dx):""}</g>`;
