@@ -509,6 +509,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
     
     
     
+    
     <!--RPT--><button class="tab" role="tab" id="t7" aria-selected="false"><span aria-hidden="true">📝</span> 報告與繳交</button><!--/RPT-->
     <button class="tab" role="tab" id="t5" aria-selected="false">小測驗</button>
   </nav>
@@ -644,7 +645,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
         <div class="mat"><b>🥢 長筷子、夾子</b><small>夾葉子，不要用手</small></div>
         <div class="mat"><b>⏱️ 計時器</b><small>記下鍋時間和每次取出時間</small></div>
         <div class="mat"><b>🪥 舊的軟毛牙刷</b><small>每人一支</small></div>
-        <div class="mat"><b>🧱 平盤、瓷磚或玻璃板</b><small>墊在葉子下面刷</small></div>
+        <div class="mat"><b>🍽️ 托盤</b><small>墊在葉子下面刷</small></div>
         <div class="mat"><b>🧪 漂白水、量杯、塑膠盒</b><small>稀釋後泡葉脈</small></div>
         <div class="mat"><b>🧤 手套、護目鏡、圍裙</b><small>每人都要</small></div>
         <div class="mat"><b>🧻 餐巾紙或抹布</b><small>夾住葉脈輕壓吸乾水分，換乾的再壓幾次</small></div>
@@ -998,7 +999,7 @@ const STEPS=[
   art:`<svg viewBox="0 0 340 200">${POT(80,96,"var(--soap)","")}<rect x="190" y="130" width="130" height="50" rx="8" fill="var(--water)" opacity=".35" stroke="var(--water)" stroke-width="2"/>${T(255,196,"冷水盆","middle","s-sm")}
    <g class="a-lift"><g transform="translate(80 92)">${LEAF(0,10,.28,90,"var(--leafbrown)",{noVein:true})}<path d="M-4 -60 L-2 4 M4 -60 L2 4" stroke="var(--metal)" stroke-width="3" stroke-linecap="round"/></g></g>
    <path d="M300 30 v30 h-24" stroke="var(--metal)" stroke-width="8" fill="none"/>${[0,1,2].map(i=>`<circle cx="276" cy="70" r="3" class="s-water a-drop" style="animation-delay:${i*.45}s"/>`).join("")}</svg>`},
- {t:"牙刷刷葉肉",l:["葉子平放在瓷磚或盤子上，加一點水","牙刷「垂直輕點」，不要橫向用力刷","從主脈往葉緣，順著葉脈點","正反兩面都要刷乾淨"],tip:"刷不下來＝還沒煮夠，先放回鍋裡，不要硬刷。",
+ {t:"牙刷刷葉肉",l:["葉子平放在托盤上，加一點水","牙刷「垂直輕點」，不要橫向用力刷","從主脈往葉緣，順著葉脈點","正反兩面都要刷乾淨"],tip:"刷不下來＝還沒煮夠，先放回鍋裡，不要硬刷。",
   art:`<svg viewBox="0 0 340 200"><rect x="40" y="40" width="200" height="150" rx="6" fill="#e8edf0" stroke="var(--metal)"/><path d="M40 90 h200 M40 140 h200 M106 40 v150 M173 40 v150" stroke="#cfd6db"/>
    ${SKEL(140,110,.95,90,"var(--skel)",{under:`<path d="${LS}" fill="var(--leafbrown)" opacity=".75" class="a-fadeout"/>`})}
    <g class="a-walk"><g transform="translate(140 108)"><g class="a-tap">${BRUSH(1)}</g></g></g>
@@ -1252,7 +1253,7 @@ const REPORTS=(function(){
     <g transform="translate(200 116)"><rect x="-34" y="-104" width="68" height="208" rx="6" fill="#9fd3f0" opacity=".5"/><rect x="-28" y="-98" width="56" height="196" rx="3" fill="#2f5d3a"/><circle cy="-86" r="5" fill="#f3f5ec"/>${SKEL(0,6,1.15,0,"#f7f1e1")}<text x="0" y="88" text-anchor="middle" style="fill:#f7f1e1;font-size:8px;font-weight:700">桂花 12/10</text></g>`,"0 0 400 230");
 
   const LEAFREP=()=>top("葉脈標本護貝書籤","一人一份・照片至少 4 張・繳交彩色紙本＋Classroom 上傳 PDF")+info("12/10（四）","12/17（四）")+
-    H("一、材料與器材")+kv([["葉子種類",A("桂花")],["採集地點",A("學校中庭花圃")],["煮葉方式",A("肥皂水（水 1 公升＋肥皂絲 30 g），小火保持冒小泡")],["使用器材",A("不鏽鋼鍋、電磁爐、長筷子、舊牙刷、瓷磚、漂白水、量杯、餐巾紙、透明護貝膠膜")]])+
+    H("一、材料與器材")+kv([["葉子種類",A("桂花")],["採集地點",A("學校中庭花圃")],["煮葉方式",A("肥皂水（水 1 公升＋肥皂絲 30 g），小火保持冒小泡")],["使用器材",A("不鏽鋼鍋、電磁爐、長筷子、舊牙刷、托盤、漂白水、量杯、餐巾紙、透明護貝膠膜")]])+
     H("二、實習步驟（附照片）","照實際做的順序貼照片，每張寫一句說明。","說明要寫「怎麼做」：時間、份量、方法，不是只寫「煮葉子」。")+photos(LEAFP)+
     BRK(2)+
     H("三、實習結果","記錄自己作品的結果；完整度對照網頁上的 1～5 分圖。","數字要當場記，不要事後用猜的。")+
