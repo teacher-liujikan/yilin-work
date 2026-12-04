@@ -1250,13 +1250,13 @@ const REPORTS=(function(){
     ["採葉、挑葉",sv(`<rect x="0" y="110" width="240" height="40" fill="#cfe3b8"/>${[50,100,150,200].map((x,i)=>LEAF(x,74,.42,i*8-12,"#3f7f35")).join("")}`),"在中庭採了 3 片厚又完整的桂花葉，挑最好的一片做書籤。"],
     ["煮軟",sv(`${POT(100,60,1)}${[0,1,2].map(i=>LEAF(76+i*24,82,.2,90,"#9a6a3c")).join("")}<g transform="translate(196 50)"><circle r="26" fill="#fff" stroke="#2f6b3a" stroke-width="3"/><path d="M0 0 V-18 M0 0 L12 6" stroke="#222" stroke-width="3" stroke-linecap="round"/></g>`),"肥皂水煮滾後轉小火，每 15 分鐘試刷一角，煮到 60 分鐘剛好。"],
     ["牙刷刷葉肉",sv(`<rect x="20" y="20" width="200" height="120" rx="6" fill="#e8edf0"/>${SKEL(110,80,.85,90)}<path d="${LS}" transform="translate(110 80) rotate(90) scale(.85)" fill="#9a6a3c" opacity=".45"/><g transform="translate(150 90)">${BRUSH}</g>`),"牙刷垂直輕點，從主脈往葉緣，正反兩面都刷。"],
-    ["漂白、吸乾、護貝",sv(`<rect x="16" y="40" width="208" height="90" rx="10" fill="#f4efc2" stroke="#999"/>${SKEL(120,86,.7,90,"#b8a070")}<text x="120" y="28" text-anchor="middle" style="font-size:13px;fill:#555;font-weight:700">漂白水 1：水 8</text>`),"泡稀釋漂白水 15 分鐘變米白色，吸水紙吸乾、熨斗隔紙燙乾，20 分鐘內當節護貝。"]
+    ["漂白、吸乾、護貝",sv(`<rect x="16" y="40" width="208" height="90" rx="10" fill="#f4efc2" stroke="#999"/>${SKEL(120,86,.7,90,"#b8a070")}<text x="120" y="28" text-anchor="middle" style="font-size:13px;fill:#555;font-weight:700">漂白水 1：水 8</text>`),"泡稀釋漂白水 15 分鐘變米白色，餐巾紙吸乾水分，當節護貝。"]
   ];
   const leafBig=sv(`<rect x="0" y="0" width="400" height="230" fill="#f3f5ec"/>
     <g transform="translate(200 116)"><rect x="-34" y="-104" width="68" height="208" rx="6" fill="#9fd3f0" opacity=".5"/><rect x="-28" y="-98" width="56" height="196" rx="3" fill="#2f5d3a"/><circle cy="-86" r="5" fill="#f3f5ec"/>${SKEL(0,6,1.15,0,"#f7f1e1")}<text x="0" y="88" text-anchor="middle" style="fill:#f7f1e1;font-size:8px;font-weight:700">桂花 12/10</text></g>`,"0 0 400 230");
 
   const LEAFREP=()=>top("葉脈標本護貝書籤","一人一份・照片至少 4 張・繳交彩色紙本＋Classroom 上傳 PDF")+info("12/10（四）","12/17（四）")+
-    H("一、材料與器材")+kv([["葉子種類",A("桂花")],["採集地點",A("學校中庭花圃")],["煮葉方式",A("肥皂水（水 1 公升＋肥皂絲 30 g），小火保持冒小泡")],["使用器材",A("不鏽鋼鍋、電磁爐、長筷子、舊牙刷、瓷磚、漂白水、量杯、吸水紙、熨斗、透明護貝膠膜")]])+
+    H("一、材料與器材")+kv([["葉子種類",A("桂花")],["採集地點",A("學校中庭花圃")],["煮葉方式",A("肥皂水（水 1 公升＋肥皂絲 30 g），小火保持冒小泡")],["使用器材",A("不鏽鋼鍋、電磁爐、長筷子、舊牙刷、瓷磚、漂白水、量杯、餐巾紙、透明護貝膠膜")]])+
     H("二、實習步驟（附照片）","照實際做的順序貼照片，每張寫一句說明。","說明要寫「怎麼做」：時間、份量、方法，不是只寫「煮葉子」。")+photos(LEAFP)+
     BRK(2)+
     H("三、實習結果","記錄自己作品的結果；完整度對照網頁上的 1～5 分圖。","數字要當場記，不要事後用猜的。")+
