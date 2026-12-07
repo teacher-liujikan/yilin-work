@@ -550,7 +550,31 @@ ol.slides li{margin:3px 0}
   </nav>
 
   <!-- ===== 1 主線 ===== -->
+<style>
+.gcr{display:flex;gap:18px;align-items:center;border:2px solid #1e8e3e;background:linear-gradient(0deg,var(--paper),var(--paper))}
+.gcr-main{flex:1;min-width:0}
+.gcr-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.gcr-btn{display:inline-flex;align-items:center;min-height:48px;padding:8px 22px;border-radius:999px;background:#1e8e3e;color:#fff;font-weight:700;font-size:18px;text-decoration:none}
+.gcr-btn:hover,.gcr-btn:focus-visible{background:#146c2e;outline:3px solid #9fd6ad;outline-offset:2px}
+.gcr-code{display:inline-flex;align-items:center;gap:8px;border:1.5px dashed #1e8e3e;border-radius:12px;padding:6px 12px;font-size:16px}
+.gcr-code b{font-family:ui-monospace,Consolas,monospace;font-size:20px;letter-spacing:.06em}
+.gcr-copy{min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.gcr-qr{width:150px;height:150px;border-radius:10px;background:#fff;padding:4px;flex:none}
+@media (max-width:640px){.gcr{flex-direction:column;align-items:stretch}.gcr-qr{align-self:center}}
+</style>
   <section class="panel" id="p1">
+    <div class="card gcr">
+      <div class="gcr-main">
+        <h2>加入 Google Classroom<span class="sec">作業都交在這裡</span></h2>
+        <p>報告 PDF、小組簡報都上傳到我們的 Classroom。<b>還沒加入的同學請先加入。</b></p>
+        <div class="gcr-row">
+          <a class="gcr-btn" href="https://classroom.google.com/c/OTAyNDQ2MTA0Nzk3?cjc=oswf26ij" target="_blank" rel="noopener">加入課程 ↗</a>
+          <span class="gcr-code">課程代碼 <b id="gcrCode1">oswf26ij</b><button type="button" class="gcr-copy" data-code="oswf26ij">複製</button></span>
+        </div>
+        <p class="ex">用學校的 Google 帳號登入。手機可以直接掃右邊的 QR code。</p>
+      </div>
+      <img class="gcr-qr" alt="加入 Google Classroom 的 QR code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASgAAAEoAQAAAADDfFG0AAABxklEQVR42u2awW7DMAxDyWH//8tvB0m2k7TbMOzIpmhcWyeCYigpRr/4fChRifpL1KfkWiEZmfqPxT4JXgdeQirUaLSQa3NOgtclynYjZoGQZdWenXy882s+BslghEz064co7BYu2Th4vYuCRaZOSiG8T4LXmY8+GNaXKh8dfj3xunBLEmUtzD4JXlvj1VI1xqux8rERvM6oUvj+pbxq+69hWPA6+dV2/mAZ4yZcMAavq7+36oGIaunD7icfn/lY3gsswTIS7uQMXo98bGap1B83WG7qBa+TXzsl5ZJ6unac7eB19nO6FTEtHDTiLxM/8TLKxaYyqwbRy4IweO0SCISom6R1F00uIHgdet8k4hT/VT3Gfz34JTH0oq7prTIhwevklzwmbNFscw/HT9z9FxudroEGvz4IXtf+RNuHhZsu0EW/bv17xsyru4XGXUnGf72JWg0KVxu/No0c/3XX+1P6WUk4fAu/Xs+3+0npbb5WmgavF/NtL9M1Y45a5vl413vvocdu5uN5kSL8ehMF7mLbXTlmPvTN+wCl9mYm3YVa9P7pv7Sq7O4W9ncyNXjd+9FtWq0eb3fXojkWvF74ryh5ov496gsg/wotCnZHKwAAAABJRU5ErkJggg==" width="150" height="150">
+    </div>
     <div class="card">
       <h2>一株植物，四件作品<span class="sec">課程主線</span></h2>
       <p>農業不只生產糧食。植物的<span class="key">葉子</span>、<span class="key">莖稈纖維</span>、<span class="key">種子</span>、<span class="key">色素</span>，用完、丟掉之前，都還能再變成有用、好看的東西。這就是<b>農業資源應用</b>。</p>
@@ -595,6 +619,18 @@ ol.slides li{margin:3px 0}
 
   <!-- ===== 3 作業 ===== -->
   <section class="panel" id="p3" hidden>
+    <div class="card gcr">
+      <div class="gcr-main">
+        <h2>加入 Google Classroom<span class="sec">作業都交在這裡</span></h2>
+        <p>報告 PDF、小組簡報都上傳到我們的 Classroom。<b>還沒加入的同學請先加入。</b></p>
+        <div class="gcr-row">
+          <a class="gcr-btn" href="https://classroom.google.com/c/OTAyNDQ2MTA0Nzk3?cjc=oswf26ij" target="_blank" rel="noopener">加入課程 ↗</a>
+          <span class="gcr-code">課程代碼 <b id="gcrCode3">oswf26ij</b><button type="button" class="gcr-copy" data-code="oswf26ij">複製</button></span>
+        </div>
+        <p class="ex">用學校的 Google 帳號登入。手機可以直接掃右邊的 QR code。</p>
+      </div>
+      <img class="gcr-qr" alt="加入 Google Classroom 的 QR code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASgAAAEoAQAAAADDfFG0AAABxklEQVR42u2awW7DMAxDyWH//8tvB0m2k7TbMOzIpmhcWyeCYigpRr/4fChRifpL1KfkWiEZmfqPxT4JXgdeQirUaLSQa3NOgtclynYjZoGQZdWenXy882s+BslghEz064co7BYu2Th4vYuCRaZOSiG8T4LXmY8+GNaXKh8dfj3xunBLEmUtzD4JXlvj1VI1xqux8rERvM6oUvj+pbxq+69hWPA6+dV2/mAZ4yZcMAavq7+36oGIaunD7icfn/lY3gsswTIS7uQMXo98bGap1B83WG7qBa+TXzsl5ZJ6unac7eB19nO6FTEtHDTiLxM/8TLKxaYyqwbRy4IweO0SCISom6R1F00uIHgdet8k4hT/VT3Gfz34JTH0oq7prTIhwevklzwmbNFscw/HT9z9FxudroEGvz4IXtf+RNuHhZsu0EW/bv17xsyru4XGXUnGf72JWg0KVxu/No0c/3XX+1P6WUk4fAu/Xs+3+0npbb5WmgavF/NtL9M1Y45a5vl413vvocdu5uN5kSL8ehMF7mLbXTlmPvTN+wCl9mYm3YVa9P7pv7Sq7O4W9ncyNXjd+9FtWq0eb3fXojkWvF74ryh5ov496gsg/wotCnZHKwAAAABJRU5ErkJggg==" width="150" height="150">
+    </div>
     <div class="card">
       <h2>要交什麼？什麼時候交？</h2>
       <a class="dlc" style="margin:0 0 12px" href="農業資源應用實習_課程排程與作業繳交.docx" download><svg viewBox="0 0 60 70" aria-hidden="true"><path d="M6 2 h34 l14 14 v52 h-48 Z" fill="#fff" stroke="#2b579a" stroke-width="3"/><path d="M40 2 v14 h14" fill="#dbe5f4" stroke="#2b579a" stroke-width="3"/><rect x="0" y="30" width="34" height="22" rx="3" fill="#2b579a"/><text x="17" y="46" text-anchor="middle" style="fill:#fff;font-size:15px;font-weight:900;font-family:Arial">W</text></svg><span><b>下載：課程排程與作業繳交一覽（Word）</b><small>每週排程、各課程要交什麼、什麼時候交、報告章節與簡報內容</small></span></a>
@@ -743,6 +779,9 @@ ol.slides li{margin:3px 0}
   </section>
 
   <footer>農業資源應用實習・課程規劃。日期如有調整，以老師上課公布為準。</footer>
+<script>
+document.querySelectorAll(".gcr-copy").forEach(b=>b.addEventListener("click",()=>{const c=b.dataset.code;const done=()=>{b.textContent="已複製";setTimeout(()=>b.textContent="複製",1500)};try{navigator.clipboard.writeText(c).then(done,()=>{})}catch(e){}}));
+</script>
 
 </div>
 <script>
