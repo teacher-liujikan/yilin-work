@@ -314,6 +314,9 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
 .vs .box ul{margin:4px 0;padding-left:1.2em}
 .vs .box.na{border-top:5px solid var(--bad)}
 .vs .box.so{border-top:5px solid var(--g3)}
+.vs3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.vs3{grid-template-columns:1fr}}
+.vs .box.mid{border-top:5px solid #e3a33b}
 .a-flame{animation:flame .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom}
 @keyframes flame{from{transform:scaleY(.8)}to{transform:scaleY(1.15)}}
 .a-tap{animation:tap .7s ease-in-out infinite}
@@ -513,6 +516,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
     
     
     
+    
     <!--RPT--><button class="tab" role="tab" id="t7" aria-selected="false"><span aria-hidden="true">📝</span> 報告與繳交</button><!--/RPT-->
     <button class="tab" role="tab" id="t5" aria-selected="false">小測驗</button>
   </nav>
@@ -576,27 +580,39 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
     </div>
 
     <div class="card">
-      <h2>用什麼煮？氫氧化鈉 vs. 肥皂水<span class="sec">比較</span></h2>
-      <p>鹼性越<span class="key">強</span>，葉肉爛得越<span class="key">快</span>，但也越危險。</p>
-      <svg class="art" id="phSvg" viewBox="0 0 600 120" role="img" aria-label="酸鹼值刻度：清水 7、肥皂水約 9 到 10、碳酸鈉水約 11、漂白水約 12、氫氧化鈉水約 14"></svg>
-      <div class="vs">
-        <div class="box na"><b class="t">氫氧化鈉（約 10%）・老師介紹（不示範）</b>
+      <h2>用什麼煮？三種方法比一比<span class="sec">比較</span></h2>
+      <p>葉肉要靠<span class="key">鹼性</span>的水煮爛。鹼性越<span class="key">強</span>，葉肉爛得越<span class="key">快</span>，但也越危險。</p>
+      <svg class="art" id="phSvg" viewBox="0 0 600 120" role="img" aria-label="酸鹼值刻度：清水 7、小蘇打水約 8 到 9、肥皂水約 9 到 10、碳酸鈉水約 11、漂白水約 12、氫氧化鈉水約 14"></svg>
+      <div class="vs vs3">
+        <div class="box na"><b class="t">① 氫氧化鈉・速度最快</b>
           <ul>
             <li><b>強鹼</b>，pH 約 14</li>
-            <li>加熱到冒小泡（不要大滾），約 <span class="key">10～20 分鐘</span>，葉面變褐、表皮開始脫落就好</li>
-            <li>成功率高，但會<b>腐蝕皮膚、傷眼睛</b>；蒸氣會刺激鼻子</li>
-            <li>工廠、專業做法會用；要護目鏡、手套、圍裙。<b>課堂只介紹，不示範、不使用</b></li>
+            <li>約 <span class="key">10～20 分鐘</span>就能刷，成功率高</li>
+            <li><b>危險性高</b>：會腐蝕皮膚、傷眼睛，蒸氣刺激鼻子；要護目鏡、手套、圍裙</li>
+            <li>工廠、專業做法用。<b>課堂只介紹，不示範、不使用</b></li>
           </ul></div>
-        <div class="box so"><b class="t">肥皂水・學生使用</b>
+        <div class="box mid"><b class="t">② 鹼性肥皂・家裡可以做</b>
           <ul>
             <li><b>弱鹼</b>，pH 約 9～10</li>
-            <li>要煮比較<span class="key">久</span>（每 15 分鐘試刷一角，刷得掉就好）</li>
-            <li>比較溫和，但手泡久會乾澀 → 也戴手套</li>
-            <li>厚、硬的葉子比較容易成功</li>
+            <li>洗衣皂刨絲加水煮，材料好買</li>
+            <li>缺點：<b>很容易起泡、溢出鍋子</b>，泡泡也擋住視線</li>
+            <li>可以再加一點小蘇打粉幫忙</li>
+          </ul></div>
+        <div class="box so"><b class="t">③ 小蘇打粉・課堂使用</b>
+          <ul>
+            <li><b>弱鹼</b>，pH 約 8～9；煮滾後會慢慢變成鹼性較強的碳酸鈉</li>
+            <li>配方：<span class="key">小蘇打粉 90 g＋清水 1000 cc</span></li>
+            <li>不太起泡、比較溫和、便宜好買</li>
+            <li>預估煮 <span class="key">40～90 分鐘</span>（看葉子厚薄）</li>
           </ul></div>
       </div>
-      <div class="warnbox"><b>兩種都一樣：</b>用<b>不鏽鋼或琺瑯鍋</b>，<b>不要用鋁鍋</b>（鋁會和鹼反應）；用長筷子或夾子夾葉子，不要用手。濺到皮膚或眼睛 → <b>立刻用大量清水沖</b>，再告訴老師。</div>
-      <div class="note">中間的選擇：<b>碳酸鈉（洗滌鹼）</b>，鹼性介於兩者之間，一般約要小火煮 1.5～2 小時。</div>
+      <div class="note"><b>為什麼小蘇打粉不能超過 100 g？</b>
+        <ol style="margin:4px 0 0;padding-left:1.3em;line-height:1.7">
+          <li><b>溶不完</b>：室溫下 1000 cc 水最多只能溶約 96 g 小蘇打粉，90 g 已經接近飽和。再多加，粉會沉在鍋底，浪費又容易燒焦黏鍋。</li>
+          <li><b>容易溢鍋</b>：小蘇打加熱會分解、冒出二氧化碳氣泡。放越多，泡泡越多，煮滾時容易噴出來、燙傷。</li>
+          <li><b>鹼性變強</b>：分解後變成碳酸鈉，放太多鹼性會變強，細葉脈也可能一起被煮爛，手碰到也比較刺激。</li>
+        </ol></div>
+      <div class="warnbox"><b>三種都一樣：</b>用<b>不鏽鋼或琺瑯鍋</b>，<b>不要用鋁鍋</b>（鋁會和鹼反應）；用長筷子或夾子夾葉子，不要用手。濺到皮膚或眼睛 → <b>立刻用大量清水沖</b>，再告訴老師。</div>
     </div>
 
     <div class="card">
@@ -643,7 +659,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
       <h2>準備材料（每組）</h2>
       <div class="mats">
         <div class="mat"><b>🍃 厚葉每人 2～3 片</b><small>選一片最好的做書籤，其他備用</small></div>
-        <div class="mat"><b>🧼 肥皂（洗衣皂）</b><small>刨成絲比較好溶</small></div>
+        <div class="mat"><b>🧂 小蘇打粉 90 g</b><small>每鍋配清水 1000 cc，<b>不要超過 100 g</b></small></div>
         <div class="mat"><b>🍲 不鏽鋼鍋＋電磁爐</b><small>不能用鋁鍋</small></div>
         <div class="mat"><b>🥢 長筷子、夾子</b><small>夾葉子，不要用手</small></div>
         <div class="mat"><b>⏱️ 計時器</b><small>記下鍋時間和每次取出時間</small></div>
@@ -654,7 +670,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
         <div class="mat"><b>🧻 餐巾紙或抹布</b><small>夾住葉脈輕壓吸乾水分，換乾的再壓幾次</small></div>
         <div class="mat"><b>🎞️ 透明護貝膠膜、打洞器、緞帶</b><small>不用底卡，兩片透明膠膜直接夾住葉脈；護貝機全班共用</small></div>
       </div>
-      <div class="note"><b>肥皂水建議起點：</b>水 1 公升＋肥皂絲約 30 g，煮滾後轉小火保持冒小泡。肥皂種類差很多，<b>請老師課前先試煮一次</b>，確認大概要煮多久。</div>
+      <div class="note"><b>煮液配方：</b>小蘇打粉 <b>90 g</b>＋清水 <b>1000 cc</b>，攪到溶解再開火，煮滾後轉小火保持冒小泡。<b>預估煮的時間</b>：薄的葉子約 40 分鐘；一般葉子（桂花、榕樹）約 60 分鐘；厚、革質的葉子（桃花心木、玉蘭）約 60～90 分鐘。每 15 分鐘試刷一角，以實際刷得掉為準。</div>
       <div class="warnbox"><b>安全：</b>鍋子和熱水都很燙，鍋柄朝內；加熱時有人顧著，水少了要補熱水；漂白水和鹼液要分開放、貼標籤。</div>
     </div>
 
@@ -682,7 +698,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
       <ul class="lfxl" style="margin-top:10px">
         <li>影片做了哪些步驟？和我們的步驟（煮軟 → 刷葉肉 → 漂白 → 吸乾 → 護貝）對照看看。</li>
         <li>注意影片怎麼刷葉肉：力道、方向、怎麼處理葉緣和葉尖。</li>
-        <li>影片用的煮液可能和我們不一樣，<b>我們上課一律用肥皂水</b>。</li>
+        <li>影片用的煮液可能和我們不一樣，<b>我們上課一律用小蘇打粉</b>。</li>
       </ul>
       <p class="ex">影片來源：Carl Ho卡爾 頻道（YouTube）。播放不了的話：<a href="https://www.youtube.com/watch?v=vMCNc0fEuHw" target="_blank" rel="noopener">在 YouTube 開啟影片 ↗</a></p>
     </div>
@@ -726,7 +742,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
       <h3>怎麼知道煮好了？</h3>
       <svg class="art" id="designSvg" viewBox="0 0 640 220" role="img" aria-label="試刷一角：葉肉刷不掉表示還沒煮好；葉肉一點就掉、露出葉脈表示剛好；整片糊爛、葉脈斷掉表示煮太久"></svg>
       <div class="tip"><b>每 15 分鐘試一次：</b>夾一片出來，用牙刷輕點一角。刷得掉就可以開始刷；刷不掉就放回鍋裡再煮。<b>記下下鍋和夾出的時間。</b></div>
-      <div class="note"><b>氫氧化鈉的方法只由老師介紹，課堂不示範、不使用</b>：大家都用肥皂水，記錄自己作品的時間和結果就好。</div>
+      <div class="note"><b>氫氧化鈉的方法只由老師介紹，課堂不示範、不使用</b>：大家都用小蘇打粉（90 g＋清水 1000 cc），記錄自己作品的時間和結果就好。</div>
     </div>
 
     <div class="card">
@@ -751,8 +767,8 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
       <details class="teacher"><summary>老師參考</summary>
         <ul>
           <li>煮太短：葉肉刷不掉，用力刷反而把細脈刷斷。煮太久：葉脈也變軟，刷的時候容易破。</li>
-          <li>越厚、越革質的葉子需要的時間越長，但葉脈也越完整。實際時間依肥皂種類和火力而不同，以課前試煮為準。</li>
-          <li>肥皂水鹼性弱，時間比氫氧化鈉長很多；氫氧化鈉快、成功率高，但危險，不適合學生自己在家做。</li>
+          <li>越厚、越革質的葉子需要的時間越長，但葉脈也越完整。小蘇打水預估 40～90 分鐘，實際時間依葉子和火力而不同，以課前試煮為準。</li>
+          <li>小蘇打水鹼性弱，時間比氫氧化鈉長很多；氫氧化鈉快、成功率高，但危險，不適合學生自己在家做。</li>
         </ul>
       </details>
     </div>
@@ -839,7 +855,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
 <!--/RPT-->
 <section class="panel" id="p5" hidden></section>
 
-  <footer>資料參考：富山縣綜合教育中心「葉脈標本の作り方」（氫氧化鈉約 10%、加熱不沸騰、適合葉種）、埼玉市 Science Navi、Science Insights「How to Make a Leaf Skeleton」（碳酸鈉法）、衛生福利部疾病管制署漂白水稀釋說明（市售家用漂白水次氯酸鈉約 5%）。肥皂水濃度與煮沸時間為建議起點，請依實際器材先試做調整。</footer>
+  <footer>資料參考：富山縣綜合教育中心「葉脈標本の作り方」（氫氧化鈉約 10%、加熱不沸騰、適合葉種）、埼玉市 Science Navi、Science Insights「How to Make a Leaf Skeleton」（碳酸鈉法）、衛生福利部疾病管制署漂白水稀釋說明（市售家用漂白水次氯酸鈉約 5%）。小蘇打粉 20 ℃ 溶解度約 9.6 g／100 g 水；濃度與煮沸時間為建議起點，請依實際器材先試做調整。</footer>
 </div>
 
 <div class="overlay" id="overlay" hidden><div class="inner"><img alt="QR code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACnElEQVR42u2cQY7bMAxFH2sDs5SBHCBHUW5W9Ei9gX2UHKCAtQwg43chyfF0VrPoggC1iqO/IkPyf5KOie+c7QffO4EPfOD/K75YPw8OAw6zR5kxsxm2Bcb9HPZ0h0faJ0mSyJIgVSBJ/WKf2kV7XMOeHvE9OIsZlBmtAKSX2QPaRf8U9nSOz5Ls59OMbZmkX0vYxzN+/vJNuVVt9zobGCLtYU/3/r2IpG2ZMJghr8ds+TlXSAJK2NMn/mj0GJhE3oG8T4Ly0f2+mZnZEvZ0yZ/f5+3aNB5huiKCP7vUR4Na1fFtqmhNUnf3IF7hX6f+zfukporyqXqhR3LTxDn0r1P/ntLoTM0tdM+ex+Ui7Omv/lbIO7zjt1XdNdVPP4Hwr098mZvz7HE6dE2vQadVWxNaekb/2Wt+1poqWhtXrvTS2zyt5uR2G/HrMz+frPmtmTrTUr3Q6fCvV/+eA6P15MpnYLeaHPrIMX/Oqow0/M7ZapqpJ+7QR27jt9XfPuutl55HJ9Ghf733r9IQSRqdjhbEF7oV9dc3vxqCd3StLpOGs7EV/sXdfLD0Eb7Bh6DcIP82IAkD0PYAbcsU9vTbn/yUlddzCeutf4NfOd6vO3uR/5Do7lqF/nW+P3n2MlqZHVHbgzjmg97ng5Iu+xucTCvvn+M87Ol8f6MtbOxfojv4M+7fX2i5+LA+MNonmS3QV59TDXu63J+catdH5VaN9Gcm77cKbUgIohwG5VbDnnh+f2G0MczuFbNlEnk/2upkp9hhT6f7dW9qNQjzewjce5ZRf72/vzBVy78NZR2zaK8TTtVILyMr7OkVP4bAveDao3xoZOWXkZ9z2NNv/B7WH8oC210Y6WUCZDCj7S7Ylj3s6Q5v8f8MgQ+8W/xfjbRWeajDQWAAAAAASUVORK5CYII="><p>用平板或手機掃描，開始小測驗！</p><small>https://teacher-liujikan.github.io/yilin-work/agri-leaf/</small></div></div>
@@ -912,7 +928,7 @@ const BRUSH=(sc=1)=>`<g transform="scale(${sc})"><rect x="-6" y="-90" width="12"
 (function(){
   const F=[
     ["挑厚葉",`<svg viewBox="0 0 120 90">${LEAF(60,38,.62,-15,"var(--leaf2)")}</svg>`,"革質、網狀脈"],
-    ["鹼水煮軟",`<svg viewBox="0 0 120 90"><g transform="translate(60 22) scale(.55)">${POT(0,0,"var(--soap)")}${LEAF(0,30,.32,90,"var(--leafbrown)",{noVein:true})}</g>${BUB(60,30,5)}</svg>`,"肥皂水"],
+    ["鹼水煮軟",`<svg viewBox="0 0 120 90"><g transform="translate(60 22) scale(.55)">${POT(0,0,"var(--soap)")}${LEAF(0,30,.32,90,"var(--leafbrown)",{noVein:true})}</g>${BUB(60,30,5)}</svg>`,"小蘇打水"],
     ["牙刷刷葉肉",`<svg viewBox="0 0 120 90">${SKEL(52,40,.6,0,"var(--skel)",{under:`<path d="${LS}" fill="var(--leafbrown)" opacity=".7" class="a-fadeout"/>`})}<g transform="translate(84 58)"><g class="a-tap">${BRUSH(.55)}</g></g></svg>`,"垂直輕點"],
     ["漂白",`<svg viewBox="0 0 120 90"><rect x="12" y="34" width="96" height="48" rx="6" fill="var(--bleach)" stroke="var(--muted)"/>${SKEL(60,52,.42,90,"var(--skel)",{cls:"a-fadeout"})}${WHITE(60,52,.42,90,{cls:"a-appear"})}</svg>`,"褐色變白"],
     ["護貝書籤",`<svg viewBox="0 0 120 90"><g class="a-swing" style="transform-origin:60px 10px"><path d="M60 10 q-8 -10 -14 4 M60 10 q8 -10 14 4" stroke="var(--g4)" stroke-width="2.5" fill="none"/><rect x="44" y="10" width="32" height="78" rx="4" class="s-film"/><circle cx="60" cy="16" r="2.5" fill="var(--paper)"/>${SKEL(60,48,.26,0,"var(--skel)")}</g></svg>`,"透明透光"]
@@ -967,7 +983,7 @@ $("phSvg").innerHTML=(()=>{
   s+=`<rect x="30" y="50" width="540" height="18" rx="9" fill="url(#phg)"/>`;
   for(let i=0;i<=14;i++){ const x=30+i*540/14; s+=`<path d="M${x} 68 v6" class="s-line"/>${T(x,88,i,"middle","s-sm")}`; }
   const X=v=>30+v*540/14;
-  [[7,"清水",0],[9.5,"肥皂水",1],[11.2,"碳酸鈉",0],[12.3,"漂白水",1],[13.8,"氫氧化鈉",0]].forEach(([v,t,up])=>{ const x=X(v); s+=`<path d="M${x} 46 v-${up?24:10}" stroke="var(--ink)" stroke-width="2"/>${T(x,up?16:30,t,"middle","s-txt")}`; });
+  [[7,"清水",0],[8.3,"小蘇打水",1],[9.5,"肥皂水",0],[11.2,"碳酸鈉",1],[12.3,"漂白水",0],[13.8,"氫氧化鈉",1]].forEach(([v,t,up])=>{ const x=X(v); s+=`<path d="M${x} 46 v-${up?24:10}" stroke="var(--ink)" stroke-width="2"/>${T(x,up?16:30,t,"middle","s-txt")}`; });
   s+=T(30,112,"← 酸性","start","s-sm")+T(300,112,"中性","middle","s-sm")+T(570,112,"鹼性越強、越危險 →","end","s-sm");
   return s;
 })();
@@ -992,10 +1008,10 @@ const STEPS=[
   art:`<svg viewBox="0 0 340 200"><path d="M10 40 Q 120 20 230 46" stroke="var(--wood)" stroke-width="7" fill="none" stroke-linecap="round"/>${LEAF(70,62,.4,160,"var(--leaf2)")}${LEAF(130,58,.4,200,"var(--leaf2)")}${LEAF(190,66,.4,170,"var(--leaf2)")}
    <g class="a-fall">${LEAF(245,40,.4,20,"var(--leaf2)")}</g><rect x="200" y="130" width="90" height="56" rx="6" fill="var(--film)" opacity=".5" stroke="var(--water)" stroke-width="2"/>${T(245,166,"收集袋","middle","s-sm")}
    <rect x="20" y="120" width="150" height="66" rx="6" class="s-paper"/>${T(30,140,"✓ 厚、硬、有光澤","start","s-sm")}${T(30,158,"✓ 網狀脈","start","s-sm")}${T(30,176,"✓ 完整沒破洞","start","s-sm")}</svg>`},
- {t:"配煮液",l:["水 1 公升＋肥皂絲約 30 g，攪到溶解","鍋子用不鏽鋼，不要用鋁鍋","鍋子貼上組別標籤"],tip:"肥皂絲先用溫水泡一下比較好溶。課堂一律用肥皂水；氫氧化鈉只由老師介紹，不示範。",
-  art:`<svg viewBox="0 0 340 200">${POT(170,80,"var(--soap)","肥皂水")}
+ {t:"配煮液",l:["秤小蘇打粉 90 g，倒進清水 1000 cc","攪到溶解再開火（不要超過 100 g）","鍋子用不鏽鋼，不要用鋁鍋","鍋子貼上組別標籤"],tip:"超過 100 g 溶不完，煮滾時泡泡多、容易溢鍋。課堂一律用小蘇打粉；氫氧化鈉只由老師介紹，不示範。",
+  art:`<svg viewBox="0 0 340 200">${POT(170,80,"var(--soap)","小蘇打水")}
    ${[0,1,2,3,4].map(i=>`<rect x="${150+i*9}" y="20" width="4" height="12" rx="2" fill="#f4f0e2" stroke="var(--muted)" stroke-width=".8" class="a-fall" style="animation-delay:${i*.5}s"/>`).join("")}</svg>`},
- {t:"煮軟",l:["水滾後放入葉子，轉小火保持冒小泡（不要大滾）","用長筷子壓，讓葉子都泡在水裡","記下鍋時間，每 15 分鐘夾一片試刷一角","水變少就補熱水"],tip:"肥皂水鹼性弱，要煮比較久；每 15 分鐘試刷一角，刷得掉就可以開始刷。",
+ {t:"煮軟",l:["水滾後放入葉子，轉小火保持冒小泡（不要大滾）","用長筷子壓，讓葉子都泡在水裡","記下鍋時間，每 15 分鐘夾一片試刷一角","預估 40～90 分鐘；水變少就補熱水"],tip:"小蘇打水鹼性弱，要煮比較久；剛煮滾會冒泡，先轉小火。每 15 分鐘試刷一角，刷得掉就可以開始刷。",
   art:`<svg viewBox="0 0 340 200">${POT(130,90,"var(--soap)","")}${[0,1,2].map(i=>LEAF(100+i*30,118,.26,90+i*20,"var(--leafbrown)",{noVein:true})).join("")}${BUB(130,104,6)}
    <g transform="translate(270 80)"><circle r="38" fill="var(--paper)" stroke="var(--accent)" stroke-width="4"/><g class="a-rot" style="animation-duration:4s"><circle r="27" fill="none"/><path d="M0 0 L0 -26" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g><circle r="3" fill="var(--ink)"/>${T(0,60,"每 15 分鐘試一次","middle","s-txt")}</g></svg>`},
  {t:"夾出、沖冷水",l:["試刷刷得掉了，就用夾子夾出葉子","放進冷水盆沖洗、冷卻","記下煮了幾分鐘","手不要直接碰熱的鹼水"],tip:"沖過冷水，葉子比較不燙，也把鹼水洗掉。",
@@ -1134,7 +1150,7 @@ $("mRange").oninput=renderMargin; renderMargin();
 
 /* ---------- 診斷卡 ---------- */
 const CASES=[
- ["葉肉一直刷不掉","煮的時間不夠，或肥皂水鹼性太弱","放回鍋裡再煮 15～30 分鐘；不要硬刷"],
+ ["葉肉一直刷不掉","煮的時間不夠，或火太小沒保持冒小泡","放回鍋裡再煮 15～30 分鐘；不要硬刷"],
  ["一刷葉脈就破","煮太久、刷太用力，或葉子太薄","縮短煮的時間；改成垂直輕點；換厚一點的葉子"],
  ["漂白後一邊白、一邊黃","葉肉沒刷乾淨，或沒有完全泡進漂白水","刷乾淨兩面；用東西壓著讓葉脈全部泡到"],
  ["漂白後葉脈變脆、斷掉","漂白水太濃或泡太久","稀釋到 1：5～1：10；每 5～10 分鐘看一次，變白就撈"],
@@ -1148,19 +1164,19 @@ $("cases").querySelectorAll(".case").forEach(b=>b.onclick=()=>{ const c=CASES[+b
 /* ---------- 小測驗 ---------- */
 const QS=[
  {q:"做葉脈標本時，用鹼性的水煮葉子，目的是什麼？",o:["讓葉肉變軟爛，容易刷掉","讓葉子變得更綠","讓葉脈長得更粗","把葉子染成白色"],a:0,why:"鹼加熱會分解細胞之間的果膠，葉肉變軟，用牙刷就能刷掉。"},
- {q:"為什麼葉肉刷掉了，葉脈還能留下來？",o:["葉脈的細胞壁有木質素，又硬又韌","葉脈是塑膠做的","葉脈不含任何細胞","葉脈泡過肥皂會變硬"],a:0,why:"葉脈是維管束，導管和纖維的細胞壁木質化，比葉肉強韌得多。"},
+ {q:"為什麼葉肉刷掉了，葉脈還能留下來？",o:["葉脈的細胞壁有木質素，又硬又韌","葉脈是塑膠做的","葉脈不含任何細胞","葉脈泡過小蘇打會變硬"],a:0,why:"葉脈是維管束，導管和纖維的細胞壁木質化，比葉肉強韌得多。"},
  {q:"下列哪一種葉子最適合做葉脈書籤？",o:["厚、硬、有光澤的桂花葉","薄又軟的嫩葉","平行脈的玉米葉","被蟲咬得都是洞的葉子"],a:0,why:"革質厚葉、網狀脈，葉脈強韌，刷完能留下完整的網子。"},
  {q:"為什麼玉米、竹子的葉子不適合做葉脈書籤？",o:["平行脈，刷完會散成一條一條","葉子太香","葉子含太多糖","它們沒有葉脈"],a:0,why:"單子葉植物多為平行脈，脈和脈之間沒有連成網，葉肉一刷掉就散開。"},
  {q:"用牙刷去除葉肉，正確的方法是？",o:["垂直輕點，順著葉脈方向","橫向用力來回刷","用指甲用力摳","泡在熱鹼水裡直接刷"],a:0,why:"垂直輕點只把軟爛的葉肉點掉，不會把細脈拉斷。"},
- {q:"氫氧化鈉和肥皂水比較，下列何者正確？",o:["氫氧化鈉鹼性強、快，但腐蝕性強，課堂只介紹不使用","肥皂水鹼性比氫氧化鈉強","兩者一樣危險","肥皂水完全不需要戴手套"],a:0,why:"氫氧化鈉 pH 約 14，速度快但會腐蝕皮膚、傷眼睛；肥皂水是弱鹼，比較溫和但要煮比較久。"},
- {q:"肥皂水的酸鹼值大約是？",o:["pH 9～10，弱鹼性","pH 1～2，強酸性","pH 7，中性","pH 14，強鹼性"],a:0,why:"肥皂水是弱鹼性，所以葉肉爛得比較慢。"},
+ {q:"氫氧化鈉和小蘇打水比較，下列何者正確？",o:["氫氧化鈉鹼性強、快，但腐蝕性強，課堂只介紹不使用","小蘇打水鹼性比氫氧化鈉強","兩者一樣危險","小蘇打水完全不需要戴手套"],a:0,why:"氫氧化鈉 pH 約 14，速度快但會腐蝕皮膚、傷眼睛；小蘇打水是弱鹼，比較溫和但要煮比較久。"},
+ {q:"課堂煮葉子的小蘇打水，為什麼 1000 cc 水不能放超過 100 g 小蘇打粉？",o:["溶不完，而且加熱冒泡多、容易溢鍋","放越多葉脈越漂亮，但太貴","小蘇打粉超過 100 g 會變成酸性","100 g 以上會讓葉子變綠"],a:0,why:"室溫下 1000 cc 水約只能溶 96 g 小蘇打粉；加熱分解會冒出二氧化碳，放太多容易溢鍋，鹼性也會變強。"},
  {q:"漂白水讓褐色葉脈變白，主要靠哪種成分？",o:["次氯酸鈉，會氧化分解色素","氫氧化鈉，會溶解葉脈","糖，會把葉子包起來","鹽，會把水吸走"],a:0,why:"次氯酸鈉是氧化劑，會破壞色素，讓葉脈變白。"},
  {q:"漂白水絕對不可以和下列哪一種東西混合？",o:["酸性清潔劑（如潔廁劑）","清水","冷水","自來水"],a:0,why:"漂白水遇到酸會產生有毒的氯氣。"},
  {q:"市售家用漂白水的次氯酸鈉濃度約 5%，用「漂白水 1 份＋水 9 份」稀釋後，濃度大約是？",o:["0.5%","5%","0.05%","45%"],a:0,why:"5% ÷（1＋9）＝ 0.5%。"},
  {q:"葉脈在漂白水裡泡太久，會發生什麼事？",o:["葉脈變脆、容易斷","葉脈變回綠色","葉脈變得更粗","沒有任何影響"],a:0,why:"漂白水會慢慢破壞纖維，泡太久或太濃，葉脈就變脆。"},
  {q:"要配 600 mL 稀釋漂白水，比例「漂白水 1 份＋水 5 份」，漂白水要量多少？",o:["100 mL","120 mL","500 mL","60 mL"],a:0,why:"600 ÷（1＋5）＝ 100 mL 漂白水，水 500 mL。"},
  {q:"煮鹼水的鍋子，不可以使用哪一種？",o:["鋁鍋","不鏽鋼鍋","琺瑯鍋","耐熱玻璃鍋"],a:0,why:"鋁會和鹼起反應，鍋子會被腐蝕。"},
- {q:"用肥皂水煮葉子，怎麼判斷葉子煮好了？",o:["夾一片用牙刷輕點一角，葉肉刷得掉就好了","葉子浮起來就好了","水滾了就好了","葉子變成白色就好了"],a:0,why:"每 15 分鐘試刷一角；刷不掉就放回去再煮，硬刷會把葉脈刷斷。"},
+ {q:"用小蘇打水煮葉子，怎麼判斷葉子煮好了？",o:["夾一片用牙刷輕點一角，葉肉刷得掉就好了","葉子浮起來就好了","水滾了就好了","葉子變成白色就好了"],a:0,why:"每 15 分鐘試刷一角；刷不掉就放回去再煮，硬刷會把葉脈刷斷。"},
  {q:"不小心被鹼水濺到皮膚，第一件事要做什麼？",o:["立刻用大量清水沖洗","用衛生紙擦一擦就好","塗上肥皂","等它自己乾"],a:0,why:"先用大量清水沖掉鹼液，再告訴老師。"},
  {q:"葉脈為什麼要乾透才能護貝？",o:["水氣封在膠膜裡會起霧、發霉","乾的葉脈比較重","濕的葉脈比較白","護貝機只吃乾的東西"],a:0,why:"沒乾透，水氣被關在膠膜裡，會起霧、發霉。"}
 ];
@@ -1248,7 +1264,7 @@ const REPORTS=(function(){
   const BRUSH=`<g><rect x="-5" y="-70" width="10" height="58" rx="5" fill="#3b6fd1"/><rect x="-8" y="-14" width="16" height="8" rx="2" fill="#3b6fd1"/>${[-6,-3,0,3,6].map(d=>`<line x1="${d}" y1="-6" x2="${d}" y2="4" stroke="#fff" stroke-width="2"/>`).join("")}</g>`;
   const LEAFP=[
     ["採葉、挑葉",sv(`<rect x="0" y="110" width="240" height="40" fill="#cfe3b8"/>${[50,100,150,200].map((x,i)=>LEAF(x,74,.42,i*8-12,"#3f7f35")).join("")}`),"在中庭採了 3 片厚又完整的桂花葉，挑最好的一片做書籤。"],
-    ["煮軟",sv(`${POT(100,60,1)}${[0,1,2].map(i=>LEAF(76+i*24,82,.2,90,"#9a6a3c")).join("")}<g transform="translate(196 50)"><circle r="26" fill="#fff" stroke="#2f6b3a" stroke-width="3"/><path d="M0 0 V-18 M0 0 L12 6" stroke="#222" stroke-width="3" stroke-linecap="round"/></g>`),"肥皂水煮滾後轉小火，每 15 分鐘試刷一角，煮到 60 分鐘剛好。"],
+    ["煮軟",sv(`${POT(100,60,1)}${[0,1,2].map(i=>LEAF(76+i*24,82,.2,90,"#9a6a3c")).join("")}<g transform="translate(196 50)"><circle r="26" fill="#fff" stroke="#2f6b3a" stroke-width="3"/><path d="M0 0 V-18 M0 0 L12 6" stroke="#222" stroke-width="3" stroke-linecap="round"/></g>`),"小蘇打水煮滾後轉小火，每 15 分鐘試刷一角，煮到 60 分鐘剛好。"],
     ["牙刷刷葉肉",sv(`<rect x="20" y="20" width="200" height="120" rx="6" fill="#e8edf0"/>${SKEL(110,80,.85,90)}<path d="${LS}" transform="translate(110 80) rotate(90) scale(.85)" fill="#9a6a3c" opacity=".45"/><g transform="translate(150 90)">${BRUSH}</g>`),"牙刷垂直輕點，從主脈往葉緣，正反兩面都刷。"],
     ["漂白、吸乾、護貝",sv(`<rect x="16" y="40" width="208" height="90" rx="10" fill="#f4efc2" stroke="#999"/>${SKEL(120,86,.7,90,"#b8a070")}<text x="120" y="28" text-anchor="middle" style="font-size:13px;fill:#555;font-weight:700">漂白水 1：水 8</text>`),"泡稀釋漂白水 15 分鐘變米白色，餐巾紙吸乾水分，當節護貝。"]
   ];
@@ -1256,7 +1272,7 @@ const REPORTS=(function(){
     <g transform="translate(200 116)"><rect x="-34" y="-104" width="68" height="208" rx="6" fill="#9fd3f0" opacity=".5"/><rect x="-28" y="-98" width="56" height="196" rx="3" fill="#2f5d3a"/><circle cy="-86" r="5" fill="#f3f5ec"/>${SKEL(0,6,1.15,0,"#f7f1e1")}<text x="0" y="88" text-anchor="middle" style="fill:#f7f1e1;font-size:8px;font-weight:700">桂花 12/10</text></g>`,"0 0 400 230");
 
   const LEAFREP=()=>top("葉脈標本護貝書籤","一人一份・照片至少 4 張・繳交彩色紙本＋Classroom 上傳 PDF")+info("12/10（四）","12/17（四）")+
-    H("一、材料與器材")+kv([["葉子種類",A("桂花")],["採集地點",A("學校中庭花圃")],["煮葉方式",A("肥皂水（水 1 公升＋肥皂絲 30 g），小火保持冒小泡")],["使用器材",A("不鏽鋼鍋、電磁爐、長筷子、舊牙刷、托盤、漂白水、量杯、餐巾紙、透明護貝膠膜")]])+
+    H("一、材料與器材")+kv([["葉子種類",A("桂花")],["採集地點",A("學校中庭花圃")],["煮葉方式",A("小蘇打水（小蘇打粉 90 g＋清水 1000 cc），小火保持冒小泡")],["使用器材",A("不鏽鋼鍋、電磁爐、長筷子、舊牙刷、托盤、漂白水、量杯、餐巾紙、透明護貝膠膜")]])+
     H("二、實習步驟（附照片）","照實際做的順序貼照片，每張寫一句說明。","說明要寫「怎麼做」：時間、份量、方法，不是只寫「煮葉子」。")+photos(LEAFP)+
     BRK(2)+
     H("三、實習結果","記錄自己作品的結果；完整度對照網頁上的 1～5 分圖。","數字要當場記，不要事後用猜的。")+
