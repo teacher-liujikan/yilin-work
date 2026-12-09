@@ -565,6 +565,23 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
           <svg class="art" id="veinSvg" viewBox="0 0 330 150" role="img" aria-label="網狀脈適合、平行脈不適合" style="margin-top:6px"></svg>
         </div>
       </div>
+      <h3 style="margin-top:14px">挑什麼葉子？</h3>
+      <div class="two" style="align-items:start">
+        <div class="box okb"><b class="t">✅ 適合</b>
+          <svg viewBox="0 0 260 90" id="goodLeaves" aria-hidden="true"></svg>
+          <ul>
+            <li><span class="key">厚、硬、表面有光澤</span>（革質），葉脈摸得出來</li>
+            <li>網狀脈、完整、沒有破洞</li>
+            <li>例：桂花、山茶花、榕樹、白玉蘭、梔子花、橡膠樹（小片的）</li>
+          </ul></div>
+        <div class="box badb"><b class="t">❌ 避免</b>
+          <svg viewBox="0 0 260 90" id="badLeaves" aria-hidden="true"></svg>
+          <ul>
+            <li><b>薄、軟</b>的葉子：一煮整片爛掉，葉脈也跟著斷</li>
+            <li><b>平行脈</b>：稻、玉米、竹葉 → 散成細條</li>
+            <li><b>有毒乳汁</b>：夾竹桃、聖誕紅 → 不採；碰到要<span class="key">洗手</span></li>
+          </ul></div>
+      </div>
     </div>
 
     <div class="card">
@@ -691,24 +708,6 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
       </div>
     </div>
 
-    <div class="card">
-      <h2>挑什麼葉子？</h2>
-      <div class="two" style="align-items:start">
-        <div class="box okb"><b class="t">✅ 適合</b>
-          <svg viewBox="0 0 260 90" id="goodLeaves" aria-hidden="true"></svg>
-          <ul>
-            <li><span class="key">厚、硬、表面有光澤</span>（革質），葉脈摸得出來</li>
-            <li>網狀脈、完整、沒有破洞</li>
-            <li>例：桂花、山茶花、榕樹、白玉蘭、梔子花、橡膠樹（小片的）</li>
-          </ul></div>
-        <div class="box badb"><b class="t">❌ 避免</b>
-          <svg viewBox="0 0 260 90" id="badLeaves" aria-hidden="true"></svg>
-          <ul>
-            <li><b>薄、軟</b>的葉子：一煮整片爛掉，葉脈也跟著斷</li>
-            <li><b>平行脈</b>：稻、玉米、竹葉 → 散成細條</li>
-            <li><b>有毒乳汁</b>：夾竹桃、聖誕紅 → 不採；碰到要<span class="key">洗手</span></li>
-          </ul></div>
-      </div>
     </div>
   </section>
 
@@ -1067,7 +1066,7 @@ $("bleachSvg").innerHTML=`<rect x="30" y="70" width="280" height="110" rx="12" f
   ${SKEL(170,124,.8,90,"var(--skel)",{cls:"a-fadeout"})}${WHITE(170,124,.8,90,{cls:"a-appear"})}
   <g transform="translate(60 6)"><rect x="0" y="10" width="34" height="50" rx="6" fill="#fff" stroke="var(--muted)" stroke-width="2"/><rect x="9" y="0" width="16" height="12" rx="2" fill="var(--g3)"/><text x="17" y="40" text-anchor="middle" style="font-size:9px;font-weight:700;fill:#333;font-family:var(--f)">漂白水</text></g>
   <circle cx="77" cy="72" r="3" fill="var(--bleach)" stroke="var(--muted)" class="a-drop"/>
-  ${T(220,26,"漂白水 1 份＋水 5～10 份","middle","s-txt")}${T(220,44,"原液約 5% → 稀釋後約 1.25%","middle","s-sm")}${T(220,60,"泡 10～15 分鐘","middle","s-sm")}${T(170,200,"褐色 → 白色","middle","s-sm")}`;
+  ${T(220,26,"漂白水 1 份＋清水 3 份","middle","s-txt")}${T(220,44,"原液約 5% → 稀釋後約 1.25%","middle","s-sm")}${T(220,60,"泡 10～15 分鐘","middle","s-sm")}${T(170,200,"褐色 → 白色","middle","s-sm")}`;
 
 /* ---------- 挑葉子 ---------- */
 $("goodLeaves").innerHTML=LEAF(40,38,.5,0,"var(--leaf2)")+LEAF(105,38,.5,10,"#3f7f35")+LEAF(165,36,.52,-8,"var(--leaf2)")+`<rect x="208" y="4" width="44" height="82" rx="6" fill="var(--base)"/>`+SKEL(230,36,.42,0,"var(--skelw)");
