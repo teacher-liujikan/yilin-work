@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>園藝總複習</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: 同「自然段與意義段」的架構：上方標題＋QR，分頁 土壤重點／肥料重點／動手做／計算練習／小測驗。土色系，投影用大字。 */
+:root{
+  --bg:#f7f3ec; --paper:#ffffff; --ink:#2a2118; --muted:#6c5f52; --line:#e3d9cb; --grid:#efe8dc;
+  --accent:#2f6b3a; --accent-ink:#ffffff; --accent-soft:#e3f0e3;
+  --soil:#8a5a35; --soil-soft:#f4e7da;
+  --mark:#ffe08a; --mark-ink:#2a2118;
+  --ok:#1f7a45; --ok-soft:#e1f4e7; --bad:#b4362c; --bad-soft:#fbe7e4;
+  --g1:#c46a17; --g2:#2f8a57; --g3:#3b6fd1; --g4:#a2408c;
+  --g1s:#fbecdc; --g2s:#e0f2e7; --g3s:#e3ebfb; --g4s:#f6e4f1;
+  --lA:#4a3324; --lB:#8e6038; --lC:#c4a07a; --lR:#8d8a85;
+  --f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#17130f; --paper:#211b16; --ink:#efe7dc; --muted:#b4a594; --line:#3a3027; --grid:#1d1813;
+  --accent:#7fcf8c; --accent-ink:#10170f; --accent-soft:#1f3322;
+  --soil:#d59a6a; --soil-soft:#33261b;
+  --mark:#6b5414; --mark-ink:#fff4cc;
+  --ok:#6fd398; --ok-soft:#173326; --bad:#ff8f84; --bad-soft:#3a1d1a;
+  --g1:#f0a35a; --g2:#6fd09a; --g3:#8eaaf0; --g4:#e08ccc;
+  --g1s:#3a2a1a; --g2s:#173326; --g3s:#1c2740; --g4s:#36203a;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17130f; --paper:#211b16; --ink:#efe7dc; --muted:#b4a594; --line:#3a3027; --grid:#1d1813;
+  --accent:#7fcf8c; --accent-ink:#10170f; --accent-soft:#1f3322;
+  --soil:#d59a6a; --soil-soft:#33261b;
+  --mark:#6b5414; --mark-ink:#fff4cc;
+  --ok:#6fd398; --ok-soft:#173326; --bad:#ff8f84; --bad-soft:#3a1d1a;
+  --g1:#f0a35a; --g2:#6fd09a; --g3:#8eaaf0; --g4:#e08ccc;
+  --g1s:#3a2a1a; --g2s:#173326; --g3s:#1c2740; --g4s:#36203a;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.7;
+  background-image:radial-gradient(var(--grid) 1.2px,transparent 1.2px);background-size:22px 22px}
+.wrap{max-width:980px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.brand{min-width:0}
+.eyebrow{font-size:14px;letter-spacing:.12em;color:var(--soil);font-weight:700}
+h1{font-size:clamp(30px,6vw,44px);font-weight:900;line-height:1.2;margin:4px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0;font-size:16px}
+.qr{flex:none;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.qr img{width:84px;height:84px;image-rendering:pixelated;display:block}
+.qr span{font-size:12px;color:#4a3d31;font-weight:700}
+button:focus-visible,.qr:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:8px;margin:22px 0 14px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:700;font-size:17px;border:2px solid var(--accent);background:var(--paper);color:var(--accent);border-radius:999px;padding:7px 18px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.tab small{font-weight:500;opacity:.8;margin-left:4px;font-size:13px}
+.panel{display:flex;flex-direction:column;gap:16px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.toolbar .hint{font-size:14px;color:var(--muted)}
+.switch{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;user-select:none}
+.switch input{width:20px;height:20px;accent-color:var(--accent)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;min-width:0}
+.card h2{font-size:24px;font-weight:900;margin:0 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.card h2 .sec{font-size:13px;font-weight:700;color:var(--soil);background:var(--soil-soft);border-radius:999px;padding:1px 10px}
+.card h3{font-size:19px;margin:14px 0 4px}
+.card p{margin:6px 0}
+.card ul{margin:6px 0;padding-left:1.3em}
+.card li{margin:3px 0}
+.key{background:var(--mark);color:var(--mark-ink);border-radius:4px;padding:0 4px;font-weight:700;transition:filter .2s}
+body.blank .key{color:transparent;background:var(--soil-soft);border-bottom:2px solid var(--soil);cursor:pointer;user-select:none}
+body.blank .key.show{color:var(--mark-ink);background:var(--mark);border-bottom-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.two,.three{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);min-width:0}
+.box b.t{display:block;font-size:17px;margin-bottom:2px}
+.box.c1{border-top:5px solid var(--g1)}.box.c2{border-top:5px solid var(--g2)}.box.c3{border-top:5px solid var(--g3)}.box.c4{border-top:5px solid var(--g4)}
+.note{font-size:15px;color:var(--muted);background:var(--bg);border-radius:8px;padding:8px 12px;margin-top:10px}
+.tip{font-size:15px;border:1.5px dashed var(--soil);border-radius:10px;padding:8px 12px;margin-top:10px;background:var(--soil-soft)}
+.tip b{color:var(--soil)}
+.tblwrap{overflow-x:auto;margin-top:8px}
+table.t{width:100%;border-collapse:collapse;font-size:16px;min-width:520px}
+table.t th,table.t td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--accent-soft);white-space:nowrap}
+table.t td.c{text-align:center}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:0 9px;border:1.5px solid currentColor;white-space:nowrap;line-height:1.6}
+.pill.ok{color:var(--ok)}.pill.no{color:var(--bad)}.pill.mid{color:var(--g1)}
+.btn{font:inherit;font-weight:700;font-size:16px;border:0;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:9px 22px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+/* 組成條 */
+.bar{display:flex;height:44px;border-radius:10px;overflow:hidden;margin-top:8px;font-size:14px;font-weight:700;color:#fff}
+.bar span{display:grid;place-items:center;white-space:nowrap;padding:0 4px;overflow:hidden}
+
+/* 粒徑尺 */
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px}
+.scale div{border-radius:8px;padding:8px 6px;text-align:center;font-size:14px;line-height:1.35;background:var(--bg);border:1px solid var(--line)}
+.scale div b{display:block;font-size:16px}
+.scale .dot{display:block;margin:4px auto;border-radius:50%;background:var(--soil)}
+@media (max-width:560px){.scale{grid-template-columns:1fr 1fr}}
+
+/* 剖面 */
+.profile{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:16px;align-items:stretch}
+@media (max-width:620px){.profile{grid-template-columns:1fr}}
+.layers{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;border:2px solid var(--line)}
+.layer{font:inherit;border:0;color:#fff;font-weight:900;font-size:18px;cursor:pointer;text-align:left;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.layer small{font-weight:500;font-size:13px;opacity:.9}
+.layer[aria-pressed="true"]{box-shadow:inset 0 0 0 4px var(--mark)}
+.layer.A{background:var(--lA);min-height:70px}.layer.B{background:var(--lB);min-height:90px}.layer.C{background:var(--lC);color:#2a2118;min-height:80px}.layer.R{background:var(--lR);min-height:50px;background-image:radial-gradient(#6d6a66 3px,transparent 3.5px);background-size:16px 14px}
+.lay-info{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--bg)}
+.lay-info h3{margin:0 0 4px}
+
+/* 氮轉化 */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.chem{border:2px solid var(--soil);border-radius:10px;padding:4px 12px;font-weight:900;font-size:18px;background:var(--paper)}
+.arr{display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:700;color:var(--accent);line-height:1.2;min-width:70px}
+.arr::after{content:"⟶";font-size:22px;line-height:1}
+.arr.bad{color:var(--bad)}
+
+/* 元素格 */
+.egroup{margin-top:10px}
+.egroup .lab{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.els{display:flex;flex-wrap:wrap;gap:8px}
+.el{font:inherit;width:72px;height:72px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;position:relative}
+.el b{font-size:24px;font-weight:900}
+.el small{font-size:13px}
+.el.main{border-color:var(--g1)}.el.sec{border-color:var(--g3)}.el.tr{border-color:var(--g2)}
+.el.npk::before{content:"三要素";position:absolute;top:-9px;font-size:11px;font-weight:700;background:var(--g1);color:#fff;border-radius:999px;padding:0 6px}
+.el.mob::after{content:"";position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--g4)}
+.el[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.einfo{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--bg);min-height:120px}
+.einfo h3{margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.einfo dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.einfo dt{font-weight:700;color:var(--soil);white-space:nowrap}
+.einfo dd{margin:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--g4);margin-right:4px}
+
+/* 木桶 */
+.barrel{display:flex;align-items:flex-end;gap:3px;height:120px;margin:8px 0}
+.barrel span{flex:1;background:var(--soil);border-radius:4px 4px 0 0;color:#fff;font-size:12px;font-weight:700;text-align:center;padding-top:2px}
+.barrel span.low{background:var(--bad)}
+
+/* pH 站 */
+.phwrap{margin-top:6px}
+.phscale{height:22px;border-radius:999px;background:linear-gradient(90deg,#d63b2f,#ef8a2c,#f2cf3c,#5cb85c,#3a8ad6,#5a4bc4);position:relative}
+input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 0}
+.phnum{font-size:46px;font-weight:900;line-height:1;color:var(--accent)}
+.phzone{font-size:20px;font-weight:900}
+.phgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+@media (max-width:620px){.phgrid{grid-template-columns:1fr}}
+
+/* 診斷卡 */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.case{font:inherit;color:var(--ink);text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--paper);padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.case .q{font-size:16px}
+.case .tag{font-size:12px;font-weight:700;color:var(--muted)}
+.case .a{margin-top:auto;font-size:15px;color:var(--muted)}
+.case.open{border-color:var(--accent);background:var(--accent-soft)}
+.case.open .a{color:var(--ink)}
+.case .a b{font-size:22px;color:var(--accent);margin-right:6px}
+
+/* 計算 */
+.picker{display:flex;gap:8px;flex-wrap:wrap}
+.pk{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:7px 12px;cursor:pointer;line-height:1.3;text-align:left}
+.pk small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.pk[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.problem{font-size:21px;line-height:1.8;font-weight:500}
+.problem b{color:var(--soil)}
+.formula{font-size:18px;font-weight:700;background:var(--soil-soft);border-radius:10px;padding:8px 14px;margin-top:10px}
+.ansrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.ansrow input{font:inherit;font-size:20px;width:180px;border:2px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--paper);color:var(--ink)}
+.ansfb{font-weight:700}
+.ansfb.ok{color:var(--ok)}.ansfb.bad{color:var(--bad)}
+.steps{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.step{border-left:5px solid var(--accent);background:var(--bg);border-radius:0 10px 10px 0;padding:8px 14px;font-size:18px}
+.step .n{font-size:13px;font-weight:700;color:var(--accent);display:block}
+.step.final{border-color:var(--g1);background:var(--g1s);font-weight:900}
+
+/* 測驗 */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.progress{display:flex;gap:4px;flex-wrap:wrap}
+.dot{width:18px;height:8px;border-radius:4px;background:var(--line)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.now{background:var(--line)}
+.qtype{font-size:14px;font-weight:700;color:var(--accent);letter-spacing:.06em}
+.qsrc{font-size:13px;font-weight:700;color:var(--soil);background:var(--soil-soft);border-radius:999px;padding:0 8px;margin-left:6px}
+.qtext{font-size:22px;line-height:1.75;margin:10px 0 14px;font-weight:500}
+.qlist{font-size:18px;background:var(--bg);border-radius:10px;padding:8px 14px;margin:-4px 0 14px;line-height:1.9}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{font:inherit;font-size:18px;text-align:left;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-size:14px;font-weight:700}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.feedback{margin-top:14px;border-radius:10px;padding:10px 14px;font-size:16px}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.feedback .why{color:var(--ink);display:block;margin-top:4px}
+.score{font-size:64px;font-weight:900;color:var(--accent);line-height:1;margin:10px 0}
+.review .item{border-left:4px solid var(--bad);padding:6px 12px;background:var(--bg);border-radius:0 6px 6px 0;font-size:16px;margin-top:8px;text-align:left}
+.overlay{position:fixed;inset:0;background:rgba(20,14,8,.72);display:grid;place-items:center;z-index:50;padding:20px}
+.overlay .inner{background:#fff;border-radius:16px;padding:22px;text-align:center;color:#2a2118;max-width:92vw}
+.overlay img{width:min(340px,72vw);height:min(340px,72vw);image-rendering:pixelated;display:block;margin:0 auto}
+.overlay p{font-size:22px;font-weight:700;margin:12px 0 0}
+.overlay small{display:block;color:#6c5f52;margin-top:4px;word-break:break-all}
+footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
+
+.art{width:100%;height:auto;display:block;color:var(--ink)}
+figure{margin:0}
+figcaption{font-size:15px;line-height:1.5;margin-top:6px;text-align:center}
+figcaption b{display:block;font-size:17px}
+.ex{color:var(--muted);font-size:14px}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:8px}
+.icons.three-up{grid-template-columns:repeat(3,minmax(0,1fr))}
+.icons.two-up{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:620px){.icons.three-up,.icons.two-up{grid-template-columns:1fr}}
+.icons figure{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
+.icons figure svg{max-height:180px}
+.two>svg.art{max-height:260px}
+.scene{border-radius:12px;margin-top:6px}
+.legend2{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.lg{font-size:14px;font-weight:700;border-radius:999px;padding:2px 12px}
+.lg.g{background:var(--g2s);color:var(--g2)}.lg.p{background:var(--g4s);color:var(--g4)}
+.phbar{display:flex;border-radius:12px;overflow:hidden;margin-top:6px}
+.phbar .seg{color:#fff;font-weight:900;font-size:15px;text-align:center;padding:8px 4px;line-height:1.3}
+.phbar small{font-weight:500;font-size:12px}
+.phaxis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+
+.defmap .art{border-radius:12px}
+.dchips g{cursor:pointer}
+.dchips rect{fill:#fff;stroke:#2f6b3a;stroke-width:2.5}
+.dchips text{font-size:15px;font-weight:900;text-anchor:middle;fill:#2f6b3a}
+.dchips g.on rect{fill:#2f6b3a}.dchips g.on text{fill:#fff}
+.dchips g:focus{outline:none}.dchips g:focus rect{stroke:#e0a21b;stroke-width:4}
+.defkey{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.dk{border-radius:10px;padding:8px 12px;font-size:15px}
+.dk b{display:block;font-size:16px}
+.dk.new{background:var(--g3s);border-left:5px solid var(--g3)}.dk.old{background:var(--g1s);border-left:5px solid var(--g1)}
+@media (max-width:599px){.defkey{grid-template-columns:1fr}.defmap{overflow-x:auto}.defmap svg{min-width:520px}}
+.einfo .eflex{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.leafpic{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center}
+.leafpic svg{width:100%;height:auto;display:block}
+.leafpic small{display:block;font-size:13px;font-weight:700;color:#4a3324}
+@media (max-width:520px){.einfo .eflex{grid-template-columns:1fr}.leafpic{max-width:170px;margin:0 auto}}
+.cagal{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.cgt{font-size:17px;color:var(--soil)}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}
+@media (max-width:720px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cgrid figure{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;color:#2a2118}
+.cgrid svg{width:100%;height:auto;display:block;max-height:110px}
+.cgrid figcaption{font-size:14px;text-align:center}
+.cgrid figcaption b{font-size:16px;display:block}
+.qnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.qcount{font-size:14px;color:var(--muted);font-weight:700}
+.btn.sm{min-height:36px;padding:4px 14px;font-size:14px}
+.btn.warn{background:var(--bad);color:#fff;border-color:var(--bad)}
+button.dot{border:0;padding:0;cursor:pointer;width:22px;height:12px}
+.dot.now{outline:2px solid var(--accent);outline-offset:2px}
+.dot.ok.now{background:var(--ok)}.dot.bad.now{background:var(--bad)}
+@media (max-width:599px){.qnav .btn{flex:1}.qcount{order:-1;width:100%;text-align:center}}
+.stages.pic{gap:2px}
+.stg{display:flex;flex-direction:column;align-items:center;background:var(--paper);border:2px solid var(--accent);border-radius:12px;padding:2px 6px 4px;min-width:62px}
+.stg svg{width:58px;height:42px;display:block}
+.stg b{font-size:15px;line-height:1.2}
+.stg.pupa{border-color:var(--g1);background:var(--g1s)}
+.stg.pupa b{color:var(--g1)}
+.diff{display:block;font-size:15px;color:var(--g1);margin-bottom:2px}
+@media (max-width:520px){.stg{min-width:52px;padding:2px 3px}.stg svg{width:46px;height:34px}.stg b{font-size:13px}}
+.xp{margin-top:8px;color:var(--ink)}
+.xpt{font-weight:700;background:var(--paper);border:1.5px solid var(--g3);border-radius:8px;padding:6px 10px;color:var(--g3)}
+.xex{margin-top:8px;background:var(--paper);border-radius:8px;padding:6px 10px}
+.xex ul{margin:4px 0 0;padding-left:1.2em}.xex li{margin:3px 0;font-size:16px;line-height:1.6}
+.xtag{display:inline-block;font-size:12px;font-weight:900;border-radius:999px;padding:0 8px;margin-right:6px;background:var(--g3);color:#fff;vertical-align:1px}
+.xtag.ex{background:var(--g1)}.xtag.sm{font-size:11px}
+.tri{max-width:640px;margin:0 auto;display:block}
+.tri3 .box{font-size:17px}
+.tri3 .box b.t{font-size:19px}
+@media (max-width:520px){.tri3 .box{font-size:16px}}
+.case .clue{font-size:15px;line-height:1.6;color:var(--ink);background:var(--soil-soft);border-radius:8px;padding:6px 8px}
+.case .clue b{color:var(--soil)}
+.cluelist{margin:6px 0 0;padding-left:1.3em;font-size:17px;line-height:1.9}
+.cluelist li{margin:2px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== 多裝置：電視／平板／手機 ===== */
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;margin:14px 0 10px}
+.btn,.pk,.tab{min-height:44px}
+.opt{min-height:56px}
+.widewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* 平板 */
+@media (min-width:600px) and (max-width:1100px){
+  body{font-size:18px}
+  .card p,.card li{font-size:18px}
+  .qtext{font-size:24px}.opt{font-size:20px}
+}
+/* 手機 */
+@media (max-width:599px){
+  .wrap{padding-block:12px 40px}
+  h1{font-size:30px}
+  .qr img{width:64px;height:64px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;font-size:16px;padding:6px 14px}
+  .tab small{display:none}
+  .card{padding:14px}
+  .card h2{font-size:21px}
+  .qtext{font-size:20px}
+  .toolbar .hint{display:none}
+  .widewrap>svg{min-width:560px}
+}
+/* 電視、大螢幕：整頁放大 */
+@media (min-width:1500px){ .wrap{zoom:1.3} }
+@media (min-width:2200px){ .wrap{zoom:1.75} }
+@media (min-width:3000px){ .wrap{zoom:2.4} }
+
+.phbar .seg{font-size:18px!important;padding:12px 6px!important;line-height:1.4!important}
+.phbar small{font-size:15px!important;font-weight:700!important;display:block;margin-top:4px}
+.phaxis{font-size:14px!important}
+@media (max-width:599px){
+  .phbar{flex-direction:column}
+  .phbar .seg{flex:none!important;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px;padding:10px 14px!important}
+  .phbar .seg>br{display:none}
+  .phbar small{margin:0;text-align:right}
+  .phaxis{display:none}
+}
+
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:6px}
+.pcard{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pcard svg{max-height:70px}
+.pcard b{font-size:17px}
+.pcard[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:720px){.four{grid-template-columns:1fr 1fr}}
+.pr{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-size:15px;line-height:1.6}
+.pr b{display:block;font-size:22px;margin:2px 0}
+.pn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:900}
+.meta{display:flex;flex-direction:column;gap:10px}
+.mrow{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 12px}
+.ml{font-size:17px}.ml small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.stages{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.st{background:var(--paper);border:2px solid var(--accent);border-radius:999px;padding:2px 12px;font-weight:900}
+.st.pupa{border-color:var(--g1);background:var(--g1s);color:var(--g1)}
+.sa{color:var(--muted)}
+.ex2{font-size:15px}
+@media (max-width:720px){.mrow{grid-template-columns:1fr}}
+.vs{display:flex;flex-direction:column;gap:8px}
+.vsr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.vsa{background:var(--g2s);color:var(--g2);border-radius:10px;padding:8px 12px;font-weight:900;text-align:center}
+.vsb{background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:8px 12px;font-weight:700;text-align:center}
+.vsx{font-size:13px;color:var(--muted);font-weight:700}
+@media (max-width:520px){.vsr{grid-template-columns:1fr}.vsx{text-align:center}}
+.horm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.horm{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.horm{grid-template-columns:1fr}}
+.hm{background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--gc,var(--accent));border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;text-align:center}
+.hm.c1{--gc:var(--g1)}.hm.c2{--gc:var(--g2)}.hm.c3{--gc:var(--g3)}.hm.c4{--gc:var(--g4)}
+.hm svg{max-height:80px}
+.hm b{font-size:19px}.hm small{color:var(--muted);font-size:13px}.hm span{font-size:15px}
+
+/* ch6 */
+.icons.four-up{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.icons.four-up{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.icons figcaption{font-size:15px;line-height:1.55;margin-top:4px}
+.icons figcaption b{font-size:18px;display:block}
+.sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.sp>div{background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--g2);border-radius:10px;padding:8px 12px;font-size:16px;line-height:1.6}
+.sp b{display:block;font-size:17px;color:var(--soil)}
+.place,.facts{display:flex;flex-wrap:wrap;gap:8px}
+.place>span,.facts>span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:16px}
+.facts>span{border-radius:10px}
+.place b,.facts b{color:var(--soil);margin-right:6px}
+.ripe{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.ripe>span{flex:1 1 110px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 6px;font-weight:700;font-size:16px;position:relative}
+.ripe>span small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+.ripe>span.on{background:#f6d860;border-color:#c9a227;color:#3a2a00}
+.ripe>span.on small{color:#5a4a10}
+.ripe.corn>span{flex-basis:150px}
+.tea{display:grid;gap:10px}
+.trw{display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr);gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;border-left:7px solid var(--g2)}
+.trw.g{border-left-color:#3f9a4a}.trw.y{border-left-color:#d9a21b}.trw.r{border-left-color:#b4362c}
+.tl{font-size:18px}.tl small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.tf{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tf span{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:15px;font-weight:700}
+.tf span:not(:last-child)::after{content:" →";color:var(--muted);font-weight:400}
+.tf .sk{background:#fde2df;border-color:#e2483b;color:#8a1f16}
+.tf .wt{background:#fdf0cf;border-color:#d9a21b;color:#6a4a00}
+.tf .fm{background:#ecd9c6;border-color:#8a5a35;color:#4a2a10}
+@media (max-width:620px){.trw{grid-template-columns:1fr}}
+.drinks{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;background:#fff4d6;border:3px solid #e0a21b;border-radius:14px;padding:12px 16px;color:#3a2a00}
+.drinks .dt{font-size:20px;font-weight:900;color:#a8640a;margin-right:4px}
+.drinks .dk3{font-size:22px;font-weight:900;background:#fff;border-radius:999px;padding:4px 16px;border:2px solid #e0a21b}
+.drinks .dn{font-size:16px;color:#5a4a10}
+
+/* ch7 */
+.crops{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.crop{background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--g2);border-radius:12px;padding:10px 12px}
+.crop>b{font-size:19px;display:inline-block;margin-right:6px}
+.crop .fam{font-size:13px;font-weight:700;color:var(--soil);background:var(--soil-soft);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.crop ul{margin:6px 0 0;padding-left:1.2em}.crop li{font-size:16px;line-height:1.6;margin:2px 0}
+.ripe.tomato>span{border-top:8px solid var(--c)}
+.cross{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:22px}
+.cross .pp{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-size:18px;font-weight:900;text-align:center}
+.cross .pp small{display:block;font-size:14px;font-weight:700;color:var(--muted)}
+.cross .pp.on{background:#f6d860;border-color:#c9a227;color:#3a2a00}.cross .pp.on small{color:#5a4a10}
+.bulbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}
+.bulbs>span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px}
+.bulbs b{display:block;color:var(--soil);font-size:17px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="eyebrow">農業概論・第七章 總複習</div>
+      <h1>園藝</h1>
+      <p class="sub">重點複習 → 動手判斷 → 掃 QR 小測驗　<a href="../agri-ch6/" style="color:var(--accent);font-weight:700">← 第六章 農藝</a></p>
+    </div>
+    <div class="qr" id="qrBtn" role="button" tabindex="0" aria-label="放大 QR code"><img alt="QR code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAADVElEQVR4Xu1cbY6bMBAdF6T8DNIeYI9Cblb1ZvFRcgP4iQRy9WbGOLuVgp0uW9PM+4EEWJbj5/ke4gKVwP8oGU1ENv4xbH9sf+7xxHkYneLCE+H2Is9aIt8RxfetyeMmntj/IpTOTyEMTWBQH2aSC51xyy+GBi8A3F5L57fxNegfkVUaT4G8aylceVHnyd3LND8zvmrgKx+g9R7sbrl+WFry3RDId83f6v8i2PnZ+fzA4IZfuFxH54jOUNcJtv877/8Xzy/ym4IkR9TOjs4sxB25/tbOMMfQ3qaft1Hj+V/EQZbF9wMutxMYbZR3z+8743cbtfHbqnAyRqIgBvc8U/Dvk2P7e58CqW39tp4NSAQkoitxkgZJGjN9fGvx0Rfbx73PJ2hUDypFwpFzEI9ImJ0sDoeN3+PxywZ3ldorgUboZ815aKaDmTZ+t7C3PJbOLzQGkByuLKviVSnJ4l3zETB+c1C6/3uPV/JgepVLQPNXmrPkW8tPZmFvvkrnF/ubGGQzKxcWXZZpaG9V3KXz2/jH2Ht/olcVywiqmqGkpb4g5Qbwa/Y3A3vzVTp/1LtMntAYuVSbrK6zRE8mv/9YHp/hF2o4elWxKqiqWRQ3+9RWH8xB6f7vPf5D/JvyG+wwi/1V/Wzxbxb25qt0fs1fafyrrnN0txL7mukw/byF0v3/rvHjKUhBMPVvAO6Cmj/R4qi/WX/ONr6Lr2xofCRhEMsvN+RwEjo26SQjbP7VAf2rGOtyJCyXlLBa41/zr3JQofwyvxwGsdRyGWHNSnJqQ1IgFv9moE5+I9Y01aqkJeuMH2bxbw4q5VfiX6kvrFGRJLHWSIlrDrWt39azgVV2tYik9ne1yakJ2uq/GajwvKXvF1h+x5ac6xAQDU3grittguZMR4XrL8KrrR8xbSMNHI5GbqFDO+X4hmeT9NwFGhdH8uzV9uf/+L36/UKsGpGH/PqO7S+6K7kd2uQ3A7Wdhz++X/Dvs7Q+Q1PP0u7OousvkPPa1m/reYzP/CZWqQ/QytSg3X1C4hIz2X4+Rp37E8v4k3M/Y2kwamVQy6lnRp3rz8errR/EsZgC41twuA1ESwtxxW2LTveAL4ERCr/a/hz994LLAtj/MxxSP+fj6Of51db/G4GYajr5MaRtAAAAAElFTkSuQmCC"><span>掃我測驗</span></div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t1" aria-selected="true">園藝作物分類<small>7-1</small></button>
+    <button class="tab" role="tab" id="t2" aria-selected="false">蔬菜<small>7-2</small></button>
+    <button class="tab" role="tab" id="t3" aria-selected="false">果樹<small>7-2</small></button>
+    <button class="tab" role="tab" id="t4" aria-selected="false">觀賞植物<small>7-2</small></button>
+    <button class="tab" role="tab" id="t5" aria-selected="false">動手判斷</button>
+    <button class="tab" role="tab" id="t6" aria-selected="false">小測驗</button>
+  </nav>
+
+  <div class="toolbar" id="blankBar">
+    <label class="switch"><input type="checkbox" id="blankToggle"> 挖空模式</label>
+    <span class="hint">打開後黃色重點變空格，學生先說答案，再點空格揭曉。</span>
+  </div>
+
+  <!-- ===== 園藝作物分類 ===== -->
+  <section class="panel" id="p1">
+    <div class="card">
+      <h2>園藝是什麼？<span class="sec">7-1</span></h2>
+      <div class="two" style="align-items:center">
+        <div>
+          <p><b>Horticulture</b> ＝ <span class="key">Hortus</span>（圍起來的園圃）＋ <span class="key">Colere</span>（栽培、耕作）</p>
+          <p>→ 在<b>圍起來的園地</b>裡種植蔬菜、花卉、果樹的學問與技藝。</p>
+        </div>
+        <div class="box c2"><b class="t">園藝的重要（5 點）</b>促進經濟發展｜輔助教育｜蔬果促進健康｜花卉陶冶性情｜觀賞植物美化環境<br><span class="ex">⚠ 「糧食作物的來源」是<b>農藝</b>，不是園藝</span></div>
+      </div>
+      <div class="icons three-up" style="margin-top:12px">
+        <figure><svg viewBox="0 0 120 90" class="art"><rect x="0" y="66" width="120" height="24" fill="#c99a63"/><g fill="#7cc05a" stroke="#3f7a2a" stroke-width="1.5"><ellipse cx="60" cy="50" rx="30" ry="20"/><ellipse cx="44" cy="46" rx="14" ry="10" fill="#9bd06a"/><ellipse cx="76" cy="46" rx="14" ry="10" fill="#9bd06a"/><ellipse cx="60" cy="40" rx="12" ry="9" fill="#b8e08a"/></g><path d="M22 66 L28 52 L34 66Z" fill="#e8873a"/><path d="M28 52 l-4 -8 M28 52 l4 -8" stroke="#3f7a2a" stroke-width="2"/></svg><figcaption><b>蔬菜</b><span class="ex">依食用部位、生育溫度分類</span></figcaption></figure>
+        <figure><svg viewBox="0 0 120 90" class="art"><rect x="56" y="50" width="8" height="40" fill="#6b4a2b"/><circle cx="60" cy="36" r="30" fill="#5f9a3a"/><g fill="#f08a2c"><circle cx="44" cy="30" r="6"/><circle cx="70" cy="22" r="6"/><circle cx="76" cy="44" r="6"/><circle cx="52" cy="48" r="6"/></g></svg><figcaption><b>果樹</b><span class="ex">依果實構造、落葉／常綠分類</span></figcaption></figure>
+        <figure><svg viewBox="0 0 120 90" class="art"><path d="M60 88 V44" stroke="#4f8a3c" stroke-width="3"/><path d="M60 70 C48 62 40 66 36 72 M60 62 C72 54 80 58 84 64" stroke="#4f8a3c" stroke-width="3" fill="none"/><g fill="#e2557a"><ellipse cx="60" cy="22" rx="9" ry="16"/><ellipse cx="60" cy="22" rx="9" ry="16" transform="rotate(72 60 34)"/><ellipse cx="60" cy="22" rx="9" ry="16" transform="rotate(144 60 34)"/><ellipse cx="60" cy="22" rx="9" ry="16" transform="rotate(216 60 34)"/><ellipse cx="60" cy="22" rx="9" ry="16" transform="rotate(288 60 34)"/></g><circle cx="60" cy="34" r="7" fill="#f6d04d"/></svg><figcaption><b>觀賞植物</b><span class="ex">依用途、觀賞部位、生長性狀分類</span></figcaption></figure>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>蔬菜：吃哪個部位？<span class="sec">7-1</span></h2>
+      <div class="widewrap">
+      <svg viewBox="0 0 860 330" class="art" role="img" aria-label="蔬菜依食用部位分類">
+        <rect x="0" y="0" width="860" height="330" fill="#f7fbf2" rx="12"/>
+        <rect x="330" y="214" width="180" height="116" fill="#d9b98c"/><path d="M330 214 H510" stroke="#8a5a35" stroke-width="2"/>
+        <path d="M420 214 V70" stroke="#4f8a3c" stroke-width="7"/>
+        <g fill="#7cc05a" stroke="#3f7a2a" stroke-width="1.5"><path d="M420 150 C395 132 370 136 352 150 C374 154 398 156 420 156Z"/><path d="M420 120 C445 102 470 106 488 120 C466 124 442 126 420 126Z"/></g>
+        <g fill="#f6d04d" stroke="#c9a227"><circle cx="420" cy="56" r="14"/><circle cx="406" cy="62" r="8"/><circle cx="434" cy="62" r="8"/></g>
+        <path d="M436 176 C452 172 462 180 466 194" stroke="#4f8a3c" stroke-width="3" fill="none"/><ellipse cx="470" cy="200" rx="9" ry="12" fill="#e2483b"/>
+        <ellipse cx="420" cy="236" rx="22" ry="14" fill="#c9a074" stroke="#8a5a35" stroke-width="2"/>
+        <path d="M420 250 C416 270 412 290 410 320" stroke="#e8873a" stroke-width="10" stroke-linecap="round"/>
+        <g stroke="#8a5a35" stroke-width="2" fill="none"><path d="M412 280 l-14 8 M416 262 l16 6"/></g>
+        <g font-size="15" font-weight="900">
+          <path d="M436 56 H520" stroke="#c9a227" stroke-width="2"/><text x="526" y="52" fill="#a8820a">花菜類</text>
+          <text x="526" y="72" font-size="13" font-weight="700" fill="#4a3324">花冠：金針菜｜花蕾：花椰菜、青花菜</text>
+          <text x="526" y="90" font-size="13" font-weight="700" fill="#4a3324">花苔：韭菜苔、蒜苔</text>
+          <path d="M488 120 H520" stroke="#3f7a2a" stroke-width="2"/><text x="526" y="124" fill="#3f7a2a">葉菜類</text>
+          <text x="526" y="144" font-size="13" font-weight="700" fill="#4a3324">甘藍、白菜、萵苣、菠菜、芥菜</text>
+          <path d="M480 200 H520" stroke="#c4362c" stroke-width="2"/><text x="526" y="196" fill="#c4362c">果菜類</text>
+          <text x="526" y="216" font-size="13" font-weight="700" fill="#4a3324">豆莢（豆科）｜茄果（茄科）｜瓜果（葫蘆科）</text>
+          <text x="526" y="234" font-size="13" font-weight="700" fill="#4a3324">穎果：甜玉米｜蒴果：黃秋葵</text>
+          <path d="M412 100 H310" stroke="#4f7a2a" stroke-width="2"/><text x="20" y="96" fill="#4f7a2a">莖菜類（地上）</text>
+          <text x="20" y="116" font-size="13" font-weight="700" fill="#4a3324">嫩莖：蘆筍、竹筍、茭白筍</text>
+          <path d="M398 236 H310" stroke="#8a5a35" stroke-width="2"/><text x="20" y="222" fill="#8a5a35">莖菜類（地下）</text>
+          <text x="20" y="242" font-size="13" font-weight="700" fill="#4a3324">塊莖：馬鈴薯、山藥｜球莖：芋、荸薺</text>
+          <text x="20" y="260" font-size="13" font-weight="700" fill="#4a3324">鱗莖：洋蔥、蒜、蔥｜根莖：蓮藕、薑</text>
+          <path d="M410 300 H310" stroke="#c46a17" stroke-width="2"/><text x="20" y="294" fill="#c46a17">根菜類</text>
+          <text x="20" y="314" font-size="13" font-weight="700" fill="#4a3324">直根：蘿蔔、胡蘿蔔、牛蒡｜塊根：甘藷</text>
+        </g>
+      </svg>
+      </div>
+      <p class="note">另有 <b>蕈菌類</b>（洋菇、香菇、木耳）、<b>雜菜類</b>（草莓、芽菜、韭黃、海菜）。<b>芋＝球莖、馬鈴薯＝塊莖、甘藷＝塊根</b>（常考）。萱草＝金針菜＝<span class="key">花菜類</span>。</p>
+    </div>
+
+    <div class="card">
+      <h2>蔬菜：依生育溫度<span class="sec">7-1</span></h2>
+      <div class="three">
+        <div class="box c1"><b class="t">🔥 夏季蔬菜 30℃以上</b>耐熱：<span class="key">蕹菜</span>、豇豆、絲瓜</div>
+        <div class="box c3"><b class="t">🌤 暖季蔬菜 18～30℃</b>不耐寒、春播：莧菜、四季豆、甜玉米、多數瓜類</div>
+        <div class="box c2"><b class="t">❄ 冷季蔬菜 13～24℃</b>溫帶原生、<span class="key">秋播</span>：<span class="key">甘藍</span>、芥菜、蘿蔔、結球白菜、菠菜、豌豆</div>
+      </div>
+      <p class="note">甘藍是冷季蔬菜，臺灣平地<b>秋冬</b>種最適合 → 秋天大家一起種，就會「爆量」（111 統測）。</p>
+    </div>
+
+    <div class="card">
+      <h2>果樹：依果實構造<span class="sec">7-1</span></h2>
+      <div class="icons" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+        <figure><svg viewBox="0 0 120 100" class="art"><circle cx="60" cy="50" r="40" fill="#f6a43a"/><circle cx="60" cy="50" r="33" fill="#fbd27a"/><g stroke="#f6a43a" stroke-width="3"><path d="M60 17 V83 M27 50 H93 M37 27 L83 73 M83 27 L37 73"/></g><circle cx="60" cy="50" r="5" fill="#fff"/></svg><figcaption><b>柑果（準仁果）</b>真果、果肉<span style="font-weight:900">分瓣</span><br><span class="ex">柑橘、柳丁、文旦、檸檬</span></figcaption></figure>
+        <figure><svg viewBox="0 0 120 100" class="art"><path d="M60 14 C90 14 102 40 98 62 C94 86 76 94 60 94 C44 94 26 86 22 62 C18 40 30 14 60 14Z" fill="#f4e4a8" stroke="#c4362c" stroke-width="5"/><path d="M60 40 C72 46 74 64 60 72 C46 64 48 46 60 40Z" fill="#e8d28a" stroke="#a8823a" stroke-width="2"/><g fill="#5a3a1a"><ellipse cx="56" cy="56" rx="3" ry="5"/><ellipse cx="64" cy="56" rx="3" ry="5"/></g><path d="M60 14 V4" stroke="#6b4a2b" stroke-width="3"/></svg><figcaption><b>仁果（梨果）</b><span class="key">假果</span>：花托一起長大<br><span class="ex">蘋果、梨、枇杷</span></figcaption></figure>
+        <figure><svg viewBox="0 0 120 100" class="art"><circle cx="60" cy="54" r="40" fill="#f7b0a0" stroke="#e2557a" stroke-width="4"/><circle cx="60" cy="54" r="34" fill="#fcd9b0"/><ellipse cx="60" cy="54" rx="13" ry="18" fill="#a0603a"/><path d="M60 38 V70" stroke="#6b3a1a" stroke-width="2"/></svg><figcaption><b>核果</b>內果皮變成<span style="font-weight:900">硬核</span><br><span class="ex">桃、李、梅、櫻桃、橄欖</span></figcaption></figure>
+        <figure><svg viewBox="0 0 120 100" class="art"><ellipse cx="60" cy="58" rx="36" ry="32" fill="#9a6a3a"/><ellipse cx="60" cy="58" rx="26" ry="22" fill="#f1e2c0"/><path d="M48 50 C56 46 64 50 72 46 M46 62 C56 58 64 64 74 60" stroke="#c9a074" stroke-width="2" fill="none"/></svg><figcaption><b>殼果（堅果）</b>果皮硬、吃<span style="font-weight:900">種仁</span><br><span class="ex">栗、核桃、銀杏、澳洲核桃</span></figcaption></figure>
+        <figure><svg viewBox="0 0 120 100" class="art"><path d="M60 6 V16" stroke="#6b8f3a" stroke-width="3"/><g fill="#7b3fa0" stroke="#4a2366" stroke-width="1.5"><circle cx="48" cy="26" r="11"/><circle cx="72" cy="26" r="11"/><circle cx="60" cy="38" r="11"/><circle cx="40" cy="44" r="11"/><circle cx="80" cy="44" r="11"/><circle cx="52" cy="58" r="11"/><circle cx="70" cy="58" r="11"/><circle cx="60" cy="76" r="11"/></g></svg><figcaption><b>漿果</b>果皮薄、果肉多汁<br><span class="ex">葡萄、奇異果、百香果、無花果</span></figcaption></figure>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>果樹：落葉 vs 常綠<span class="sec">7-1</span></h2>
+      <div class="two">
+        <div class="box c1"><b class="t">🍂 落葉果樹＝溫帶果樹</b>秋冬落葉休眠，冬天要累積<span class="key">足夠低溫</span>才能打破休眠<br><span class="key">葡萄</span>、梨、蘋果、桃、李、梅、<b>柿</b>、奇異果、草莓</div>
+        <div class="box c2"><b class="t">🌴 常綠果樹＝熱帶、亞熱帶果樹</b>四季常綠、無休眠、怕霜害<br>熱帶：香蕉、鳳梨、芒果、<b>蓮霧</b><br>亞熱帶：柑橘、番石榴、楊桃、百香果、木瓜、荔枝、龍眼</div>
+      </div>
+      <p class="note">「巨峰葡萄」「水柿」都是<b>落葉</b>果樹（103 統測、素養題）。</p>
+    </div>
+
+    <div class="card">
+      <h2>觀賞植物的分類<span class="sec">7-1</span></h2>
+      <div class="three">
+        <div class="box c4"><b class="t">依用途</b>切花：菊花、玫瑰、康乃馨、唐菖蒲<br>盆栽：仙客來、非洲菫<br>花壇：孔雀草、一串紅<br>庭園：羅漢松、龍柏</div>
+        <div class="box c1"><b class="t">依觀賞部位</b>觀莖：酒瓶椰子<br>觀葉：黛粉葉、黃金葛<br>觀花：蝴蝶蘭、鬱金香<br>觀果：五指茄、<span class="key">狀元紅</span>、金桔</div>
+        <div class="box c2"><b class="t">依生長性狀</b>一二年生草花：百日草、三色堇、矮牽牛、一串紅<br>宿根草花：菊花、<span class="key">天竺葵</span>、香石竹<br>球根花卉（見觀賞植物分頁）<br>灌木（無主幹）vs 喬木（有主幹）</div>
+      </div>
+      <p class="note"><b>世界四大切花</b>：玫瑰、康乃馨、菊花、唐菖蒲｜<b>臺灣三大切花</b>：菊花、玫瑰、<b>百合</b></p>
+    </div>
+    <div class="actions"><button class="btn" data-go="t2">下一個：蔬菜 →</button></div>
+  </section>
+
+  <!-- ===== 蔬菜 ===== -->
+  <section class="panel" id="p2" hidden>
+    <div class="card">
+      <h2>根菜類與莖菜類<span class="sec">7-2</span></h2>
+      <div class="crops">
+        <div class="crop"><b>蘿蔔</b><span class="fam">十字花科</span><ul><li>冷涼、長日照；<span class="key">冬季</span>栽培為主</li><li>種子直播、要培土；忌連作</li><li>缺硼、過熟 → <span class="key">空心</span></li></ul></div>
+        <div class="crop"><b>胡蘿蔔</b><span class="fam">繖形花科</span><ul><li>秋季直播、長日照</li><li><span class="key">間拔次數最多</span>的蔬菜（約 3 次）</li><li>胡蘿蔔素 → 維生素 A</li></ul></div>
+        <div class="crop"><b>馬鈴薯</b><span class="fam">茄科</span><ul><li>冷涼；吃<span class="key">塊莖</span></li><li>薯塊切塊繁殖，每塊要有<span class="key">芽眼</span>；發芽處有毒（茄鹼）</li><li>貯藏要<b>遮光</b>，避免薯皮變綠</li></ul></div>
+        <div class="crop"><b>竹筍</b><span class="fam">禾本科</span><ul><li>培土、覆蓋 → <span class="key">軟化栽培</span>，降低苦味</li><li>綠竹（涼筍）、麻竹夏秋；孟宗竹冬筍</li></ul></div>
+        <div class="crop"><b>蘆筍</b><span class="fam">百合科（天門冬科）</span><ul><li><span class="key">雌雄異株</span>，雄株產量高</li><li>白蘆筍要<b>培土</b>；綠蘆筍不培土</li></ul></div>
+        <div class="crop"><b>洋蔥</b><span class="fam">石蒜科</span><ul><li>吃鱗莖；臺灣種<span class="key">短日種、秋播</span></li><li>結球後要乾燥；屏東車城外銷日本</li></ul></div>
+        <div class="crop"><b>蔥</b><span class="fam">石蒜科（蔥科）</span><ul><li>多年生宿根；分株繁殖</li><li>忌連作，與水田輪作</li></ul></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>葉菜類與花菜類<span class="sec">7-2</span></h2>
+      <div class="crops">
+        <div class="crop"><b>甘藍（高麗菜）</b><span class="fam">十字花科</span><ul><li><span class="key">冷涼</span>、長日照；平地 9～11 月播（秋作）</li><li>育苗後定植；多用 F1 品種</li><li>缺磷 → 外葉紫紅</li></ul></div>
+        <div class="crop"><b>白菜</b><span class="fam">十字花科</span><ul><li>結球白菜喜冷涼</li><li>小白菜耐熱，四季都能種</li></ul></div>
+        <div class="crop"><b>萵苣</b><span class="fam">菊科</span><ul><li>冷涼濕潤、長日照</li><li>結球萵苣品質好、耐運送</li></ul></div>
+        <div class="crop"><b>菠菜</b><span class="fam">藜科</span><ul><li>喜低溫、<span class="key">長日照</span>（長日會抽苔）</li><li>富含鐵、鈣</li></ul></div>
+        <div class="crop"><b>花椰菜</b><span class="fam">十字花科</span><ul><li>吃<span class="key">花蕾（花球）</span></li><li>花球 5 cm 時用老葉蓋住 → 軟化、保持白色</li><li>花球鬆散前採收</li></ul></div>
+        <div class="crop"><b>金針菜（萱草）</b><span class="fam">百合科</span><ul><li>吃花蕾＝<span class="key">花菜類</span>；宿根，可收 4～5 年</li><li>高冷地（800～1200 m）、<b>花東</b>（六十石山）</li><li>開花前一天採花蕾</li></ul></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>果菜類<span class="sec">7-2</span></h2>
+      <h3>番茄（茄科，中性作物）的成熟度</h3>
+      <div class="ripe tomato">
+        <span style="--c:#7cc05a">綠熟期<small>外銷</small></span><span style="--c:#c9d65a">初熟期<small>在地市場</small></span><span style="--c:#f0a34a">中熟期</span><span style="--c:#e2483b">完熟期<small>小果、加工</small></span>
+      </div>
+      <p class="note">要運得越遠，越早採（採後會<b>後熟</b>：澱粉變糖、變軟、變紅）。莖葉由上往下凋萎＝<b>青枯病</b>；預定果段開花時留 2～3 葉<b>摘心</b>。</p>
+      <h3>西瓜（葫蘆科）</h3>
+      <div class="two" style="align-items:center">
+        <div class="cross"><span class="pp">四倍體 ♀<small>4n</small></span><b>×</b><span class="pp">二倍體 ♂<small>2n</small></span><b>→</b><span class="pp on">無子西瓜<small>三倍體 3n</small></span></div>
+        <ul>
+          <li>瓜類中<span class="key">最忌連作</span>；喜暖熱、日夜溫差大較甜</li>
+          <li>嫁接在<b>扁蒲、南瓜</b>砧木上 → 防<span class="key">蔓割病</span></li>
+          <li>秋水仙素處理二倍體 → 四倍體；<b>夏天</b>產量最高</li>
+        </ul>
+      </div>
+      <div class="crops" style="margin-top:12px">
+        <div class="crop"><b>胡瓜（小黃瓜）</b><span class="fam">葫蘆科</span><ul><li>噴<span class="key">乙烯</span>可多開雌花</li><li>大胡瓜要摘心；小胡瓜不摘心</li></ul></div>
+        <div class="crop"><b>甜瓜（香瓜）</b><span class="fam">葫蘆科</span><ul><li>在<b>孫蔓</b>結果，要摘心整枝</li></ul></div>
+        <div class="crop"><b>苦瓜</b><span class="fam">葫蘆科</span><ul><li>嫁接在<b>絲瓜</b>砧木 → 減少水害</li></ul></div>
+        <div class="crop"><b>菜豆（四季豆）</b><span class="fam">豆科</span><ul><li>暖季、耐寒性差</li><li>蔓性品種要搭人字架</li></ul></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>蕈菇類<span class="sec">7-2</span></h2>
+      <div class="crops">
+        <div class="crop"><b>洋菇（蘑菇）</b><ul><li>菌絲、子實體都<span class="key">不需要光</span></li><li>稻草堆肥栽培；菌膜未破前採</li></ul></div>
+        <div class="crop"><b>草菇</b><ul><li>喜<span class="key">高溫</span>；要有散射光才長幼菇</li><li>廢棉、堆肥栽培</li></ul></div>
+        <div class="crop"><b>木耳、香菇、靈芝</b><ul><li><span class="key">太空包</span>栽培（木屑＋米糠）</li><li>金針菇最耐低溫（約 5℃）</li></ul></div>
+      </div>
+      <p class="note">世界三大食用菇：<b>蘑菇（洋菇）、香菇、草菇</b>。</p>
+    </div>
+    <div class="actions"><button class="btn" data-go="t3">下一個：果樹 →</button></div>
+  </section>
+
+  <!-- ===== 果樹 ===== -->
+  <section class="panel" id="p3" hidden>
+    <div class="card">
+      <h2>果樹栽培總整理<span class="sec">7-2</span></h2>
+      <div class="three">
+        <div class="box c1"><b class="t">臺灣三大青果</b><span class="key">柑橘、鳳梨、香蕉</span></div>
+        <div class="box c2"><b class="t">世界產量最多</b><span class="key">葡萄</span>、柑橘</div>
+        <div class="box c3"><b class="t">施肥原則</b>生長期多施<b>氮</b>；結果前重<b>磷、鉀</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>鳳梨（鳳梨科）<span class="sec">7-2</span></h2>
+      <div class="two" style="align-items:center">
+        <svg viewBox="0 0 300 300" class="art" role="img" aria-label="鳳梨各種芽的位置">
+          <rect x="0" y="268" width="300" height="32" fill="#c99a63"/>
+          <path d="M150 270 V214" stroke="#6b8f3a" stroke-width="10"/>
+          <g fill="#5f9a3a" stroke="#3f6a2a" stroke-width="1.5"><path d="M150 262 C110 250 70 252 30 262 C70 244 110 240 150 248Z"/><path d="M150 262 C190 250 230 252 270 262 C230 244 190 240 150 248Z"/><path d="M150 240 C120 220 96 212 66 214 C96 202 126 208 150 226Z"/><path d="M150 240 C180 220 204 212 234 214 C204 202 174 208 150 226Z"/></g>
+          <ellipse cx="150" cy="156" rx="40" ry="56" fill="#f2b632" stroke="#b5891c" stroke-width="3"/>
+          <g stroke="#b5891c" stroke-width="1.5" fill="none"><path d="M118 120 L182 190 M112 146 L170 208 M130 104 L188 166 M182 120 L118 190 M188 146 L130 208 M170 104 L112 166"/></g>
+          <g fill="#4f8a3c" stroke="#2f5a1f"><path d="M150 100 C140 80 130 64 132 44 C142 62 148 78 150 96Z"/><path d="M150 100 C160 80 170 64 168 44 C158 62 152 78 150 96Z"/><path d="M150 100 C150 74 150 54 150 30 C154 54 154 74 150 100Z"/></g>
+          <g fill="#7cc05a" stroke="#3f7a2a"><path d="M140 214 C124 206 112 200 104 188 C118 192 130 198 142 208Z"/><path d="M160 214 C176 206 188 200 196 188 C182 192 170 198 158 208Z"/></g>
+          <g fill="#9bd06a" stroke="#3f7a2a"><path d="M150 236 C132 228 122 222 116 210 C128 214 140 222 152 230Z"/></g>
+          <g fill="#9bd06a" stroke="#3f7a2a"><path d="M154 268 C176 262 190 256 200 246 C186 248 172 256 156 262Z"/></g>
+          <g font-size="15" font-weight="900">
+            <text x="180" y="50" fill="#2f5a1f">冠芽（果實頂端）</text>
+            <text x="200" y="186" fill="#c46a17">裔芽（果實基部）</text><text x="200" y="204" font-size="12" fill="#c46a17">★ 繁殖用最多</text>
+            <text x="12" y="208" fill="#3f7a2a">吸芽（葉腋）</text>
+            <text x="206" y="244" fill="#6b4a2b">塊莖芽（莖基部）</text>
+          </g>
+        </svg>
+        <ul>
+          <li>草本果樹；果實為<span class="key">複果</span>；栽培種多為三倍體</li>
+          <li><span class="key">無性繁殖</span>：<b>裔芽最多</b>，冠芽次之（買金鑽鳳梨苗＝裔芽苗）</li>
+          <li>催花：電石水、乙烯、NAA</li>
+          <li>市售最多：<span class="key">臺農 17 號金鑽</span>｜11 號香水｜4 號釋迦｜13 號冬蜜｜6 號蘋果</li>
+          <li>2021 年因檢出<span class="key">介殼蟲</span>被中國禁止進口</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>木瓜（番木瓜科）<span class="sec">7-2</span></h2>
+      <div class="two" style="align-items:center">
+        <svg viewBox="0 0 300 220" class="art" role="img" aria-label="木瓜倒株栽培：主莖斜植 45 度">
+          <rect x="0" y="190" width="300" height="30" fill="#c99a63"/>
+          <path d="M70 192 V60" stroke="#8a7a5a" stroke-width="10"/>
+          <g fill="#5f9a3a"><path d="M70 60 C50 40 30 40 14 50 C34 52 52 58 70 64Z"/><path d="M70 60 C90 40 110 40 126 50 C106 52 88 58 70 64Z"/><path d="M70 56 C66 34 70 18 78 8 C80 28 76 42 72 58Z"/></g>
+          <g fill="#f2b632"><ellipse cx="60" cy="80" rx="7" ry="11"/><ellipse cx="80" cy="82" rx="7" ry="11"/></g>
+          <path d="M180 192 L250 120" stroke="#8a7a5a" stroke-width="10"/>
+          <path d="M250 120 V70" stroke="#8a7a5a" stroke-width="8"/>
+          <g fill="#5f9a3a"><path d="M250 70 C230 50 210 50 194 60 C214 62 232 68 250 74Z"/><path d="M250 70 C270 50 290 50 300 58 C284 62 268 68 250 74Z"/></g>
+          <g fill="#f2b632"><ellipse cx="226" cy="138" rx="7" ry="11"/><ellipse cx="210" cy="156" rx="7" ry="11"/></g>
+          <path d="M180 192 H230" stroke="#4a3324" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M212 192 A32 32 0 0 0 203 169" stroke="#c4362c" stroke-width="2" fill="none"/><text x="214" y="182" font-size="14" font-weight="900" fill="#c4362c">45°</text>
+          <g font-size="14" font-weight="900" text-anchor="middle"><text x="70" y="212" fill="#4a3324">一般直立</text><text x="226" y="212" fill="#2f6b3a">倒株栽培</text></g>
+        </svg>
+        <ul>
+          <li>有雄株、雌株、兩性株</li>
+          <li><span class="key">倒株栽培</span>：主莖斜植 45° → <b>降低結果部位、增加抗風力</b></li>
+          <li>輪點病（病毒）靠<span class="key">蚜蟲</span>傳播 → 網室栽培</li>
+          <li>缺硼 → 塊腫病；電石催熟 2～3 天</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>其他常綠果樹<span class="sec">7-2</span></h2>
+      <div class="crops">
+        <div class="crop"><b>柑橘</b><span class="fam">芸香科</span><ul><li>椪柑栽培最多</li><li>最嚴重：<span class="key">黃龍病</span>（嫁接、昆蟲媒介傳播）</li><li>無病毒苗：莖頂接木、胚培養</li></ul></div>
+        <div class="crop"><b>香蕉</b><span class="fam">芭蕉科</span><ul><li>早年用<span class="key">吸芽</span>繁殖；現用組培苗防<b>黃葉病</b></li><li>去雄花、套藍色袋</li><li>外銷：夏蕉七分熟採</li></ul></div>
+        <div class="crop"><b>蓮霧</b><span class="fam"><span class="key">桃金孃科</span></span><ul><li>黑珍珠；高屏產量最多</li><li>產期調節到冬天：斷根浸水、催花、遮光</li><li>10℃以下寒害、裂果</li></ul></div>
+        <div class="crop"><b>芒果</b><span class="fam">漆樹科</span><ul><li><span class="key">愛文</span>最多、金煌果最大、凱特最晚熟</li><li>蟲媒花：園中放雞糞引麗蠅授粉</li></ul></div>
+      </div>
+      <p class="note">百香果是西番蓮科，和蓮霧（桃金孃科）<b>不同科</b>。</p>
+    </div>
+
+    <div class="card">
+      <h2>落葉果樹：葡萄與梨<span class="sec">7-2</span></h2>
+      <div class="crops">
+        <div class="crop"><b>葡萄</b><span class="fam">葡萄科</span><ul><li>世界栽培最多的果樹；蔓性、水平棚架</li><li>修剪＋催芽 → 臺灣<span class="key">一年兩收</span></li><li>噴<span class="key">激勃素</span> → 無子葡萄</li><li>採收要保留<b>果粉</b>；白色紙袋套袋</li></ul></div>
+        <div class="crop"><b>梨</b><span class="fam">薔薇科</span><ul><li>冬天要低溫打破休眠</li><li><span class="key">高接梨</span>：在低海拔橫山梨上嫁接溫帶梨花芽</li><li>疏果：1 芽留 1 果，接著套袋</li><li><b>龍柏</b>是赤星病中間寄主，梨園附近不要種</li></ul></div>
+      </div>
+    </div>
+    <div class="actions"><button class="btn" data-go="t4">下一個：觀賞植物 →</button></div>
+  </section>
+
+  <!-- ===== 觀賞植物 ===== -->
+  <section class="panel" id="p4" hidden>
+    <div class="card">
+      <h2>球根花卉五種構造<span class="sec">7-1・7-2</span></h2>
+      <div class="widewrap">
+      <svg viewBox="0 0 760 210" class="art" role="img" aria-label="球根花卉的五種構造">
+        <rect width="760" height="210" fill="#f7fbf2" rx="12"/>
+        <g transform="translate(76 0)">
+          <path d="M0 40 V70" stroke="#4f8a3c" stroke-width="4"/>
+          <path d="M0 70 C-34 76 -40 120 -26 140 C-14 156 14 156 26 140 C40 120 34 76 0 70Z" fill="#f2e3c6" stroke="#a8823a" stroke-width="2"/>
+          <path d="M0 74 C-22 84 -26 118 -16 136 M0 74 C22 84 26 118 16 136 M0 76 C-8 96 -8 120 0 140" stroke="#c9a074" stroke-width="2" fill="none"/>
+          <g stroke="#8a5a35" stroke-width="1.5"><path d="M-14 150 l-6 12 M0 152 v14 M14 150 l6 12"/></g>
+          <text y="186" text-anchor="middle" font-size="17" font-weight="900" fill="#2f6b3a">鱗莖</text><text y="204" text-anchor="middle" font-size="12" font-weight="700" fill="#4a3324">一層層鱗片</text>
+        </g>
+        <g transform="translate(228 0)">
+          <path d="M0 40 V84" stroke="#4f8a3c" stroke-width="4"/>
+          <ellipse cx="0" cy="116" rx="36" ry="28" fill="#c9a074" stroke="#8a5a35" stroke-width="2"/>
+          <g stroke="#8a5a35" stroke-width="1.5" fill="none"><path d="M-34 108 C-12 102 12 102 34 108 M-32 124 C-12 120 12 120 32 124"/></g>
+          <circle cx="-34" cy="140" r="5" fill="#a8823a"/><circle cx="34" cy="140" r="5" fill="#a8823a"/>
+          <text x="40" y="160" font-size="11" font-weight="700" fill="#8a5a35">木子</text>
+          <text y="186" text-anchor="middle" font-size="17" font-weight="900" fill="#2f6b3a">球莖</text><text y="204" text-anchor="middle" font-size="12" font-weight="700" fill="#4a3324">實心、有節</text>
+        </g>
+        <g transform="translate(380 0)">
+          <path d="M-20 70 V40 M20 70 V44" stroke="#4f8a3c" stroke-width="4"/>
+          <path d="M-60 104 C-40 84 40 84 60 104 C40 120 -40 120 -60 104Z" fill="#e8c38a" stroke="#a8823a" stroke-width="2"/>
+          <g stroke="#a8823a" stroke-width="1.5"><path d="M-30 92 V114 M0 88 V118 M30 92 V114"/></g>
+          <g stroke="#8a5a35" stroke-width="1.5"><path d="M-40 116 l-4 14 M-10 118 v14 M20 118 v14 M48 112 l4 14"/></g>
+          <text y="186" text-anchor="middle" font-size="17" font-weight="900" fill="#2f6b3a">根莖</text><text y="204" text-anchor="middle" font-size="12" font-weight="700" fill="#4a3324">橫著長的莖</text>
+        </g>
+        <g transform="translate(532 0)">
+          <path d="M0 40 V84" stroke="#4f8a3c" stroke-width="4"/>
+          <path d="M-36 110 C-36 86 36 82 38 108 C40 136 10 144 -6 142 C-26 140 -36 130 -36 110Z" fill="#b98a5a" stroke="#6b4a2b" stroke-width="2"/>
+          <g fill="#6b4a2b"><circle cx="-14" cy="104" r="3"/><circle cx="12" cy="116" r="3"/><circle cx="-6" cy="128" r="3"/></g>
+          <text y="186" text-anchor="middle" font-size="17" font-weight="900" fill="#2f6b3a">塊莖</text><text y="204" text-anchor="middle" font-size="12" font-weight="700" fill="#4a3324">莖膨大、有芽點</text>
+        </g>
+        <g transform="translate(684 0)">
+          <path d="M0 40 V80" stroke="#4f8a3c" stroke-width="4"/>
+          <g fill="#c9566b" stroke="#8c2f42" stroke-width="2"><path d="M0 80 C-30 90 -40 126 -30 144 C-22 134 -12 110 0 86Z"/><path d="M0 80 C0 100 -6 136 0 156 C6 136 6 100 0 80Z"/><path d="M0 80 C30 90 40 126 30 144 C22 134 12 110 0 86Z"/></g>
+          <text y="186" text-anchor="middle" font-size="17" font-weight="900" fill="#2f6b3a">塊根</text><text y="204" text-anchor="middle" font-size="12" font-weight="700" fill="#4a3324">根膨大</text>
+        </g>
+      </svg>
+      </div>
+      <div class="bulbs">
+        <span><b>鱗莖</b>百合、<span class="key">水仙</span>、鬱金香、風信子、孤挺花</span>
+        <span><b>球莖</b><span class="key">唐菖蒲</span>、番紅花、香雪蘭</span>
+        <span><b>根莖</b>薑花、美人蕉、鳶尾、睡蓮</span>
+        <span><b>塊莖</b>大岩桐、<span class="key">仙客來</span>、彩葉芋、海芋</span>
+        <span><b>塊根</b><span class="key">大理花</span>、芍藥</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>菊花（菊科）：電照栽培<span class="sec">7-2</span></h2>
+      <div class="two" style="align-items:center">
+        <svg viewBox="0 0 320 200" class="art" role="img" aria-label="菊花夜間電照：延長日照，抑制開花">
+          <rect width="320" height="200" fill="#1f2a4a" rx="12"/>
+          <circle cx="280" cy="30" r="12" fill="#f4f0c8"/><circle cx="286" cy="26" r="11" fill="#1f2a4a"/>
+          <g fill="#f4f0c8"><circle cx="40" cy="24" r="1.5"/><circle cx="120" cy="16" r="1.5"/><circle cx="210" cy="34" r="1.5"/></g>
+          <path d="M20 50 H300" stroke="#9a9a9a" stroke-width="2"/>
+          <g><path d="M80 50 v10" stroke="#9a9a9a" stroke-width="2"/><circle cx="80" cy="66" r="7" fill="#ffe680"/><path d="M80 72 L40 150 H120Z" fill="#ffe680" opacity=".25"/>
+             <path d="M160 50 v10" stroke="#9a9a9a" stroke-width="2"/><circle cx="160" cy="66" r="7" fill="#ffe680"/><path d="M160 72 L120 150 H200Z" fill="#ffe680" opacity=".25"/>
+             <path d="M240 50 v10" stroke="#9a9a9a" stroke-width="2"/><circle cx="240" cy="66" r="7" fill="#ffe680"/><path d="M240 72 L200 150 H280Z" fill="#ffe680" opacity=".25"/></g>
+          <rect y="150" width="320" height="50" fill="#3a2a1a"/>
+          <g stroke="#5f9a3a" stroke-width="3"><path d="M40 150 V112 M70 150 V108 M100 150 V114 M130 150 V106 M160 150 V112 M190 150 V108 M220 150 V112 M250 150 V106 M280 150 V112"/></g>
+          <g fill="#7cc05a"><circle cx="40" cy="110" r="5"/><circle cx="70" cy="106" r="5"/><circle cx="100" cy="112" r="5"/><circle cx="130" cy="104" r="5"/><circle cx="160" cy="110" r="5"/><circle cx="190" cy="106" r="5"/><circle cx="220" cy="110" r="5"/><circle cx="250" cy="104" r="5"/><circle cx="280" cy="110" r="5"/></g>
+          <text x="160" y="186" text-anchor="middle" font-size="14" font-weight="900" fill="#ffe680">夜間補光 → 暗期被打斷 → 不開花、莖繼續長</text>
+        </svg>
+        <ul>
+          <li><span class="key">短日照</span>作物；頭狀花序</li>
+          <li>秋天夜間電照（彰化）＝<span class="key">抑制花芽分化、延後開花、花莖抽長</span></li>
+          <li>扦插（頂芽）繁殖；盆栽菊要摘心</li>
+          <li>外銷菊花莖 <b>80 cm</b> 以上、花蕾期採收</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>聖誕紅（大戟科）<span class="sec">7-2</span></h2>
+      <div class="two" style="align-items:center">
+        <svg viewBox="0 0 280 200" class="art" role="img" aria-label="聖誕紅：紅色的是苞葉，中間小黃點才是花">
+          <rect width="280" height="200" fill="#fdf6ee" rx="12"/>
+          <g transform="translate(120 100)">
+            <g fill="#2f7a3a"><path d="M0 0 C-30 40 -70 60 -100 64 C-80 40 -40 20 0 0Z"/><path d="M0 0 C30 40 70 60 100 64 C80 40 40 20 0 0Z"/></g>
+            <g fill="#d6262f" stroke="#a01820" stroke-width="1.5"><path d="M0 0 C-14 -30 -10 -66 0 -80 C10 -66 14 -30 0 0Z"/><path d="M0 0 C-14 -30 -10 -66 0 -80 C10 -66 14 -30 0 0Z" transform="rotate(60)"/><path d="M0 0 C-14 -30 -10 -66 0 -80 C10 -66 14 -30 0 0Z" transform="rotate(120)"/><path d="M0 0 C-14 -30 -10 -66 0 -80 C10 -66 14 -30 0 0Z" transform="rotate(180)"/><path d="M0 0 C-14 -30 -10 -66 0 -80 C10 -66 14 -30 0 0Z" transform="rotate(240)"/><path d="M0 0 C-14 -30 -10 -66 0 -80 C10 -66 14 -30 0 0Z" transform="rotate(300)"/></g>
+            <g fill="#f6d04d" stroke="#2f7a3a"><circle cx="-6" cy="-4" r="5"/><circle cx="6" cy="-4" r="5"/><circle cx="0" cy="7" r="5"/></g>
+          </g>
+          <g font-size="14" font-weight="900"><path d="M128 94 L190 30" stroke="#4a3324" stroke-width="1.5"/><text x="180" y="24" fill="#4a3324">花（小黃點）</text><path d="M64 132 L40 168" stroke="#a01820" stroke-width="1.5"/><text x="8" y="186" fill="#a01820">苞葉（紅色）</text></g>
+        </svg>
+        <ul>
+          <li>觀賞部位是紅色的<span class="key">苞葉</span>，不是花瓣</li>
+          <li><span class="key">短日照</span>作物，冬天開花</li>
+          <li>夏天<b>遮光</b>（短日處理）→ 提早開花</li>
+          <li>矮化劑 <b>CCC</b> → 植株矮、觀賞價值高</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>其他花卉重點<span class="sec">7-2</span></h2>
+      <div class="crops">
+        <div class="crop"><b>一二年生草花</b><ul><li>種子繁殖，1～2 年開花後死亡</li><li>春播：日日春、百日草、千日紅、雞冠花</li><li>秋播：大波斯菊、金盞花、矮牽牛、三色堇</li></ul></div>
+        <div class="crop"><b>蝴蝶蘭</b><span class="fam">蘭科</span><ul><li>著生根；介質用<span class="key">水苔</span></li><li>無菌播種、組織培養；重要外銷蘭花</li></ul></div>
+        <div class="crop"><b>百合</b><span class="fam">百合科</span><ul><li>鱗莖；低溫打破休眠</li><li>最下面第一朵花轉色時採收</li></ul></div>
+        <div class="crop"><b>水仙</b><span class="fam">石蒜科</span><ul><li>鱗莖；喜冷涼、水培 35～40 天開花</li></ul></div>
+        <div class="crop"><b>唐菖蒲（劍蘭）</b><span class="fam">鳶尾科</span><ul><li>球莖；基部小球叫<span class="key">木子</span></li><li>長日照；第一朵花顯色就採</li></ul></div>
+        <div class="crop"><b>玫瑰</b><span class="fam">薔薇科</span><ul><li>「花后」；扦插＋<span class="key">偃枝栽培</span>（壓條原理）</li><li>太早採 → 花朵下垂「<b>折頸</b>」</li></ul></div>
+        <div class="crop"><b>杜鵑花</b><span class="fam">杜鵑花科</span><ul><li>喜<span class="key">酸性土</span>（pH 4.5～5.5）、半日照</li><li>扦插；摘心促側枝</li></ul></div>
+        <div class="crop"><b>觀葉植物</b><ul><li>全日照：虎尾蘭、變葉木</li><li>遮陰型：<b>黛粉葉</b>（天南星科、佛焰花序）、黃金葛、蔓綠絨</li></ul></div>
+      </div>
+    </div>
+    <div class="actions"><button class="btn" data-go="t5">下一個：動手判斷 →</button></div>
+  </section>
+
+  <!-- ===== 動手判斷 ===== -->
+  <section class="panel" id="p5" hidden>
+    <div class="card">
+      <h2>看題目，說答案</h2>
+      <p>選一個主題，全班先說答案，再點卡片揭曉。</p>
+      <div class="picker" id="dPick" role="tablist" aria-label="選擇主題"></div>
+      <div class="actions"><button class="btn ghost" id="dAll">全部揭曉</button><button class="btn ghost" id="dReset">全部蓋回去</button></div>
+    </div>
+    <div class="tip" id="dTip" hidden></div>
+    <div class="cases" id="dCases"></div>
+    <div class="actions"><button class="btn" data-go="t6">下一個：小測驗 →</button></div>
+  </section>
+
+  <!-- ===== 小測驗 ===== -->
+  <section class="panel" id="p6" hidden></section>
+
+  <footer>農業概論 第七章 園藝・總複習。測驗紀錄只存在這台裝置。</footer>
+</div>
+
+<div class="overlay" id="overlay" hidden><div class="inner"><img alt="QR code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAADVElEQVR4Xu1cbY6bMBAdF6T8DNIeYI9Cblb1ZvFRcgP4iQRy9WbGOLuVgp0uW9PM+4EEWJbj5/ke4gKVwP8oGU1ENv4xbH9sf+7xxHkYneLCE+H2Is9aIt8RxfetyeMmntj/IpTOTyEMTWBQH2aSC51xyy+GBi8A3F5L57fxNegfkVUaT4G8aylceVHnyd3LND8zvmrgKx+g9R7sbrl+WFry3RDId83f6v8i2PnZ+fzA4IZfuFxH54jOUNcJtv877/8Xzy/ym4IkR9TOjs4sxB25/tbOMMfQ3qaft1Hj+V/EQZbF9wMutxMYbZR3z+8743cbtfHbqnAyRqIgBvc8U/Dvk2P7e58CqW39tp4NSAQkoitxkgZJGjN9fGvx0Rfbx73PJ2hUDypFwpFzEI9ImJ0sDoeN3+PxywZ3ldorgUboZ815aKaDmTZ+t7C3PJbOLzQGkByuLKviVSnJ4l3zETB+c1C6/3uPV/JgepVLQPNXmrPkW8tPZmFvvkrnF/ubGGQzKxcWXZZpaG9V3KXz2/jH2Ht/olcVywiqmqGkpb4g5Qbwa/Y3A3vzVTp/1LtMntAYuVSbrK6zRE8mv/9YHp/hF2o4elWxKqiqWRQ3+9RWH8xB6f7vPf5D/JvyG+wwi/1V/Wzxbxb25qt0fs1fafyrrnN0txL7mukw/byF0v3/rvHjKUhBMPVvAO6Cmj/R4qi/WX/ONr6Lr2xofCRhEMsvN+RwEjo26SQjbP7VAf2rGOtyJCyXlLBa41/zr3JQofwyvxwGsdRyGWHNSnJqQ1IgFv9moE5+I9Y01aqkJeuMH2bxbw4q5VfiX6kvrFGRJLHWSIlrDrWt39azgVV2tYik9ne1yakJ2uq/GajwvKXvF1h+x5ac6xAQDU3grittguZMR4XrL8KrrR8xbSMNHI5GbqFDO+X4hmeT9NwFGhdH8uzV9uf/+L36/UKsGpGH/PqO7S+6K7kd2uQ3A7Wdhz++X/Dvs7Q+Q1PP0u7OousvkPPa1m/reYzP/CZWqQ/QytSg3X1C4hIz2X4+Rp37E8v4k3M/Y2kwamVQy6lnRp3rz8errR/EsZgC41twuA1ESwtxxW2LTveAL4ERCr/a/hz994LLAtj/MxxSP+fj6Of51db/G4GYajr5MaRtAAAAAElFTkSuQmCC"><p>用平板或手機掃描，開始小測驗！</p><small>https://teacher-liujikan.github.io/yilin-work/agri-ch7/</small></div></div>
+
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const fmt = (n,d=2) => { const r = Math.round(n*10**d)/10**d; return r.toLocaleString("zh-TW",{maximumFractionDigits:d}); };
+const TABS=[["t1","p1"],["t2","p2"],["t3","p3"],["t4","p4"],["t5","p5"],["t6","p6"]];
+function show(t){
+  TABS.forEach(([a,b])=>{ const on=a===t; $(a).setAttribute("aria-selected",on); $(b).hidden=!on; });
+  $("blankBar").hidden = ["t5","t6"].includes(t);
+  if(t==="t6"&&!quiz) startQuiz();
+  try{ history.replaceState(null,"",t==="t6"?"#quiz":location.pathname+location.search); }catch(e){}
+  window.scrollTo({top:0});
+}
+TABS.forEach(([a])=>$(a).onclick=()=>show(a));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
+$("blankToggle").onchange=e=>{ document.body.classList.toggle("blank",e.target.checked); document.querySelectorAll(".key.show").forEach(k=>k.classList.remove("show")); };
+document.addEventListener("click",e=>{ const k=e.target.closest(".key"); if(k&&document.body.classList.contains("blank")) k.classList.toggle("show"); });
+/* ---------- 動手判斷 ---------- */
+const DECKS=[
+ {name:"吃哪個部位？",tip:'<b>看線索判斷：</b><ul class="cluelist"><li>地下的根長粗 → <b>根菜類</b>（直根、塊根）</li><li>地下的莖：有<b>芽眼</b>＝塊莖、<b>一層層</b>＝鱗莖、實心有節＝球莖、<b>橫著長</b>＝根莖</li><li>吃花或花蕾 → <b>花菜類</b>；吃果實 → <b>果菜類</b></li></ul>',items:[
+  ["蘿蔔","根菜類（直根）","吃的是一整根又粗又直的主根"],
+  ["甘藷","根菜類（塊根）","根膨大，上面沒有芽眼"],
+  ["馬鈴薯","莖菜類（塊莖）","表面有一個個<b>芽眼</b>，會發芽"],
+  ["芋","莖菜類（球莖）","實心、有一圈圈的節"],
+  ["洋蔥","莖菜類（鱗莖）","切開是<b>一層一層</b>的鱗片"],
+  ["薑、蓮藕","莖菜類（根莖）","在土裡<b>橫著長</b>的莖"],
+  ["蘆筍","莖菜類（嫩莖）","吃剛冒出地面的嫩莖"],
+  ["金針菜（萱草）","花菜類（花冠）","開花前一天採下花蕾"],
+  ["花椰菜","花菜類（花蕾）","吃一大球緊密的花蕾"],
+  ["黃秋葵","果菜類（蒴果）","吃還沒成熟的果莢，錦葵科"],
+  ["甜玉米","果菜類（穎果）","吃子粒，禾本科"],
+  ["草莓","雜菜類","不屬於前面任何一類"]]},
+ {name:"這是什麼果？",tip:'<b>看線索判斷：</b><ul class="cluelist"><li>果肉<b>一瓣一瓣</b> → 柑果</li><li>中間有果核<b>心</b>、花托一起長 → 仁果（假果）</li><li>中間一顆<b>硬核</b> → 核果</li><li>吃<b>種仁</b>、殼很硬 → 殼果</li><li>果皮薄、多汁 → 漿果</li></ul>',items:[
+  ["柳丁、文旦","柑果（準仁果）","剝開一瓣一瓣"],
+  ["蘋果、梨","仁果（梨果）・假果","中間有果心，花托也長成果肉"],
+  ["桃、梅、櫻桃","核果","中間一顆硬硬的核"],
+  ["栗子、核桃","殼果（堅果）","殼很硬，吃裡面的種仁"],
+  ["葡萄、奇異果","漿果","果皮薄、果肉多汁、種子小"],
+  ["枇杷","仁果","和梨同一類"]]},
+ {name:"常綠還是落葉？",tip:'<b>看線索判斷：</b><ul class="cluelist"><li>溫帶來的、冬天要<b>低溫</b>才開花 → 落葉果樹</li><li>熱帶、亞熱帶，怕霜 → 常綠果樹</li></ul>',items:[
+  ["巨峰葡萄","落葉果樹"],["梨","落葉果樹"],["水柿","落葉果樹"],["奇異果","落葉果樹"],
+  ["蓮霧","常綠果樹（熱帶）"],["芒果","常綠果樹（熱帶）"],["楊桃","常綠果樹（亞熱帶）"],["番石榴","常綠果樹（亞熱帶）"]]},
+ {name:"球根是哪一型？",items:[
+  ["百合","鱗莖"],["水仙","鱗莖"],["鬱金香","鱗莖"],["唐菖蒲","球莖（小球叫木子）"],
+  ["美人蕉","根莖"],["仙客來","塊莖"],["大岩桐","塊莖"],["大理花","塊根"]]},
+ {name:"為什麼要這樣做？",items:[
+  ["菊花秋天夜間電照","抑制花芽分化、延後開花、花莖抽長"],
+  ["木瓜倒株栽培（斜植 45°）","降低結果部位、增加抗風力"],
+  ["西瓜嫁接在扁蒲、南瓜上","防止蔓割病"],
+  ["葡萄噴激勃素","產生無子葡萄"],
+  ["聖誕紅夏天遮光","短日處理 → 提早開花"],
+  ["用老葉蓋住花椰菜花球","軟化栽培，保持花球白色"],
+  ["白蘆筍培土","軟化，讓嫩莖變白"],
+  ["香蕉改用組培苗","預防黃葉病"]]}
+];
+let dCur=0;
+function renderDeck(){
+  $("dPick").innerHTML=DECKS.map((d,i)=>`<button class="pk" role="tab" data-i="${i}" aria-selected="${i===dCur}">${d.name}</button>`).join("");
+  document.querySelectorAll("#dPick .pk").forEach(b=>b.onclick=()=>{dCur=+b.dataset.i;renderDeck();});
+  const D=DECKS[dCur]; $("dTip").innerHTML=D.tip||""; $("dTip").hidden=!D.tip;
+  $("dCases").innerHTML=D.items.map((c,i)=>`<button class="case" data-c="${i}" style="min-height:110px"><span class="q" style="font-size:20px;font-weight:700">${c[0]}</span>${c[2]?`<span class="clue">🔍 ${c[2]}</span>`:""}<span class="a">點我看答案</span></button>`).join("");
+  document.querySelectorAll("#dCases .case").forEach(b=>b.onclick=()=>flip(b));
+}
+function flip(b,force){ const c=DECKS[dCur].items[+b.dataset.c], open=force!==undefined?force:!b.classList.contains("open"); b.classList.toggle("open",open); b.querySelector(".a").innerHTML=open?`<b style="font-size:20px">${c[1]}</b>`:"點我看答案"; }
+$("dAll").onclick=()=>document.querySelectorAll("#dCases .case").forEach(b=>flip(b,true));
+$("dReset").onclick=()=>document.querySelectorAll("#dCases .case").forEach(b=>flip(b,false));
+renderDeck();
+
+/* ---------- 小測驗 ---------- */
+const QS=[
+ {src:"112 統測",q:"2021 年臺灣出口之鳳梨，因為檢疫問題被中國禁止進口，主要是中國方面聲稱驗出何種蟲害？",o:["(A) 蚜蟲","(B) 椿象","(C) 介殼蟲","(D) 東方果實蠅"],a:2,fixed:1,why:"鳳梨常見介殼蟲、赤蝨；2021 年因檢出介殼蟲被禁止進口。"},
+ {src:"111 統測",q:"民國 110 年 11 月農民種植甘藍菜苗數高達 786 萬株（爆量），最可能的原因是？",o:["(A) 出口量需求大增","(B) 農政單位鼓勵種植","(C) 耕種技術有重大突破","(D) 甘藍在臺灣適合於冷涼季節種植"],a:3,fixed:1,why:"甘藍是冷季蔬菜，大家都在秋冬種，產量就集中爆量。"},
+ {src:"111 統測",q:"臺東火刺木（狀元紅）常在過年等喜慶場合出現，下列何者為其主要觀賞部位？",o:["(A) 花","(B) 葉","(C) 莖","(D) 果實"],a:3,fixed:1,why:"狀元紅結滿紅色果實，屬觀果植物。"},
+ {src:"111 統測",q:"暑假到花蓮富里六十石山，可以看到滿山遍野的萱草，此種作物屬於下列何種菜類別？",o:["(A) 根菜類","(B) 葉菜類","(C) 花菜類","(D) 果菜類"],a:2,fixed:1,why:"萱草＝金針菜，吃花蕾，屬花菜類（花冠類）。"},
+ {src:"110 統測",q:"下列有關組織培養的敘述，何者錯誤？",o:["(A) 已被應用來生產二次代謝物","(B) 已被用來生產無病毒香蕉苗","(C) 僅能藉由種子細胞來進行組織培養","(D) 能一次繁殖大量整齊均一的苗木"],a:2,fixed:1,why:"植物細胞有全能性，莖頂、葉片等組織都可以培養，不限種子。"},
+ {src:"105 統測",q:"下列何者屬於多年生宿根草花？",o:["(A) 天竺葵","(B) 矮牽牛","(C) 鳳仙花","(D) 金盞花"],a:0,fixed:1,why:"天竺葵是宿根草花；其他三種是一二年生草花。"},
+ {src:"103 統測",q:"下列何者不是常綠果樹？",o:["(A) 巨峰葡萄","(B) 黑珍珠蓮霧","(C) 愛文芒果","(D) 茂谷蜜柑"],a:0,fixed:1,why:"葡萄是落葉果樹；蓮霧、芒果、柑橘是常綠果樹。"},
+ {src:"111 統測",q:"某農民要種植「臺農 17 號」金鑽鳳梨，下列何種是他最有可能從市場上買到的種苗？",o:["(A) 種子苗","(B) 裔芽苗","(C) 嫁接苗","(D) 鱗片苗"],a:1,fixed:1,why:"鳳梨用無性繁殖，裔芽用得最多，冠芽次之。"},
+ {src:"110 統測",q:"下列有關鳳梨品種的敘述，何者正確？",o:["(A) 臺農 4 號稱蘋果鳳梨","(B) 臺農 17 號稱釋迦鳳梨","(C) 臺農 13 號稱金鑽鳳梨","(D) 臺農 11 號稱香水鳳梨"],a:3,fixed:1,why:"4 號釋迦、6 號蘋果、11 號香水、13 號冬蜜、17 號金鑽。"},
+ {src:"108 統測",q:"下列有關西瓜之敘述，何者正確？",o:["(A) 屬葫蘆科","(B) 臺灣冬天產量最高","(C) 無子西瓜為四倍體","(D) 秋水仙素處理可獲得三倍體西瓜"],a:0,fixed:1,why:"西瓜是葫蘆科、夏天產量最高；無子西瓜是三倍體。"},
+ {src:"107 統測",q:"有關果樹之敘述，下列何者正確？",o:["(A) 香蕉多以種子繁殖","(B) 柑橘最嚴重的病害為紅龍病","(C) 介殼蟲為傳遞木瓜輪點病的媒介","(D) 蓮霧為桃金孃科果樹"],a:3,fixed:1,why:"蓮霧屬桃金孃科。"},
+ {src:"106 統測",q:"下列何者為木瓜採用倒株栽植法之目的？",o:["(A) 增加抗風能力","(B) 避免蚜蟲害","(C) 可防止木瓜輪點毒素病","(D) 提高結果部位"],a:0,fixed:1,why:"主莖斜植 45°，降低結果部位、增加抗風力。"},
+ {q:"臺灣有水果王國的美稱。下列何者「不是」常綠果樹？",o:["水柿","楊桃","番石榴","百香果"],a:0,why:"柿是落葉果樹；楊桃、番石榴、百香果是亞熱帶常綠果樹。"},
+ {q:"有關園藝的重要性，下列說明何者錯誤？",o:["糧食作物的來源","陶冶人類的性情","促進經濟的發展","增進人類的健康"],a:0,why:"糧食作物屬農藝；園藝是蔬菜、果樹、觀賞植物。"},
+ {q:"芋頭酥的原料是芋、薯條的原料是馬鈴薯，這兩種作物依序屬於？",o:["球莖、塊莖","皆為塊莖","根莖、塊莖","皆為根莖"],a:0,why:"芋是球莖，馬鈴薯是塊莖（有芽眼）。"},
+ {q:"下列臺灣常見園藝作物，何者常利用「無性繁殖法」栽培？",o:["鳳梨","西瓜","番茄","玉米"],a:0,why:"鳳梨用裔芽、冠芽繁殖；西瓜、番茄、玉米用種子。"},
+ {q:"有關蓮霧的說明，何者錯誤？",o:["與百香果同科","屬常綠型熱帶果樹","高屏產量為全臺之冠","10℃以下易造成裂果"],a:0,why:"蓮霧是桃金孃科，百香果是西番蓮科。"},
+ {q:"有關鳳梨的說明，何者「錯誤」？",o:["最常利用冠芽來繁殖","屬多年生草本植物","常見介殼蟲等危害","果實為複果"],a:0,why:"鳳梨繁殖用得最多的是裔芽，冠芽次之。"},
+ {q:"秋季夜間在彰化菊花田進行電照補光，主要目的是？",o:["抑制花芽分化，使花莖抽長","促進提早開花，增加花朵數","矮化植株，使花莖強韌","抑制花朵生長，使莖稈粗壯"],a:0,why:"菊花是短日照作物，夜間照光打斷暗期，延後開花、讓莖繼續長。"},
+ {q:"近年業者利用「偃枝栽培技術」栽培玫瑰，此技術屬於何種繁殖原理？",o:["壓條繁殖法","扦插繁殖法","嫁接繁殖法","分株繁殖法"],a:0,why:"偃枝是把枝條壓彎，屬於壓條的原理。"},
+ {q:"臺灣常見葉菜類的說明，何者錯誤？",o:["菠菜喜冷涼，屬於短日照作物","甘藍喜冷涼，平地以秋作為佳","蕹菜是重要的夏季耐熱蔬菜","萵苣是菊科蔬菜"],a:0,why:"菠菜是長日照作物，長日照時會抽苔。"},
+ {q:"有關聖誕紅的說明，何者錯誤？",o:["觀賞部位是鮮紅色的花瓣","短日照作物，常於冬季開花","夏季遮光處理可提早開花","利用矮化劑處理可增加觀賞價值"],a:0,why:"紅色部分是苞葉，不是花瓣。"},
+ {q:"無子西瓜是用哪兩種西瓜雜交產生的？",o:["四倍體 ♀ × 二倍體 ♂","二倍體 ♀ × 二倍體 ♂","三倍體 ♀ × 二倍體 ♂","四倍體 ♀ × 四倍體 ♂"],a:0,why:"4n × 2n → 3n 三倍體，種子無法正常發育＝無子。"},
+ {q:"番茄要外銷到國外，最適合在哪一個成熟期採收？",o:["綠熟期","初熟期","完熟期","過熟期"],a:0,why:"外銷綠熟期、在地市場初熟期、小果與加工完熟期。"},
+ {q:"梨園附近不適合種植龍柏，主要原因是？",o:["龍柏是梨赤星病的中間寄主","龍柏會遮住梨樹的陽光","龍柏根系會搶走水分","龍柏會吸引果實蠅"],a:0,why:"赤星病菌會在龍柏和梨之間輪流寄生。"},
+ {q:"下列何者為世界栽培最多的果樹？",o:["葡萄","香蕉","蘋果","芒果"],a:0,why:"世界果品產量以葡萄、柑橘為主。"}
+];
+const KEY="agri-ch7-review-115-1";
+const XP={
+ "2021 年臺灣出口之鳳梨，因為檢疫問題被中國禁止進口，主要是中國方面聲稱驗出何種蟲害？":{pt:"7-2 鳳梨的害物；WTO 動植物檢疫",ex:["(A) 蚜蟲：傳播木瓜輪點病、病毒病","(B) 椿象：危害荔枝、龍眼","(C) <b>介殼蟲</b>：鳳梨常見害蟲，2021 年因此被禁 → 正確","(D) 東方果實蠅：危害芒果、番石榴等"]},
+ "民國 110 年 11 月農民種植甘藍菜苗數高達 786 萬株（爆量），最可能的原因是？":{pt:"7-1 蔬菜依生育溫度：冷季蔬菜",ex:["(A) 甘藍以內銷為主，不是出口大增","(B) 農政單位反而會呼籲不要搶種","(C) 不是技術突破","(D) 甘藍是<b>冷季蔬菜</b>（13～24℃），平地集中在秋冬種 → 正確"]},
+ "臺東火刺木（狀元紅）常在過年等喜慶場合出現，下列何者為其主要觀賞部位？":{pt:"7-1 觀賞植物依觀賞部位：觀果",ex:["狀元紅冬天結滿<b>紅色果實</b>，屬<b>觀果植物</b> → (D)","同類：五指茄、金桔、南天竹"]},
+ "暑假到花蓮富里六十石山，可以看到滿山遍野的萱草，此種作物屬於下列何種菜類別？":{pt:"7-1 蔬菜依食用部位：花菜類",ex:["萱草＝<b>金針菜</b>，吃花蕾 → <b>花菜類（花冠類）</b> → (C)","(A) 根菜：蘿蔔｜(B) 葉菜：甘藍｜(D) 果菜：番茄"]},
+ "下列有關組織培養的敘述，何者錯誤？":{pt:"7-1 組織培養（細胞全能性）",ex:["(A) 可生產二次代謝物 → 正確敘述","(B) 可生產無病毒香蕉苗 → 正確敘述","(C) 莖頂、葉片、花藥等都能培養，<b>不限種子</b> → <b>錯誤，選它</b>","(D) 可大量繁殖整齊苗木 → 正確敘述"]},
+ "下列何者屬於多年生宿根草花？":{pt:"7-1 觀賞植物依生長性狀：宿根草花",ex:["(A) <b>天竺葵</b>：地下部保留生機，隔年再長 → 宿根草花，正確","(B) 矮牽牛、(C) 鳳仙花、(D) 金盞花：都是<b>一二年生草花</b>"]},
+ "下列何者不是常綠果樹？":{pt:"7-1 果樹依生長習性：落葉 vs 常綠",ex:["(A) <b>葡萄</b>是落葉（溫帶）果樹 → 選它","(B) 蓮霧、(C) 芒果：熱帶常綠果樹","(D) 茂谷柑（柑橘）：亞熱帶常綠果樹"]},
+ "某農民要種植「臺農 17 號」金鑽鳳梨，下列何種是他最有可能從市場上買到的種苗？":{pt:"7-2 鳳梨的繁殖：裔芽",ex:["(A) 鳳梨不用種子繁殖","(B) <b>裔芽</b>（果實基部的芽）用得最多 → 正確","(C) 鳳梨不嫁接","(D) 鱗片繁殖是百合"]},
+ "下列有關鳳梨品種的敘述，何者正確？":{pt:"7-2 鳳梨品種",ex:["(A) 臺農 4 號是<b>釋迦</b>鳳梨（蘋果是 6 號）","(B) 臺農 17 號是<b>金鑽</b>鳳梨","(C) 臺農 13 號是<b>冬蜜</b>鳳梨","(D) 臺農 11 號是香水鳳梨 → 正確"]},
+ "下列有關西瓜之敘述，何者正確？":{pt:"7-2 西瓜",ex:["(A) 西瓜屬<b>葫蘆科</b> → 正確","(B) 臺灣<b>夏天</b>產量最高","(C) 無子西瓜是<b>三倍體</b>","(D) 秋水仙素處理得到<b>四倍體</b>"]},
+ "有關果樹之敘述，下列何者正確？":{pt:"7-2 常綠果樹栽培",ex:["(A) 香蕉多用<b>吸芽</b>（現用組培苗）","(B) 柑橘最嚴重的病害是<b>黃龍病</b>","(C) 木瓜輪點病靠<b>蚜蟲</b>傳播","(D) 蓮霧是<b>桃金孃科</b> → 正確"]},
+ "下列何者為木瓜採用倒株栽植法之目的？":{pt:"7-2 木瓜：倒株栽培",ex:["(A) 主莖斜植 45°，<b>增加抗風力</b> → 正確","(B)(C) 防蚜蟲、輪點病要靠<b>網室栽培</b>","(D) 倒株是<b>降低</b>結果部位，不是提高"]}
+};
+function detail(q,compact){
+  const x=XP[q.q];
+  if(!x) return `<span class="why">${q.why}</span>`;
+  return `<div class="xp"><div class="xpt"><span class="xtag">考點</span>${x.pt}</div>${compact?`<div class="why">${q.why}</div>`:`<div class="xex"><span class="xtag ex">詳解</span><ul>${x.ex.map(l=>`<li>${l}</li>`).join("")}</ul></div>`}</div>`;
+}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+
+
+
+let quiz=null;
+function startQuiz(only){
+  const base = only ? only.map(k=>QS[k]) : QS;
+  quiz={retry:!!only,qs:base.map(q=>({...q,idx:QS.indexOf(q),opts:q.fixed?[...q.o]:shuffle(q.o),ans:q.o[q.a]})),i:0,res:[],pick:[],done:false};
+  renderQuiz();
+}
+const stripL=o=>o.replace(/^\([A-D]\)\s*/,"");
+function dots(){ return quiz.qs.map((_,k)=>`<button class="dot ${quiz.res[k]===true?"ok":quiz.res[k]===false?"bad":""}${k===quiz.i&&!quiz.done?" now":""}" data-go="${k}" aria-label="第 ${k+1} 題"></button>`).join(""); }
+function saveBest(n,total){ try{ const s=JSON.parse(localStorage.getItem(KEY)||"{}"); if(!s.best||n>s.best)s.best=n; s.total=total; localStorage.setItem(KEY,JSON.stringify(s)); return s; }catch(e){ return null; } }
+function goQ(k){ quiz.i=k; quiz.done=false; renderQuiz(); window.scrollTo({top:0}); }
+function bindCommon(P){
+  P.querySelectorAll(".dot[data-go]").forEach(d=>d.onclick=()=>goQ(+d.dataset.go));
+  const r=P.querySelector("#qReset");
+  if(r) r.onclick=()=>{ if(r.dataset.arm){ startQuiz(); window.scrollTo({top:0}); } else { r.dataset.arm="1"; r.textContent="確定要從頭開始？再按一次"; r.classList.add("warn"); setTimeout(()=>{ if(r.isConnected){ delete r.dataset.arm; r.textContent="↺ 重新開始"; r.classList.remove("warn"); } },3000); } };
+}
+function renderQuiz(){
+  const P=$("p6"), {qs,i,res}=quiz;
+  const answered=res.filter(x=>x!==undefined).length;
+  if(quiz.done){
+    const n=res.filter(Boolean).length, tot=qs.length, skip=tot-answered, s=quiz.retry?null:saveBest(n,tot), r=n/tot;
+    const msg=r===1?(quiz.retry?"錯題全部訂正完成！":"全對！園藝你已經掌握了！"):r>=.8?"很棒！把錯的題目再訂正一次。":r>=.6?"不錯喔！回到重點頁再複習一下。":"別灰心，先回重點頁看一看，再來挑戰！";
+    const wr=qs.map((q,k)=>({q,k})).filter(x=>res[x.k]!==true);
+    P.innerHTML=`<div class="card" style="text-align:center"><div class="qtype">${quiz.retry?"錯題再練結果":"測驗結果"}</div><div class="score">${n} / ${tot}</div><p>${msg}${skip?`<br><span style="color:var(--bad)">還有 ${skip} 題沒作答</span>`:""}</p>${s&&s.best?`<p style="color:var(--muted);font-size:15px">這台裝置的最佳紀錄：${s.best} / ${s.total}</p>`:""}<div class="progress" style="justify-content:center">${dots()}</div><p class="ex" style="margin:4px 0 0">點上面的小方塊可以回到那一題。</p>
+      ${wr.length?`<div class="review"><b>訂正一下：</b>${wr.map(({q,k})=>`<div class="item"><b>第 ${k+1} 題</b>${res[k]===undefined?"（未作答）":""}　${q.q}${q.list?`<br>${q.list}`:""}<br><b>正確答案：${stripL(q.ans)}</b><br>${XP[q.q]?`<span class="xtag sm">考點</span> ${XP[q.q].pt}<br>`:""}<span style="color:var(--muted)">${q.why}</span></div>`).join("")}</div>`:""}
+      <div class="actions" style="justify-content:center">${wr.length?`<button class="btn" id="retry">錯題再練（${wr.length} 題）</button>`:""}<button class="btn ghost" id="qReset">↺ 重新開始</button><button class="btn ghost" id="back1">回去複習</button></div></div>`;
+    $("back1").onclick=()=>show("t1");
+    if($("retry")) $("retry").onclick=()=>startQuiz(wr.map(x=>x.q.idx));
+    bindCommon(P); return;
+  }
+  const q=qs[i], picked=quiz.pick[i], locked=res[i]!==undefined, last=i===qs.length-1;
+  const fb = locked ? `<div class="feedback ${res[i]?"ok":"bad"}"><b>${res[i]?"答對了！":"再想想，正確答案是「"+stripL(q.ans)+"」"}</b>${detail(q)}</div>` : "";
+  P.innerHTML=`<div class="card"><div class="qhead"><span class="qtype">${quiz.retry?"錯題再練・":""}第 ${i+1} 題／共 ${qs.length} 題${q.src?`<span class="qsrc">${q.src}</span>`:""}</span><button class="btn ghost sm" id="qReset">↺ 重新開始</button></div>
+    <div class="progress" style="margin-top:8px">${dots()}</div>
+    <div class="qtext">${q.q}</div>${q.list?`<div class="qlist">${q.list}</div>`:""}
+    <div class="opts">${q.opts.map((o,k)=>{ let c=""; if(locked){ if(o===q.ans)c=" right"; else if(k===picked)c=" wrong"; } return `<button class="opt${c}" data-k="${k}" ${locked?"disabled":""}><span class="k">${"ABCD"[k]}</span><span>${stripL(o)}</span></button>`; }).join("")}</div>
+    <div id="fb" aria-live="polite">${fb}</div>
+    <div class="qnav"><button class="btn ghost" id="qPrev" ${i===0?"disabled":""}>← 上一題</button><span class="qcount">已作答 ${answered} / ${qs.length}</span><button class="btn" id="qNext">${last?"看結果":"下一題 →"}</button></div></div>`;
+  P.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(quiz.res[i]!==undefined) return;
+    const k=+b.dataset.k; quiz.pick[i]=k; quiz.res[i]=q.opts[k]===q.ans; renderQuiz();
+    const n=$("qNext"); if(n) n.focus({preventScroll:true});
+  });
+  $("qPrev").onclick=()=>{ if(i>0) goQ(i-1); };
+  $("qNext").onclick=()=>{ if(last){ quiz.done=true; renderQuiz(); window.scrollTo({top:0}); } else goQ(i+1); };
+  bindCommon(P);
+}
+
+
+const openQR=()=>{$("overlay").hidden=false;};
+$("qrBtn").onclick=openQR; $("qrBtn").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openQR();}};
+$("overlay").onclick=()=>{$("overlay").hidden=true;};
+if(location.hash==="#quiz") show("t6");
+})();
+</script>
+</body>
+</html>
