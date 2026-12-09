@@ -1193,20 +1193,20 @@ const REPORTS=(function(){
   const BRUSH=`<g><rect x="-5" y="-70" width="10" height="58" rx="5" fill="#3b6fd1"/><rect x="-8" y="-14" width="16" height="8" rx="2" fill="#3b6fd1"/>${[-6,-3,0,3,6].map(d=>`<line x1="${d}" y1="-6" x2="${d}" y2="4" stroke="#fff" stroke-width="2"/>`).join("")}</g>`;
   const LEAFP=[
     ["採葉、挑葉",sv(`<rect x="0" y="110" width="240" height="40" fill="#cfe3b8"/>${[50,100,150,200].map((x,i)=>LEAF(x,74,.42,i*8-12,"#3f7f35")).join("")}`),"在中庭採了 3 片厚又完整的桂花葉，挑最好的一片做書籤。"],
-    ["煮軟",sv(`${POT(100,60,1)}${[0,1,2].map(i=>LEAF(76+i*24,82,.2,90,"#9a6a3c")).join("")}<g transform="translate(196 50)"><circle r="26" fill="#fff" stroke="#2f6b3a" stroke-width="3"/><path d="M0 0 V-18 M0 0 L12 6" stroke="#222" stroke-width="3" stroke-linecap="round"/></g>`),"小蘇打水煮滾後轉小火，每 15 分鐘試刷一角，煮到 60 分鐘剛好。"],
+    ["煮軟",sv(`${POT(100,60,1)}${[0,1,2].map(i=>LEAF(76+i*24,82,.2,90,"#9a6a3c")).join("")}<g transform="translate(196 50)"><circle r="26" fill="#fff" stroke="#2f6b3a" stroke-width="3"/><path d="M0 0 V-18 M0 0 L12 6" stroke="#222" stroke-width="3" stroke-linecap="round"/></g>`),"小蘇打水空滾 5 分鐘後放葉子，微滾 45 分鐘，輕搓葉肉就滑落。"],
     ["牙刷刷葉肉",sv(`<rect x="20" y="20" width="200" height="120" rx="6" fill="#e8edf0"/>${SKEL(110,80,.85,90)}<path d="${LS}" transform="translate(110 80) rotate(90) scale(.85)" fill="#9a6a3c" opacity=".45"/><g transform="translate(150 90)">${BRUSH}</g>`),"牙刷垂直輕點，從主脈往葉緣，正反兩面都刷。"],
-    ["漂白、吸乾、護貝",sv(`<rect x="16" y="40" width="208" height="90" rx="10" fill="#f4efc2" stroke="#999"/>${SKEL(120,86,.7,90,"#b8a070")}<text x="120" y="28" text-anchor="middle" style="font-size:13px;fill:#555;font-weight:700">漂白水 1：水 8</text>`),"泡稀釋漂白水 15 分鐘變米白色，餐巾紙吸乾水分，當節護貝。"]
+    ["漂白、吸乾、護貝",sv(`<rect x="16" y="40" width="208" height="90" rx="10" fill="#f4efc2" stroke="#999"/>${SKEL(120,86,.7,90,"#b8a070")}<text x="120" y="28" text-anchor="middle" style="font-size:13px;fill:#555;font-weight:700">漂白水 1：水 3</text>`),"泡 1：3 漂白水 12 分鐘變白色，餐巾紙吸乾水分，當節護貝。"]
   ];
   const leafBig=sv(`<rect x="0" y="0" width="400" height="230" fill="#f3f5ec"/>
     <g transform="translate(200 116)"><rect x="-34" y="-104" width="68" height="208" rx="6" fill="#9fd3f0" opacity=".5"/><rect x="-28" y="-98" width="56" height="196" rx="3" fill="#2f5d3a"/><circle cy="-86" r="5" fill="#f3f5ec"/>${SKEL(0,6,1.15,0,"#f7f1e1")}<text x="0" y="88" text-anchor="middle" style="fill:#f7f1e1;font-size:8px;font-weight:700">桂花 12/10</text></g>`,"0 0 400 230");
 
   const LEAFREP=()=>top("葉脈標本書籤","一人一份・照片至少 4 張・繳交彩色紙本＋Classroom 上傳 PDF")+info("12/10（四）","12/17（四）")+
-    H("一、材料與器材")+kv([["葉子種類",A("桂花")],["採集地點",A("學校中庭花圃")],["煮葉方式",A("小蘇打水（小蘇打粉 90 g＋清水 1000 cc），小火保持冒小泡")],["使用器材",A("不鏽鋼鍋、電磁爐、長筷子、舊牙刷、托盤、漂白水、量杯、餐巾紙、透明護貝膠膜")]])+
+    H("一、材料與器材")+kv([["葉子種類",A("桂花")],["採集地點",A("學校中庭花圃")],["煮葉方式",A("小蘇打粉 90 g＋水 1000 mL，空滾 5 分鐘、滴 3 滴洗碗精，微滾慢煮")],["使用器材",A("不鏽鋼鍋、電磁爐、長筷子、舊牙刷、托盤、漂白水、量杯、餐巾紙、透明護貝膠膜")]])+
     H("二、實習步驟（附照片）","照實際做的順序貼照片，每張寫一句說明。","說明要寫「怎麼做」：時間、份量、方法，不是只寫「煮葉子」。")+photos(LEAFP)+
     BRK(2)+
     H("三、實習結果","記錄自己作品的結果；完整度對照網頁上的 1～5 分圖。","數字要當場記，不要事後用猜的。")+
     `<table><colgroup><col style="width:36%"><col></colgroup><tr><th>項目</th><th>我的紀錄</th></tr>
-      <tr><td class="k l">煮的時間（分鐘）</td><td>${A("60")}</td></tr>
+      <tr><td class="k l">煮的時間（分鐘）</td><td>${A("45")}</td></tr>
       <tr><td class="k l">刷的難易（1～3）</td><td>${A("3（一點就掉）")}</td></tr>
       <tr><td class="k l">刷的時間（分鐘）</td><td>${A("8")}</td></tr>
       <tr><td class="k l">葉脈完整度（1～5）</td><td>${A("4（右下角有一個小破洞）")}</td></tr>
@@ -1219,7 +1219,7 @@ const REPORTS=(function(){
     HQ("3. 如果再做一次，我會怎麼改進？",["挑葉子、煮的時間、刷法、漂白，哪一步可以更好？","具體寫出要怎麼做，不要只寫「更小心」"])+
     BRK(3)+
     H("五、心得","約 100 字：自己負責什麼、學到什麼、最有成就感或最困難的地方。","寫自己的感受和具體的事，不要只寫「很好玩、學到很多」。")+
-    LN("我每 15 分鐘夾一片試刷一角，記下煮的時間。一開始刷太用力，刷破了一片，後來改成")+LN("垂直輕輕點，葉肉就一點一點掉下來，看到整片網子出現的時候很有成就感。我發現煮的時間")+LN("要一直試、一直看，刷之前先試一角很重要。下次想試試看山茶花的葉子。");
+    LN("煮到第 25 分鐘後，我每 5 分鐘夾一片起來搓搓看，記下煮的時間。一開始刷太用力，刷破了一片，後來改成")+LN("垂直輕輕點，葉肉就一點一點掉下來，看到整片網子出現的時候很有成就感。我發現煮的時間")+LN("要一直試、一直看，刷之前先試一角很重要。下次想試試看山茶花的葉子。");
 
   /* 種子小精靈 */
   const ACO=(x,y,s,eyes=true,dx=0)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="4" rx="12" ry="16" fill="#a8743a"/><ellipse cx="-4" cy="2" rx="3" ry="7" fill="#fff" opacity=".2"/><path d="M-14 -6 Q-14 -18 0 -18 Q14 -18 14 -6 Z" fill="#9a8060"/><path d="M-13 -9 H13 M-12 -13 H12" stroke="#6a5236" stroke-width="1.3"/>${eyes?EY(0,2,3.4,dx):""}</g>`;
