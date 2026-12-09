@@ -398,6 +398,18 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
 @media (max-width:640px){.sout{grid-template-columns:1fr}.sbr{display:none}.sstraw{flex-direction:row;gap:10px;margin-bottom:8px}.sstraw svg{width:46px}.souts{grid-template-rows:none}}
 
 .vidh{font-size:18px;margin:14px 0 8px;color:var(--accent)}
+.eqbox{margin:12px 0;padding:16px 18px;border:3px solid #e5484d;border-radius:16px;background:#fff4e5;color:#3a2a10}
+.eqhead{display:flex;gap:12px;align-items:center;font-size:18px;line-height:1.5}
+.eqicon{font-size:44px;flex:none}
+.eqbig{display:inline-block;margin-top:2px;font-size:clamp(20px,2.6vw,28px);font-weight:900;color:#c2272d}
+.eqrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:12px 0 6px}
+.eqpill{display:flex;flex-direction:column;align-items:center;padding:8px 16px;border-radius:14px;background:#fff;border:2px solid #d9a441;font-size:15px}
+.eqpill b{font-size:20px}
+.eqpill.c2{border-color:#2f8a57}.eqpill.c1{border-color:#c46a17}
+.eqeq{font-size:34px;font-weight:900;color:#c2272d}
+.eqnote{margin:4px 0 0;text-align:center;font-size:16px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .eqbox{background:#3a2412;color:#f6e7d0}:root:not([data-theme="light"]) .eqpill{background:#24170c;color:#f6e7d0}:root:not([data-theme="light"]) .eqbig,:root:not([data-theme="light"]) .eqeq{color:#ff8a8f}}
+:root[data-theme="dark"] .eqbox{background:#3a2412;color:#f6e7d0}:root[data-theme="dark"] .eqpill{background:#24170c;color:#f6e7d0}:root[data-theme="dark"] .eqbig,:root[data-theme="dark"] .eqeq{color:#ff8a8f}
 .vidwide{position:relative;width:100%;max-width:760px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
 .vidwide iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vidlink a{color:var(--accent);font-weight:700}
@@ -796,7 +808,13 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
         <div class="box c2"><b class="t">對照組</b>只用廢紙<br><span class="key">廢紙 12 g（約 2 張半 A4 紙）</span><br><small>建議重量</small></div>
         <div class="box c1"><b class="t">加料組</b>廢紙加上自己帶的農廢纖維<br><span class="key">廢紙 6 g（約 1 張多 A4 紙）＋ 農廢 6 g（乾重）</span><br><small>建議重量，總重要和對照組一樣</small></div>
       </div>
-      <div class="warnbox" style="background:var(--paper)"><b>⚖️ 重量是建議值，原則只有一個：兩組造紙材料的「總乾重」要相同，才能比較。</b><br>例如：對照組廢紙 12 g ↔ 加料組廢紙 6 g＋農廢 6 g（都是 12 g）；材料少的組也可以改成對照組 10 g ↔ 加料組 5 g＋5 g。</div>
+      <div class="eqbox" role="note">
+        <div class="eqhead"><span class="eqicon" aria-hidden="true">⚖️</span><span>重量是<b>建議值</b>，原則只有一個：<br><span class="eqbig">兩組的「總乾重」要相同，才能比較！</span></span></div>
+        <div class="eqrow">
+          <span class="eqpill c2">對照組<b>廢紙 12 g</b></span><span class="eqeq">＝</span><span class="eqpill c1">加料組<b>廢紙 6 g ＋ 農廢 6 g</b></span>
+        </div>
+        <p class="eqnote">材料比較少的組也可以：對照組 <b>10 g</b> ＝ 加料組 <b>5 g ＋ 5 g</b></p>
+      </div>
       <div class="note"><b>控制變因（兩組要一樣）：</b>乾料總重相同（建議都是 12 g）、同一種廢紙、同一個 20 × 20 cm 抄網、同樣的抄紙手法和乾燥方式。只有「有沒有加料」不同，比較才公平。水量不用固定，兩組加差不多的水就好。</div>
       <div class="tip"><b>每組要帶：</b>農廢材料<b>乾重 10 g 以上</b>（實驗用 6 g，其餘預備）、<b>廢紙乾重 25～30 g（約 5～6 張 A4 紙）</b>（實驗用 18 g，約 3 張半 A4 紙，其餘備用；影印紙、報紙、紙箱都可以，兩組用同一種）。<br><b>先秤乾重再泡水：</b>廢紙秤好分兩袋（對照 12 g，約 2 張半 A4 紙；加料 6 g，約 1 張多 A4 紙），袋上寫重量，回家泡水一晚，連水裝在有蓋盒子帶來。泡過水的紙會吸 2～4 倍的水，<b>泡水後再秤不準</b>，兩組纖維量就不一樣了。</div>
     </div>
