@@ -627,6 +627,10 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
         <li>剛煮滾時冒很多小泡＝CO₂ 跑出來，代表正在轉變；所以要<b>一直保持冒小泡</b>，不要關火泡著。</li>
         <li>這也是配方不能超過 100 g 的原因之一：放越多，分解冒出的 CO₂ 越多，越容易溢鍋。</li>
       </ul>
+      <div class="two" style="margin-top:8px">
+        <div class="box c1"><b class="t">⏱️ 小秘訣 1：先空滾 5 分鐘</b>小蘇打水先煮滾 5 分鐘再放葉子，讓大部分 NaHCO₃ 先熱分解成 Na₂CO₃，鹼性提高，去葉肉更快。</div>
+        <div class="box c2"><b class="t">🧴 小秘訣 2：滴幾滴洗碗精</b>沸騰時加 3～5 滴洗碗精（界面活性劑），幫鹼液穿透葉片表面的蠟質，通常能縮短約 10～15 分鐘。</div>
+      </div>
     </div>
 
     <div class="card">
@@ -727,6 +731,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
       <div class="mats">
         <div class="mat"><b>🍃 厚葉每人 2～3 片</b><small>選一片最好的做書籤，其他備用</small></div>
         <div class="mat"><b>🧂 小蘇打粉 90 g</b><small>每鍋配清水 1000 cc，<b>不要超過 100 g</b></small></div>
+        <div class="mat"><b>🧴 洗碗精</b><small>每鍋 3～5 滴，幫鹼液穿透蠟質</small></div>
         <div class="mat"><b>🍲 不鏽鋼鍋＋電磁爐</b><small>不能用鋁鍋</small></div>
         <div class="mat"><b>🥢 長筷子、夾子</b><small>夾葉子，不要用手</small></div>
         <div class="mat"><b>⏱️ 計時器</b><small>記下鍋時間和每次取出時間</small></div>
@@ -737,7 +742,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
         <div class="mat"><b>🧻 餐巾紙或抹布</b><small>夾住葉脈輕壓吸乾水分，換乾的再壓幾次</small></div>
         <div class="mat"><b>🎞️ 透明護貝膠膜、打洞器、緞帶</b><small>不用底卡，兩片透明膠膜直接夾住葉脈；護貝機全班共用</small></div>
       </div>
-      <div class="note"><b>煮液配方：</b>小蘇打粉 <b>90 g</b>＋清水 <b>1000 cc</b>，攪到溶解再開火，煮滾後轉小火保持冒小泡。<b>預估煮的時間</b>：薄的葉子約 40 分鐘；一般葉子（桂花、榕樹）約 60 分鐘；厚、革質的葉子（桃花心木、玉蘭）約 60～90 分鐘。每 15 分鐘試刷一角，以實際刷得掉為準。</div>
+      <div class="note"><b>煮液配方：</b>小蘇打粉 <b>90 g</b>＋清水 <b>1000 cc</b>，攪到溶解再開火，<b>先空滾 5 分鐘</b>再放葉子，滴 3～5 滴洗碗精，轉小火保持冒小泡。<b>預估煮的時間</b>：薄的葉子約 40 分鐘；一般葉子（桂花、榕樹）約 60 分鐘；厚、革質的葉子（桃花心木、玉蘭）約 60～90 分鐘。每 15 分鐘試刷一角，以實際刷得掉為準。</div>
       <div class="warnbox"><b>安全：</b>鍋子和熱水都很燙，鍋柄朝內；加熱時有人顧著，水少了要補熱水；漂白水和鹼液要分開放、貼標籤。</div>
     </div>
 
@@ -1078,7 +1083,7 @@ const STEPS=[
  {t:"配煮液",l:["秤小蘇打粉 90 g，倒進清水 1000 cc","攪到溶解再開火（不要超過 100 g）","鍋子用不鏽鋼，不要用鋁鍋","鍋子貼上組別標籤"],tip:"超過 100 g 溶不完，煮滾時泡泡多、容易溢鍋。課堂一律用小蘇打粉；氫氧化鈉只由老師介紹，不示範。",
   art:`<svg viewBox="0 0 340 200">${POT(170,80,"var(--soap)","小蘇打水")}
    ${[0,1,2,3,4].map(i=>`<rect x="${150+i*9}" y="20" width="4" height="12" rx="2" fill="#f4f0e2" stroke="var(--muted)" stroke-width=".8" class="a-fall" style="animation-delay:${i*.5}s"/>`).join("")}</svg>`},
- {t:"煮軟",l:["水滾後放入葉子，轉小火保持冒小泡（不要大滾）","用長筷子壓，讓葉子都泡在水裡","記下鍋時間，每 15 分鐘夾一片試刷一角","預估 40～90 分鐘；水變少就補熱水"],tip:"小蘇打水鹼性弱，要煮比較久；剛煮滾會冒泡，先轉小火。每 15 分鐘試刷一角，刷得掉就可以開始刷。",
+ {t:"煮軟",l:["小蘇打水先「空滾」5 分鐘，再放入葉子","滴 3～5 滴洗碗精，轉小火保持冒小泡（不要大滾）","用長筷子壓，讓葉子都泡在水裡；記下鍋時間","每 15 分鐘夾一片試刷一角；水變少就補熱水"],tip:"小蘇打水鹼性弱，要煮比較久；剛煮滾會冒泡，先轉小火。每 15 分鐘試刷一角，刷得掉就可以開始刷。",
   art:`<svg viewBox="0 0 340 200">${POT(130,90,"var(--soap)","")}${[0,1,2].map(i=>LEAF(100+i*30,118,.26,90+i*20,"var(--leafbrown)",{noVein:true})).join("")}${BUB(130,104,6)}
    <g transform="translate(270 80)"><circle r="38" fill="var(--paper)" stroke="var(--accent)" stroke-width="4"/><g class="a-rot" style="animation-duration:4s"><circle r="27" fill="none"/><path d="M0 0 L0 -26" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g><circle r="3" fill="var(--ink)"/>${T(0,60,"每 15 分鐘試一次","middle","s-txt")}</g></svg>`},
  {t:"夾出、沖冷水",l:["試刷刷得掉了，就用夾子夾出葉子","放進冷水盆沖洗、冷卻","記下煮了幾分鐘","手不要直接碰熱的鹼水"],tip:"沖過冷水，葉子比較不燙，也把鹼水洗掉。",
