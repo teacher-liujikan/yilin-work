@@ -609,6 +609,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
     
     
     
+    
     <!--RPT--><button class="tab" role="tab" id="t7" aria-selected="false"><span aria-hidden="true">📝</span> 報告與繳交</button><!--/RPT-->
     <button class="tab" role="tab" id="t5" aria-selected="false">小測驗</button>
   </nav>
@@ -972,7 +973,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
         <tr><th>章節</th><th>要寫什麼</th></tr>
         <tr><td><b>一、組員與角色</b></td><td>材料長、資料長、操作員、紀錄員、發表人，寫出實際負責的工作</td></tr>
         <tr><td><b>二、材料介紹</b></td><td>用了什麼廢棄物、從哪裡來、原本怎麼處理、為什麼選它、乾重</td></tr>
-        <tr><td><b>三、實驗設計</b></td><td>實驗問題、對照組和加料組配方、控制變因、處理路線</td></tr>
+        <tr><td><b>三、實驗設計</b></td><td>實驗問題、對照組和加料組配方</td></tr>
         <tr><td><b>四、實驗步驟</b></td><td>至少 4 張照片：軟化、打漿、抄紙、乾燥</td></tr>
         <tr><td><b>五、實驗結果</b></td><td>完整測試紀錄表＋兩組紙並排照片</td></tr>
         <tr><td><b>六、討論</b></td><td>兩種紙哪裡不同、可能原因、困難與改進</td></tr>
@@ -1047,7 +1048,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
 <div class="card">
 <h2>報告要寫什麼<span class="sec">A4・約 4 頁</span></h2>
 <div class="rsec">
-<ol class="seclist"><li><b>一、組員與角色</b><small>材料長、資料長、操作員、紀錄員、發表人，寫出實際負責的工作</small></li><li><b>二、材料介紹</b><small>用了什麼廢棄物、從哪裡來、原本怎麼處理、為什麼選它、乾重</small></li><li><b>三、實驗設計</b><small>實驗問題、對照組和加料組配方、控制變因、處理路線</small></li><li><b>四、實驗步驟</b><small>至少 4 張照片：軟化、打漿、抄紙、乾燥</small></li><li><b>五、實驗結果</b><small>完整測試紀錄表＋兩組紙並排照片</small></li><li><b>六、討論</b><small>兩種紙哪裡不同、可能原因、困難與改進</small></li><li><b>七、結論與應用</b><small>適合做什麼？值不值得拿來造紙？</small></li><li><b>八、個人心得</b><small>每人約 100 字</small></li></ol>
+<ol class="seclist"><li><b>一、組員與角色</b><small>材料長、資料長、操作員、紀錄員、發表人，寫出實際負責的工作</small></li><li><b>二、材料介紹</b><small>用了什麼廢棄物、從哪裡來、原本怎麼處理、為什麼選它、乾重</small></li><li><b>三、實驗設計</b><small>實驗問題、對照組和加料組配方</small></li><li><b>四、實驗步驟</b><small>至少 4 張照片：軟化、打漿、抄紙、乾燥</small></li><li><b>五、實驗結果</b><small>完整測試紀錄表＋兩組紙並排照片</small></li><li><b>六、討論</b><small>兩種紙哪裡不同、可能原因、困難與改進</small></li><li><b>七、結論與應用</b><small>適合做什麼？值不值得拿來造紙？</small></li><li><b>八、個人心得</b><small>每人約 100 字</small></li></ol>
 <div class="rside">
 <a class="dlc" href="再生紙小組報告範本.docx" download><svg viewBox="0 0 60 70" aria-hidden="true"><path d="M6 2 h34 l14 14 v52 h-48 Z" fill="#fff" stroke="#2b579a" stroke-width="3"/><path d="M40 2 v14 h14" fill="#dbe5f4" stroke="#2b579a" stroke-width="3"/><rect x="0" y="30" width="34" height="22" rx="3" fill="#2b579a"/><text x="17" y="46" text-anchor="middle" style="fill:#fff;font-size:15px;font-weight:900;font-family:Arial">W</text></svg><span><b>下載 Word 報告範本</b><small>再生紙小組報告範本.docx</small></span></a>
 <div class="ftbl"><div><b>紙張</b><span>A4 直式，上下左右邊界 2 cm</span></div><div><b>字型</b><span>整份（含標題、表格）標楷體</span></div><div><b>字級</b><span>大標題 20 pt、章節標題 14 pt、內文 12 pt、表格與照片說明 11 pt</span></div><div><b>行距、頁碼</b><span>單行間距；頁尾置中頁碼（範本已有）</span></div><div><b>照片</b><span>手機橫拍、清楚；步驟照片高 4 cm、作品照片高 5.5 cm，鎖定長寬比，每張寫一句說明</span></div><div><b>PDF</b><span>壓縮圖片 220 ppi，檔案 20 MB 內</span></div></div>
@@ -1619,7 +1620,7 @@ const REPORTS=(function(){
     H("二、材料介紹",null,"要寫出「原本怎麼被丟掉」，才看得出再利用的意義。")+
     kv([["農業廢棄物",A("玉米皮（玉米的苞葉）")],["從哪裡取得",A("家裡煮玉米剝下來的，加上傳統市場玉米攤老闆送的")],["原本怎麼處理",A("當一般垃圾或廚餘丟掉，玉米攤每天都有一大袋")],["為什麼選它",A("容易拿到、摸起來軟、手撕得開，纖維細長")],["乾　　重",A("洗淨晾乾後 12 g（實驗用 6 g，其餘備用）")]])+
     H("三、實驗設計",null,"兩組只有「有沒有加料」不同，其他條件都要一樣。")+
-    kv([["實驗問題",A("加入玉米皮纖維做出來的紙，和只用廢紙的有什麼不同？")],["對 照 組",A("影印紙 12 g（約 2 張半 A4 紙）")],["加 料 組",A("影印紙 6 g（約 1 張多 A4 紙）＋玉米皮 6 g（乾重）")],["控制變因",A("乾料都是 12 g、同一種影印紙、同一個 20 × 20 cm 抄網、同樣的抄紙手法、一起陰乾")]])+
+    kv([["實驗問題",A("加入玉米皮纖維做出來的紙，和只用廢紙的有什麼不同？")],["對 照 組",A("影印紙 12 g（約 2 張半 A4 紙）")],["加 料 組",A("影印紙 6 g（約 1 張多 A4 紙）＋玉米皮 6 g（乾重）")]])+
     BRK(2)+
     H("四、實驗步驟（附照片）","照實際做的順序，至少 4 張：軟化、打漿、抄紙、乾燥。","說明寫份量和時間，別人照著做也做得出來。")+photos(PAPERP)+
     H("五、實驗結果","兩組各抄 2 張，用同樣的方法測試。","數字當場記；厚薄＝20 × 20 cm 紙的重量 × 25（g/m²）。")+
