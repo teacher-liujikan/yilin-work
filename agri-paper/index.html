@@ -610,6 +610,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
     
     
     
+    
     <!--RPT--><button class="tab" role="tab" id="t7" aria-selected="false"><span aria-hidden="true">📝</span> 報告與繳交</button><!--/RPT-->
     <button class="tab" role="tab" id="t5" aria-selected="false">小測驗</button>
   </nav>
@@ -758,6 +759,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
         <div class="mat"><b>🪣 大水盆</b><small>要比抄紙框大一圈</small></div>
         <div class="mat"><b>🖼️ 抄紙框 20 × 20 cm</b><small>有紗網的網框＋沒有網的邊框（可用相框＋紗網自製）</small></div>
         <div class="mat"><b>🧽 海綿、吸水布</b><small>不織布、舊毛巾、舊報紙墊底</small></div>
+        <div class="mat"><b>💉 有刻度的滴管或針筒</b><small>吸水性測試量 0.5 mL 用</small></div>
         <div class="mat"><b>🌾 農業廢棄物 6 g</b><small>加料組用（乾重）；照處理路線先軟化，和廢紙一起打漿</small></div>
       </div>
       <div class="note">水量不用很精準：打漿時<b>水淹過紙、果汁機打得動</b>就好；倒進水盆後加水到<b>抄網能整個沉下去</b>。紙太薄就多加紙漿，太厚就加水。</div>
@@ -893,7 +895,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
         <tr><th>測試</th><th>做法</th><th>對照組 第1張</th><th>對照組 第2張</th><th>加料組 第1張</th><th>加料組 第2張</th></tr>
         <tr><td><b>外觀</b></td><td>拍照，描述顏色、纖維紋路</td><td></td><td></td><td></td><td></td></tr>
         <tr><td><b>透光度</b></td><td>拿到燈前看亮暗是否均勻（○△✕）</td><td></td><td></td><td></td><td></td></tr>
-        <tr><td><b>吸水性</b></td><td>滴 1 滴水，計時到完全吸進去（秒）</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td><b>吸水性</b></td><td>用有刻度的滴管或針筒取 <b>0.5 mL（cc）</b>水，離紙面約 1 cm 滴在紙中央，計時到表面水光完全消失（秒）；同一張紙測 3 個地方取平均</td><td></td><td></td><td></td><td></td></tr>
         <tr><td><b>書寫</b></td><td>鉛筆、原子筆、簽字筆或奇異筆各一筆（好寫／會暈／寫不上）</td><td></td><td></td><td></td><td></td></tr>
         <tr><td><b>耐折</b></td><td>同一處反覆對折到出現裂縫（次）</td><td></td><td></td><td></td><td></td></tr>
         <tr><td><b>厚薄</b></td><td>乾紙修成 20 × 20 cm 後秤重，<b>重量 × 25</b> ＝ 每平方公尺幾克（看下方說明）</td><td></td><td></td><td></td><td></td></tr>
@@ -1305,7 +1307,7 @@ const LSTEPS=[
   art:`<svg viewBox="0 0 340 200"><rect x="20" y="140" width="300" height="10" rx="2" fill="var(--wood)" opacity=".7"/>
    ${[[30,"對照1"],[100,"對照2"],[175,"加料1"],[245,"加料2"]].map(([x,t],i)=>`<rect class="a-dry" x="${x}" y="96" width="62" height="44" rx="2" stroke="var(--pulp2)" stroke-width="1.5"/><rect x="${x+8}" y="78" width="46" height="18" rx="3" fill="${i<2?"var(--paper)":"var(--g2s)"}" stroke="var(--muted)"/><text class="s-txt" x="${x+31}" y="91" text-anchor="middle" style="font-size:11px">${t}</text>`).join("")}
    ${[30,55].map((y,i)=>`<path class="a-wind" d="M60 ${y} q20 -8 40 0 t40 0" fill="none" stroke="var(--water2)" stroke-width="3" stroke-linecap="round" style="animation-delay:${i*.6}s"/>`).join("")}${LT(170,180,"通風陰乾 1～2 天")}</svg>`},
- {t:"測試、填紀錄表",l:["吸水性：滴一滴水，計時幾秒吸完","耐折：同一處對折到裂開，數次數","書寫：鉛筆、原子筆、簽字筆或奇異筆各寫一筆","再加上外觀、透光、厚薄，填進紀錄表"],tip:"<b>負責：</b>操作員做測試、紀錄員讀數字填表。每張紙都要用同樣的大小和方法。",
+ {t:"測試、填紀錄表",l:["吸水性：滴 0.5 mL 水，計時到水光消失（測 3 處取平均）","耐折：同一處對折到裂開，數次數","書寫：鉛筆、原子筆、簽字筆或奇異筆各寫一筆","再加上外觀、透光、厚薄，填進紀錄表"],tip:"<b>負責：</b>操作員做測試、紀錄員讀數字填表。每張紙都要用同樣的大小和方法。",
   art:`<svg viewBox="0 0 340 200"><rect x="14" y="110" width="90" height="10" class="s-sheet"/><circle class="a-drop" cx="59" cy="40" r="6" fill="var(--water2)" style="animation-duration:1.6s"/>${LT(59,150,"吸水")}${LT(59,170,"幾秒？",12)}
    <rect class="a-fold" x="140" y="70" width="30" height="50" class="s-sheet" fill="var(--sheet)" stroke="var(--pulp2)"/><rect x="170" y="70" width="30" height="50" fill="var(--sheet)" stroke="var(--pulp2)"/>${LT(170,150,"耐折")}${LT(170,170,"幾次？",12)}
    <rect x="236" y="70" width="80" height="50" fill="var(--sheet)" stroke="var(--pulp2)"/><path d="M246 88 q8 -8 16 0 t16 0 t16 0" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M246 104 q8 -8 16 0 t16 0" stroke="#2b6cb0" stroke-width="3" fill="none"/><g transform="rotate(35 300 60)"><rect x="294" y="20" width="10" height="44" rx="2" fill="var(--g1)"/><path d="M294 64 L299 74 L304 64 Z" fill="var(--ink)"/></g>${LT(276,150,"書寫")}${LT(276,170,"好寫？會暈？",12)}</svg>`},
@@ -1627,7 +1629,7 @@ const REPORTS=(function(){
     GRID(["測試","對照 1","對照 2","加料 1","加料 2"],[
       ["外觀","白、平滑","白、平滑","米黃、看得到纖維","米黃、看得到纖維"],
       ["透光度（○△✕）","○","○","△","△"],
-      ["吸水性（秒）","4","5","9","8"],
+      ["吸水性（0.5 mL，秒）","12","14","25","22"],
       ["書寫","都好寫，奇異筆會暈一點","都好寫，奇異筆會暈一點","鉛筆好寫，原子筆會卡","鉛筆好寫，原子筆會卡"],
       ["耐折（次）","6","5","11","12"],
       ["厚薄（g/m²）","147","154","166","160"]],[24,19,19,19,19])+
