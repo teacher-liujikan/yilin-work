@@ -976,5 +976,28 @@ $("overlay").onclick=()=>{$("overlay").hidden=true;};
 if(location.hash==="#quiz") show("t7");
 })();
 </script>
+<!-- 全螢幕按鈕 -->
+<style>
+.fsbtn{flex:none;align-self:flex-start;margin-left:auto;font:inherit;font-size:15px;font-weight:700;border:2px solid var(--accent);background:var(--paper);color:var(--accent);border-radius:999px;padding:6px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.fsbtn:hover{background:var(--accent-soft)}
+.fsbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+@media (max-width:599px){.fsbtn{font-size:13px;padding:4px 10px}.fsbtn .fsl{display:none}}
+</style>
+<script>
+(function(){
+  var d=document, el=d.documentElement;
+  var req=el.requestFullscreen||el.webkitRequestFullscreen, ex=d.exitFullscreen||d.webkitExitFullscreen;
+  if(!req) return;
+  var head=d.querySelector("header.top"), qr=d.getElementById("qrBtn");
+  if(!head) return;
+  var b=d.createElement("button"); b.type="button"; b.className="fsbtn"; b.setAttribute("aria-pressed","false");
+  var isFs=function(){return !!(d.fullscreenElement||d.webkitFullscreenElement);};
+  var upd=function(){var on=isFs(); b.setAttribute("aria-pressed",on); b.innerHTML=on?'⤡ <span class="fsl">退出全螢幕</span>':'⛶ <span class="fsl">全螢幕</span>'; b.title=on?"退出全螢幕":"全螢幕";};
+  b.onclick=function(){ try{ if(isFs()) ex.call(d); else req.call(el); }catch(e){} };
+  d.addEventListener("fullscreenchange",upd); d.addEventListener("webkitfullscreenchange",upd);
+  upd();
+  if(qr && qr.parentNode===head) head.insertBefore(b,qr); else head.appendChild(b);
+})();
+</script>
 </body>
 </html>
