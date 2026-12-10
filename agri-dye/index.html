@@ -1064,15 +1064,15 @@ fill("d2",`<g transform="translate(100 55)"><rect x="-34" y="-46" width="68" hei
 fill("d3",`<rect x="40" y="14" width="120" height="70" rx="6" fill="#fff" stroke="var(--muted)" stroke-width="2"/>${CLOTH(80,48,50,44,"var(--indigo)",{tie:true})}<path d="M114 34 h36 M114 48 h30 M114 62 h34" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/><g transform="translate(176 70)"><circle r="18" fill="var(--paper)" stroke="var(--accent)" stroke-width="3"/>${T(0,5,"3'","middle","s-txt",14)}</g>`);
 
 /* ---------- 評分 ---------- */
-const SCORE=[["植物選擇與對應",25,"找到能染出目標顏色的天然植物，報告中正確說明植物學名與色素種類"],["染色技術與成品美感",30,"上色均勻度、固色程度（不易褪色）、防染技巧（紋樣設計）、整體視覺美感"],["實驗過程紀錄（報告）",25,"完整記錄萃取色素、媒染劑使用（如有）、染色時間、溫度控制等步驟與照片"],["團隊合作與發表",10,"組員分工明確，3 分鐘課堂成果分享"],["創新與探索思考",10,"分析失敗、成功的經驗；或嘗試複合染、在地生活植物採集等創新做法"]];
+const SCORE=[["植物選擇與對應",25,"找到能染出目標顏色的天然植物，報告中正確寫出學名、科名與色素種類"],["染色技術與成品美感",30,"上色均勻度、固色程度（不易褪色）、防染技巧（紋樣設計）、整體視覺美感"],["實驗過程紀錄（報告）",25,"完整記錄萃取色素、媒染劑使用（如有）、染色時間、溫度控制等步驟與照片"],["團隊合作與發表",10,"組員分工明確，小組上台報告至少 8 分鐘（配合簡報）"],["創新與探索思考",10,"是否找到不同的染色方式或色素來源（例：複合染、換媒染劑、在地生活植物），並分析成功與失敗的經驗"]];
 fill("scoreBox",SCORE.map(s=>`<div class="sc2"><b>${s[0]}</b><span class="w">${s[1]}%</span><span class="d">${s[2]}</span><span class="bar"><i style="width:${s[1]/30*100}%"></i></span></div>`).join(""));
 
 /* ---------- 報告大綱 ---------- */
 const OUT=[["封面＋分工","組別、目標顏色、組員和分工","團隊 10%"],["植物選擇","植物名稱、學名、部位、色素種類、來源","植物 25%"],["材料與方法","染色方式、布料（材質、尺寸）、媒染劑","紀錄 25%"],["過程紀錄","萃取、染色、媒染的時間與溫度＋照片","紀錄 25%"],["紋樣設計","防染技巧、草圖","技術 30%"],["成果","作品照片、顏色、均勻度、水洗測試","技術 30%"],["成功與失敗分析","哪裡成功、哪裡失敗、為什麼","創新 10%"],["個人心得","每人約 50 字","團隊 10%"]];
 fill("repOutline",OUT.map((o,i)=>`<div class="rp"><b>${i+1}. ${o[0]}</b>${o[1]}<br><em>${o[2]}</em></div>`).join(""));
 
-/* ---------- 3 分鐘簡報 ---------- */
-const SL=[["封面","組別、目標顏色、組員分工",`${CLOTH(50,30,50,36,"var(--madder)")}<path d="M84 20 h40 M84 32 h30" stroke="var(--line)" stroke-width="5"/>`],["我們的植物","照片、學名、部位、色素",`${LEAF(40,30,.3,-10,"#c8452f")}<path d="M74 20 h50 M74 32 h40 M74 44 h46" stroke="var(--line)" stroke-width="5"/>`],["怎麼染","萃取、媒染、時間溫度",`<g transform="translate(46 26) scale(.4)">${POT(0,0,1,"var(--madder)")}</g><path d="M90 20 h40 M90 32 h34" stroke="var(--line)" stroke-width="5"/>`],["紋樣設計","怎麼綁、怎麼夾",`${CLOTH(70,32,90,44,"var(--indigo)",{tie:true})}`],["成果","作品照片、顏色",`${CLOTH(70,32,100,48,"var(--madder)",{ripple:true})}`],["分析與心得","成功、失敗、下次",`<path d="M20 18 h100 M20 30 h80 M20 42 h90" stroke="var(--line)" stroke-width="5"/>`]];
+/* ---------- 簡報（至少 8 分鐘） ---------- */
+const SL=[["封面","組別、目標顏色、組員分工",`${CLOTH(50,30,50,36,"var(--madder)")}<path d="M84 20 h40 M84 32 h30" stroke="var(--line)" stroke-width="5"/>`],["我們的植物","照片、學名、科名、部位、色素",`${LEAF(40,30,.3,-10,"#c8452f")}<path d="M74 20 h50 M74 32 h40 M74 44 h46" stroke="var(--line)" stroke-width="5"/>`],["怎麼染","萃取、媒染、時間溫度",`<g transform="translate(46 26) scale(.4)">${POT(0,0,1,"var(--madder)")}</g><path d="M90 20 h40 M90 32 h34" stroke="var(--line)" stroke-width="5"/>`],["紋樣設計","怎麼綁、怎麼夾",`${CLOTH(70,32,90,44,"var(--indigo)",{tie:true})}`],["成果","作品照片、顏色",`${CLOTH(70,32,100,48,"var(--madder)",{ripple:true})}`],["分析與心得","成功、失敗、下次",`<path d="M20 18 h100 M20 30 h80 M20 42 h90" stroke="var(--line)" stroke-width="5"/>`]];
 fill("slideRow",SL.map((s,i)=>`<div class="sld"><svg viewBox="0 0 140 60">${s[2]}</svg><b>${i+1}. ${s[0]}</b><small>${s[1]}</small></div>`).join(""));
 
 /* ---------- 判斷 ---------- */
