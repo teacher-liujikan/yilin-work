@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>蔬菜學 課本重點筆記</title>
+<meta name="claude:search" content="園藝科教甄用的蔬菜學課本重點筆記，依課本章節整理成條列與表格，可挖空自測。另有蔬菜分類測驗（光週期、光強度、需水性、根系深淺、耐酸性）與快問快答閃卡，適合手機和電腦隨時複習。">
+<style>
+:root{--bg:#f6f3ea;--card:#fffdf7;--ink:#24302a;--mute:#6b766e;--line:#e3dccb;--green:#2f6b4f;--green2:#e3efe6;--leaf:#5a9a6e;--sun:#fff1b8;--red:#b6463a;--blue:#2f5a7a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:17px;line-height:1.75;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;padding:10px 14px 6px;padding-top:max(10px,env(safe-area-inset-top))}
+.hrow{display:flex;align-items:center;gap:8px}
+header h1{font-size:1.05rem;margin:0;flex:1;letter-spacing:.03em}
+header h1 small{display:block;font-weight:400;font-size:.72rem;opacity:.8}
+header a.back{color:#fff;text-decoration:none;font-size:.85rem;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 10px}
+.tabs{display:flex;gap:6px;margin-top:8px}
+.tab{flex:1;border:0;border-radius:10px;padding:6px 4px;background:rgba(255,255,255,.14);color:#fff;font-size:.88rem;min-height:38px}
+.tab.cur{background:#fff;color:var(--green);font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;border-radius:999px;padding:4px 12px;background:rgba(255,255,255,.14);color:#fff;font-size:.82rem;white-space:nowrap}
+.chip.cur{background:var(--sun);color:var(--ink);font-weight:700}
+main{max-width:820px;margin:0 auto;padding:14px 14px 110px}
+.view{display:none}.view.show{display:block}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools input{flex:1;min-width:150px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:.95rem;background:var(--card)}
+.tbtn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:.88rem;min-height:42px}
+.tbtn.on{background:var(--sun);border-color:#e8d27a;font-weight:700}
+</style>
+<header>
+  <div class="hrow">
+    <h1>蔬菜學 課本重點筆記<small>園藝科教甄複習・依課本頁次整理</small></h1>
+    <a class="back" href="index.html">複習本</a>
+  </div>
+  <div class="tabs">
+    <button class="tab cur" data-v="notes">📖 筆記</button>
+    <button class="tab" data-v="sort">🧺 分類測驗</button>
+    <button class="tab" data-v="flash">🃏 快問快答</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<style>
+article{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 10px;box-shadow:0 2px 10px rgba(60,50,20,.05);margin-bottom:14px}
+article h2{font-size:1.25rem;margin:.1em 0 .2em;color:var(--green);line-height:1.4}
+.src{color:var(--mute);font-size:.8rem;margin:0 0 .6em}
+article h3{font-size:1.05rem;margin:1.4em 0 .5em;padding:4px 10px;border-left:5px solid var(--leaf);background:var(--green2);border-radius:0 8px 8px 0}
+article p,article li{margin:.35em 0}
+article ul,article ol{padding-left:1.3em}
+article strong{background:linear-gradient(transparent 55%,var(--sun) 55%);font-weight:700}
+.tip{margin:.9em 0;padding:9px 12px;background:#eef4f8;border-left:4px solid var(--blue);border-radius:0 10px 10px 0;font-size:.93em}
+.tip b{color:var(--blue)}
+.trap{margin:.9em 0;padding:9px 12px;background:#fbeeec;border-left:4px solid var(--red);border-radius:0 10px 10px 0;font-size:.93em}
+.trap b{color:var(--red)}
+.tw{overflow-x:auto;margin:.8em 0;border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.9em;min-width:380px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--green2);color:var(--green);white-space:nowrap}
+tr:nth-child(even) td{background:#fbf8ef}
+td:first-child{font-weight:700;white-space:nowrap}
+.star{color:#c0392b;font-weight:800}
+mark.hit{background:#ffd36b;border-radius:3px}
+body.cloze article strong,body.cloze article td:not(:first-child){color:transparent!important;background:#d9d2bd!important;border-radius:5px;user-select:none;cursor:pointer}
+body.cloze article strong *,body.cloze article td:not(:first-child) *{color:transparent!important;background:transparent!important}
+body.cloze article .rv,body.cloze article .rv *{color:var(--ink)!important;background:var(--sun)!important}
+.hint{color:var(--mute);font-size:.82rem;text-align:center;margin:6px 0 0}
+.empty{text-align:center;color:var(--mute);padding:30px 0}
+</style>
+<section class="view show" id="v-notes">
+  <div class="tools">
+    <input id="q" type="search" placeholder="搜尋蔬菜或關鍵字，例如：番茄">
+    <button class="tbtn" id="clozeBtn">🙈 挖空模式</button>
+  </div>
+  <p class="hint" id="clozeHint" hidden>挖空模式：點灰色方塊看答案，再點一次蓋回去。</p>
+  <div id="notes"></div>
+</section>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(60,50,20,.05)}
+.panel h2{margin:0 0 4px;font-size:1.15rem;color:var(--green)}
+.sel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.sel button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:.85rem}
+.sel button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.qv{font-size:1.9rem;font-weight:800;text-align:center;margin:10px 0 2px}
+.qa{text-align:center;color:var(--mute);margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px;font-weight:700;min-height:52px;text-align:left}
+.opt.ok{border-color:var(--leaf);background:#dcefe2}
+.opt.ng{border-color:var(--red);background:#fbe3df}
+.exp{margin:14px 0 0;padding:10px 12px;background:#f3efe2;border-radius:12px;font-size:.93rem;display:none}
+.exp.show{display:block}
+.row{display:flex;gap:10px;margin-top:14px}
+.row button{flex:1;border:0;border-radius:14px;padding:12px;background:var(--green);color:#fff;font-weight:700;min-height:50px}
+.row button.sec{background:#e9e3d2;color:var(--ink)}
+.score{text-align:center;color:var(--mute);font-size:.9rem;margin-top:10px}
+.card{min-height:220px;display:flex;flex-direction:column;justify-content:center;text-align:center;border:2px dashed var(--line);border-radius:16px;padding:18px;background:#fff;cursor:pointer}
+.card .cq{font-size:1.2rem;font-weight:700}
+.card .ca{margin-top:14px;color:var(--green);font-weight:700;font-size:1.08rem;display:none}
+.card.flip .ca{display:block}
+.card .ct{font-size:.78rem;color:var(--mute);margin-bottom:8px}
+</style>
+<section class="view" id="v-sort">
+  <div class="panel">
+    <h2>🧺 蔬菜分類測驗</h2>
+    <p class="hint" style="text-align:left;margin:0">看到蔬菜，選它屬於哪一類。選範圍：</p>
+    <div class="sel" id="sortSel"></div>
+    <div id="sortBox"></div>
+  </div>
+</section>
+<section class="view" id="v-flash">
+  <div class="panel">
+    <h2>🃏 快問快答</h2>
+    <p class="hint" style="text-align:left;margin:0">點卡片翻面看答案。</p>
+    <div class="sel" id="flashSel"></div>
+    <div id="flashBox"></div>
+  </div>
+</section>
+
+<script>
+/* ===== 筆記內容：之後新增照片就在 SECS 後面加新的一節 ===== */
+const SECS=[
+{id:"s1",title:"第3章　光與蔬菜生育：光質",src:"《蔬菜 I》第 3 章 p.19",html:`
+<ul>
+<li><strong>短光波（紫外光）</strong>下栽培：<strong>節間較短、植株矮化、莖較粗</strong>。</li>
+<li><strong>長光波（如紅外光）</strong>下栽培：<strong>節間長、莖較細</strong>，稱為<strong>徒長</strong>。</li>
+<li>光照不足或用人工照明時，要特別注意<strong>補充紅光及藍光</strong>，使蔬菜生長良好。</li>
+<li>萵苣種子：<strong>吸水後</strong>放在<strong>暗室或遠紅光</strong>下發芽率低，<strong>紅光</strong>促進、提高發芽率（需光性種子）。</li>
+</ul>
+<div class="tip"><b>記法：</b>短波（紫外）→ 矮胖；長波（紅外）→ 瘦高徒長。萵苣：紅光促進、遠紅光抑制。</div>`},
+
+{id:"s2",title:"第3章　日照長短（光週期）",src:"《蔬菜 I》第 3 章 p.19–20",html:`
+<h3>日長與緯度</h3>
+<ul>
+<li>日長＝一天中<strong>從日出到日落</strong>的時間。</li>
+<li>赤道：幾乎全年日長皆為 <strong>12 小時</strong>；南北緯 <strong>0～20 度</strong>：全年日長變化<strong>不超過 3 小時</strong>；<strong>愈遠離赤道，全年日長變化愈大</strong>。</li>
+<li>蔬菜生長及開花受日長影響，稱為開花的<strong>光週期</strong>。</li>
+</ul>
+<h3><span class="star">★</span> 光週期三類（考開花）</h3>
+<div class="tw"><table>
+<thead><tr><th>類別</th><th>條件</th><th>蔬菜</th></tr></thead>
+<tbody>
+<tr><td>短日作物</td><td>日照須<b>短於</b>臨界日長（通常 <b>11～14 小時</b>）才開花</td><td>莧菜、甘藷、綠豆、菜豆、毛豆、翼豆、茼蒿、佛手瓜</td></tr>
+<tr><td>長日作物</td><td>日照<b>超過</b>臨界日長才開花</td><td>菠菜、菾菜、蔥科、甘藍、結球白菜、蘿蔔、胡蘿蔔、萵苣、馬鈴薯</td></tr>
+<tr><td>日中性作物</td><td>開花<b>不受</b>日照長短影響</td><td><span class="star">★</span>玉米、胡瓜、甜豌豆、<span class="star">★</span>番茄、甜椒、茄子、黃秋葵</td></tr>
+</tbody></table></div>
+<div class="tip"><b>記法：</b>短日＝豆類多（綠豆、菜豆、毛豆、翼豆）＋莧菜、甘藷、茼蒿、佛手瓜；長日＝葉菜、根菜、蔥類、十字花科；日中性＝茄果類＋玉米、胡瓜、黃秋葵。</div>
+<h3>真正關鍵是「暗期」</h3>
+<ul>
+<li>光週期影響開花在於<strong>黑暗期的長短</strong>：短日植物需要<strong>長暗期</strong>，長日植物需要<strong>短暗期</strong>。</li>
+<li>短日植物的暗期給予<strong>光中斷</strong>處理 → <strong>不會開花</strong>。</li>
+<li>應用：某短日蔬菜在 11 小時以下會開花 → 應在<strong>長日季節種植</strong>，讓它有足夠時間進行<strong>營養生長（根莖葉）</strong>；若在短日季節種，只有幾片葉就開花 → <strong>產量低、品質差</strong>。</li>
+</ul>
+<h3>日長影響貯藏器官（老師筆記：器官）</h3>
+<div class="tw"><table>
+<thead><tr><th>日長</th><th>促進形成</th></tr></thead>
+<tbody>
+<tr><td>長日（long day）</td><td><b>大蒜鱗莖</b>形成、<b>洋蔥結球</b></td></tr>
+<tr><td>短日（short day）</td><td><b>馬鈴薯塊莖</b>、<b>甘藷塊根</b>肥大、<b>芋頭球莖</b></td></tr>
+</tbody></table></div>
+<h3>日長＋溫度影響瓜類花性（老師筆記：花性）</h3>
+<div class="tw"><table>
+<thead><tr><th>條件</th><th>傾向</th></tr></thead>
+<tbody>
+<tr><td>長日＋高溫</td><td><b>雄花</b></td></tr>
+<tr><td>短日＋低溫</td><td><b>雌花</b></td></tr>
+</tbody></table></div>
+<div class="trap"><b>陷阱：</b>馬鈴薯「開花」是<b>長日</b>作物，但「塊莖形成」要<b>短日</b>；題目問的是開花還是貯藏器官要看清楚。</div>`},
+
+{id:"s3",title:"第3章　光強度",src:"《蔬菜 I》第 3 章 p.20",html:`
+<ul>
+<li>光強度＝<strong>單位時間內單位面積所照射到的光量</strong>，指光的明度。其他環境因子配合下，充足光強度促進光合作用、<strong>提高產量</strong>。</li>
+<li>光強度與<strong>緯度及海拔</strong>有關；四季會變；雲、灰塵、煙、霧會降低；<strong>雨季比陰天更低</strong>。</li>
+<li>晴朗正午：海平面 <strong>1.5 gcal·cm⁻²·min⁻¹（108,000 lux）</strong>；山頂 <strong>1.75 gcal·cm⁻²·min⁻¹（130,000 lux）</strong>。</li>
+</ul>
+<h3><span class="star">★</span> 蔬菜對光度的要求三類</h3>
+<div class="tw"><table>
+<thead><tr><th>類別</th><th>光度</th><th>蔬菜</th></tr></thead>
+<tbody>
+<tr><td>要求強光照</td><td><b>＞40 klux</b></td><td>玉米、瓜類、茄果類、豆類、馬鈴薯、甘藷、豆薯</td></tr>
+<tr><td>光度要求中等</td><td><b>10～40 klux</b></td><td>蘆筍、胡蘿蔔、芹菜、萵苣、菠菜、芋頭、蔥屬、蕓苔屬（十字花科）</td></tr>
+<tr><td>光照要求低</td><td><b>＜10 klux</b></td><td>薑、竹筍、豆芽；<b>洋菇甚至不要光照</b></td></tr>
+</tbody></table></div>
+<h3>光太少、光太多</h3>
+<ul>
+<li>育苗時遮陰防缺水，卻造成光線不足 → 小苗<strong>徒長、黃化</strong>；光度太低 → 植株<strong>細長形、淡綠色</strong>。</li>
+<li>光充足：葉內形成好幾層<strong>柵狀組織</strong>；光不足：<strong>柵狀組織層數減少、海綿組織增加</strong>。</li>
+<li>海綿組織細胞間隙大 → 葉片<strong>柔嫩多汁</strong>；生菜用葉菜類<strong>適度遮陰</strong>可增進食用品質。</li>
+<li><strong>過度光照 → 光抑制作用</strong>，生長不良（日燒、曬傷）。</li>
+</ul>
+<div class="tip"><b>老師筆記：</b>光↓ → 柵狀↓、海綿↑ → 多汁（葉菜類品質↑）；光↑ → 光抑制作用 → 日燒（曬傷）。</div>`},
+
+{id:"s4",title:"第3章　水分：需水量與耐旱性",src:"《蔬菜 I》第 3 章第三節 p.21–22",html:`
+<h3>水分的重要</h3>
+<ul>
+<li>含水量：<strong>葉菜類 90% 以上</strong>、胡蘿蔔約 <strong>88%</strong>、番茄約 <strong>94%</strong>、玉米粒約 <strong>84%</strong>。</li>
+<li>水分<strong>維持細胞膨壓</strong>，才能正常細胞分裂與伸長；<strong>光合作用、蒸散作用</strong>都需要水。</li>
+<li>缺水 → <strong>氣孔關閉</strong> → 光合作用不能進行、不能形成碳水化合物 → 生長受阻。雨水不足要靠灌溉補充。</li>
+<li>原則：<strong>根系發達 → 耐旱性強</strong>；<strong>葉面積大、蒸散旺盛 → 抗旱力弱</strong>；也有水分消耗小但根系不發達而不耐旱的。</li>
+</ul>
+<h3><span class="star">★</span> 依需水量分五類</h3>
+<div class="tw"><table>
+<thead><tr><th>類別</th><th>特徵</th><th>蔬菜</th></tr></thead>
+<tbody>
+<tr><td>(一) 水生蔬菜</td><td>莖葉柔嫩、高溫下蒸散旺盛、根系不發達、<b>根毛退化</b>，大部分或全部浸在水中</td><td>水蕹菜、西洋菜、茭白、水芋</td></tr>
+<tr><td>(二) 濕潤性蔬菜</td><td><b>葉面積大、蒸散量大、耗水多，但根系淺</b></td><td><span class="star">★</span>甘藍、結球白菜、胡瓜、葉菜類、<span class="star">★</span>蘿蔔</td></tr>
+<tr><td>(三) 半濕潤性（需水中等）</td><td>葉面積較小、葉面<b>多茸毛</b>、蒸散較少、根系較發達，有一定耐旱力</td><td>茄果類、豆類、根菜類</td></tr>
+<tr><td>(四) 半耐旱性</td><td>葉面積<b>較小、覆有蠟質</b>、蒸散較低，但<b>根系不發達、根毛少</b>、吸水力弱</td><td>蔥屬、蘆筍</td></tr>
+<tr><td>(五) 耐旱性</td><td>葉面積大但<b>有缺刻及茸毛</b>防過度蒸散，<b>根系強、深又廣</b></td><td><span class="star">★</span>瓜類、胡蘿蔔</td></tr>
+</tbody></table></div>
+<div class="trap"><b>陷阱：</b>同樣是「瓜」，<b>胡瓜</b>是濕潤性（耗水多），其他<b>瓜類</b>（如西瓜、南瓜）是耐旱性。蔥屬、蘆筍葉子小又有蠟質，卻因根系不發達只算「半」耐旱。</div>`},
+
+{id:"s5",title:"第3章　水分：根系長度與缺水敏感期",src:"《蔬菜 I》第 3 章 p.22",html:`
+<ul>
+<li>根系在近地面<strong>一呎深</strong>吸收的水、養分，約占總吸收量的 <strong>70%</strong>。</li>
+<li>根系深淺影響<strong>耐旱性、固著力、抗風性及需水性</strong>。</li>
+</ul>
+<h3><span class="star">★</span> 根系長度三類（老師筆記：根系長度）</h3>
+<div class="tw"><table>
+<thead><tr><th>類別</th><th>根長</th><th>蔬菜</th></tr></thead>
+<tbody>
+<tr><td>淺根系</td><td><b>＜90 cm</b></td><td>甘藍、馬鈴薯、萵苣、菠菜、洋蔥、甜玉米</td></tr>
+<tr><td>中間型</td><td><b>90～180 cm</b></td><td>茄子、胡蘿蔔、豌豆、胡瓜</td></tr>
+<tr><td>深根系</td><td><b>＞180 cm</b></td><td><span class="star">★</span>甘藷、蘆筍、<span class="star">★</span>番茄、甜瓜</td></tr>
+</tbody></table></div>
+<div class="trap"><b>陷阱：</b>同為茄科，<b>番茄是深根</b>、<b>茄子是中間型</b>；同為瓜，<b>甜瓜深根</b>、<b>胡瓜中間型</b>。蘆筍是深根，但需水分類卻是「半耐旱」（根毛少、吸水力弱）。</div>
+<h3><span class="star">★</span> 缺水敏感期（表 3-1）</h3>
+<p>一般在<strong>產品器官形成後需水量最多</strong>，此時要特別注意供水。</p>
+<div class="tw"><table>
+<thead><tr><th>種類</th><th>缺水敏感期</th></tr></thead>
+<tbody>
+<tr><td>豌豆與其他豆類</td><td>開花期及莢形成期</td></tr>
+<tr><td>青花菜</td><td>花球形成及膨大期</td></tr>
+<tr><td>花椰菜</td><td>由種植到採收（<b>全生育期</b>）</td></tr>
+<tr><td>甘藍、結球萵苣</td><td>結球到採收</td></tr>
+<tr><td>胡蘿蔔、蘿蔔</td><td>根部膨大期</td></tr>
+<tr><td>西瓜</td><td>開花到採收</td></tr>
+<tr><td>胡瓜、茄子、南瓜</td><td>開花到果實膨大期</td></tr>
+<tr><td>番茄</td><td>開花、著果及果實膨大期</td></tr>
+<tr><td>馬鈴薯</td><td>由種植到採收（全生育期）</td></tr>
+<tr><td>甜玉米</td><td>孕穗、吐絲及子實充實期</td></tr>
+<tr><td>洋蔥</td><td>鱗莖形成及膨大期</td></tr>
+</tbody></table></div>
+<div class="tip"><b>記法：</b>全生育期都怕缺水的只有<b>花椰菜、馬鈴薯</b>；青花菜只在花球期，別和花椰菜搞混。</div>`},
+
+{id:"s6",title:"第3章　土壤酸鹼度與有機質",src:"《蔬菜 I》第 3 章 p.26",html:`
+<h3>土壤 pH</h3>
+<ul>
+<li>以土壤溶液中<strong>氫離子濃度</strong>表示；土壤 pH 一般介於 <strong>4 與 9</strong> 之間，pH 7 中性、＞7 鹼性、＜7 酸性。</li>
+<li>pH 每相差一單位，氫離子濃度相差 <strong>10 倍</strong>。</li>
+<li><strong>酸性土</strong>：<strong>磷、鈣、鎂、鉬</strong>供應較低；<strong>氫離子、三價鋁、二價錳過量</strong>造成毒害。</li>
+<li><strong>鹼性土</strong>：<strong>鐵、錳</strong>有效性降低，造成缺乏。</li>
+<li>酸性土施<strong>石灰</strong>中和：降低鋁、錳毒害，促進根系生長、增進養分有效性。</li>
+<li>每調高 1 單位 pH 所需<strong>石灰石粉（CaCO₃）</strong>：砂質壤土 <strong>1 t/ha</strong>、粘質壤土 <strong>2 t/ha</strong>、壤土與坋質壤土 <strong>1.5 t/ha</strong>。</li>
+<li>大多數蔬菜適合<strong>中性或微酸性（pH 6.0～6.8）</strong>。</li>
+</ul>
+<div class="tip"><b>老師筆記：</b>酸：磷、鈣、鎂、鉬↓；氫、鋁、錳↑。鹼：鐵、錳↓。</div>
+<h3><span class="star">★</span> 依耐酸性分三類</h3>
+<div class="tw"><table>
+<thead><tr><th>類別</th><th>pH</th><th>蔬菜</th></tr></thead>
+<tbody>
+<tr><td>耐酸性弱</td><td><b>6.0～6.8</b></td><td>芹菜、菾菜、結球白菜、青花菜、花椰菜、萵苣、洋蔥、菠菜、蘆筍、甜瓜、黃秋葵、豆瓣菜、毛豆<br><small>老師筆記：十字花科</small></td></tr>
+<tr><td>耐酸性中等</td><td><b>5.5～6.8</b></td><td>萊豆、菜豆、豌豆、番茄、番椒、茄子、胡瓜、南瓜、胡蘿蔔、洋芫荽、玉米、大蒜、球莖甘藍、芥菜、蘿蔔、蕪菁<br><small>老師筆記：豆、茄</small></td></tr>
+<tr><td>耐酸性強</td><td><b>5.0～6.8</b></td><td>馬鈴薯、甘藷、西瓜、苦苣、野苦苣、茴香、分蔥、芋、茭白</td></tr>
+</tbody></table></div>
+<div class="trap"><b>陷阱：</b>十字花科多在「耐酸弱」，但<b>蘿蔔、蕪菁、芥菜、球莖甘藍</b>在「中等」；豆類多在「中等」，但<b>毛豆</b>在「弱」。<b>西瓜</b>耐酸強、<b>甜瓜</b>耐酸弱。</div>
+<h3>土壤有機質</h3>
+<ul>
+<li>有機質＝土壤中各種不同分解階段的<strong>動植物殘體</strong>，是土壤的精華。</li>
+<li>可增進土壤<strong>排水力、通氣性、保水力及保肥力</strong>。</li>
+<li>和土壤粒子結合成各種大小的<strong>團粒</strong>，緩慢釋出養分，是<strong>微量元素</strong>良好的來源。</li>
+</ul>`},
+
+{id:"s7",title:"種子：優良種子條件、型態與成分",src:"《蔬菜 I》播種章節（頁碼待補）",html:`
+<h3><span class="star">★</span> 優良種子四條件</h3>
+<ol>
+<li><strong>純淨度高</strong>：不混雜其他雜質，如雜草、雜物、他種蔬菜種子。</li>
+<li><strong>活力高</strong>（老師筆記：<b>發芽率＆發芽勢</b>）：種子飽滿、<strong>發芽率高且整齊</strong>，對環境適應性較廣；貯存環境會影響種子活力。</li>
+<li><strong>清潔無病蟲害</strong>：例如萵苣種子帶<strong>萵苣嵌紋病毒（LMV）</strong>的比率不得高於 <strong>0.5%</strong>；附著在種皮表面的病菌如<strong>甘藍黑腐病</strong>，可用<strong>拌種或溫湯處理</strong>防治。</li>
+<li><strong>品種純正</strong>：符合原品種之<strong>園藝特性、遺傳性及抗病蟲性</strong>，採種時特別注意維持品種純度。</li>
+</ol>
+<h3><span class="star">★</span> 種子型態三類</h3>
+<div class="tw"><table>
+<thead><tr><th>型態</th><th>特徵</th><th>發芽</th><th>科別</th></tr></thead>
+<tbody>
+<tr><td>種子即果實</td><td>外層包有內、中、外果皮，影響吸水及通氣</td><td><b>萌發較難</b></td><td>繖形花科、菊科、藜科</td></tr>
+<tr><td>種子無胚乳</td><td>養分直接貯藏在<b>子葉</b></td><td><b>萌發較容易</b></td><td>十字花科、葫蘆科、豆科</td></tr>
+<tr><td>有胚乳種子</td><td><b>胚小</b>，胚乳（占大部分體積）養分運到胚供胚芽生長</td><td><b>發芽較慢</b></td><td>百合科、蔥科</td></tr>
+</tbody></table></div>
+<div class="tip"><b>對照：</b>繖形花科＝胡蘿蔔、芹菜、芫荽；菊科＝萵苣、茼蒿；藜科＝菠菜、菾菜。這些「種子」其實是果實，所以播種前常要浸種。</div>
+<h3><span class="star">★</span> 種子成分</h3>
+<ul>
+<li>吸水速度與量：<strong>蛋白質 ＞ 脂質 ＞ 澱粉</strong>（蛋白質為主的種子吸水<strong>較快、較多</strong>；澱粉為主吸水較少也較慢）。</li>
+<li><strong>含油脂多的種子貯藏壽命較短</strong>，如<strong>蔥科種子</strong>。</li>
+</ul>`},
+
+{id:"s99",title:"一菜多考：同一種菜在各分類的位置",src:"整理自以上各節",html:`
+<p>教甄常把不同分類混在同一題，下面把常出現的菜放在一起比。</p>
+<div class="tw"><table>
+<thead><tr><th>蔬菜</th><th>光週期</th><th>光強度</th><th>需水</th><th>根系</th><th>耐酸</th></tr></thead>
+<tbody>
+<tr><td>番茄</td><td>日中性</td><td>強</td><td>半濕潤（茄果）</td><td>深</td><td>中</td></tr>
+<tr><td>茄子</td><td>日中性</td><td>強</td><td>半濕潤（茄果）</td><td>中間</td><td>中</td></tr>
+<tr><td>胡瓜</td><td>日中性</td><td>強</td><td>濕潤</td><td>中間</td><td>中</td></tr>
+<tr><td>甘藍</td><td>長日</td><td>中（蕓苔屬）</td><td>濕潤</td><td>淺</td><td>—</td></tr>
+<tr><td>蘿蔔</td><td>長日</td><td>中（蕓苔屬）</td><td>濕潤</td><td>—</td><td>中</td></tr>
+<tr><td>胡蘿蔔</td><td>長日</td><td>中</td><td>耐旱</td><td>中間</td><td>中</td></tr>
+<tr><td>萵苣</td><td>長日</td><td>中</td><td>濕潤（葉菜）</td><td>淺</td><td>弱</td></tr>
+<tr><td>菠菜</td><td>長日</td><td>中</td><td>濕潤（葉菜）</td><td>淺</td><td>弱</td></tr>
+<tr><td>洋蔥</td><td>長日（結球也長日）</td><td>中（蔥屬）</td><td>半耐旱</td><td>淺</td><td>弱</td></tr>
+<tr><td>馬鈴薯</td><td>長日（塊莖短日）</td><td>強</td><td>—</td><td>淺</td><td>強</td></tr>
+<tr><td>甘藷</td><td>短日（塊根短日）</td><td>強</td><td>—</td><td>深</td><td>強</td></tr>
+<tr><td>玉米</td><td>日中性</td><td>強</td><td>—</td><td>淺（甜玉米）</td><td>中</td></tr>
+<tr><td>蘆筍</td><td>—</td><td>中</td><td>半耐旱</td><td>深</td><td>弱</td></tr>
+<tr><td>毛豆</td><td>短日</td><td>強（豆類）</td><td>半濕潤（豆類）</td><td>—</td><td>弱</td></tr>
+</tbody></table></div>
+<p class="src">「—」＝目前拍到的課本頁沒有列出。</p>`}
+];
+
+/* ===== 分類測驗資料 ===== */
+const GROUPS=[
+{name:"光週期（開花）",cats:{"短日作物":["莧菜","甘藷","綠豆","菜豆","毛豆","翼豆","茼蒿","佛手瓜"],"長日作物":["菠菜","菾菜","蔥科","甘藍","結球白菜","蘿蔔","胡蘿蔔","萵苣","馬鈴薯"],"日中性作物":["玉米","胡瓜","甜豌豆","番茄","甜椒","茄子","黃秋葵"]}},
+{name:"光強度",cats:{"強光（＞40 klux）":["玉米","瓜類","茄果類","豆類","馬鈴薯","甘藷","豆薯"],"中等（10～40 klux）":["蘆筍","胡蘿蔔","芹菜","萵苣","菠菜","芋頭","蔥屬","蕓苔屬"],"低（＜10 klux）":["薑","竹筍","豆芽","洋菇"]}},
+{name:"需水類型",cats:{"水生蔬菜":["水蕹菜","西洋菜","茭白","水芋"],"濕潤性":["甘藍","結球白菜","胡瓜","葉菜類","蘿蔔"],"半濕潤性（中等）":["茄果類","豆類","根菜類"],"半耐旱性":["蔥屬","蘆筍"],"耐旱性":["瓜類（胡瓜除外）","胡蘿蔔"]}},
+{name:"根系長度",cats:{"淺根（＜90 cm）":["甘藍","馬鈴薯","萵苣","菠菜","洋蔥","甜玉米"],"中間型（90～180 cm）":["茄子","胡蘿蔔","豌豆","胡瓜"],"深根（＞180 cm）":["甘藷","蘆筍","番茄","甜瓜"]}},
+{name:"耐酸性",cats:{"耐酸弱（pH 6.0～6.8）":["芹菜","菾菜","結球白菜","青花菜","花椰菜","萵苣","洋蔥","菠菜","蘆筍","甜瓜","黃秋葵","豆瓣菜","毛豆"],"耐酸中等（pH 5.5～6.8）":["萊豆","菜豆","豌豆","番茄","番椒","茄子","胡瓜","南瓜","胡蘿蔔","洋芫荽","玉米","大蒜","球莖甘藍","芥菜","蘿蔔","蕪菁"],"耐酸強（pH 5.0～6.8）":["馬鈴薯","甘藷","西瓜","苦苣","野苦苣","茴香","分蔥","芋","茭白"]}},
+{name:"種子型態",cats:{"種子即果實（萌發難）":["繖形花科","菊科","藜科"],"無胚乳（萌發易）":["十字花科","葫蘆科","豆科"],"有胚乳（發芽慢）":["百合科","蔥科"]}},
+{name:"缺水敏感期",cats:{"開花期及莢形成期":["豌豆與其他豆類"],"花球形成及膨大期":["青花菜"],"全生育期（種植到採收）":["花椰菜","馬鈴薯"],"結球到採收":["甘藍","結球萵苣"],"根部膨大期":["胡蘿蔔","蘿蔔"],"開花到採收":["西瓜"],"開花到果實膨大期":["胡瓜","茄子","南瓜"],"開花、著果及果實膨大期":["番茄"],"孕穗、吐絲及子實充實期":["甜玉米"],"鱗莖形成及膨大期":["洋蔥"]}}
+];
+
+/* ===== 快問快答 ===== */
+const FLASH=[
+["s1","紫外光下栽培的蔬菜會怎樣？","節間短、植株矮化、莖較粗"],
+["s1","紅外光下栽培的蔬菜會怎樣？","節間長、莖較細＝徒長"],
+["s1","人工照明要特別補充哪兩種光？","紅光及藍光"],
+["s1","吸水後的萵苣種子在什麼光下發芽率低？哪種光可提高？","暗室或遠紅光下低；紅光提高"],
+["s2","南北緯 0～20 度全年日長變化不超過幾小時？","3 小時"],
+["s2","短日作物的臨界日長通常是？","11～14 小時"],
+["s2","光週期真正影響開花的是光期還是暗期？","暗期；短日植物要長暗期、長日植物要短暗期"],
+["s2","短日植物暗期給予光中斷會怎樣？","不會開花"],
+["s2","長日促進哪些貯藏器官形成？","大蒜鱗莖、洋蔥結球"],
+["s2","短日促進哪些貯藏器官形成？","馬鈴薯塊莖、甘藷塊根、芋頭球莖"],
+["s2","瓜類在什麼條件下傾向雌花？","短日＋低溫（長日＋高溫→雄花）"],
+["s2","短日蔬菜應在什麼季節種？為什麼？","長日季節，才有足夠時間營養生長；短日季節種會太早開花、產量低品質差"],
+["s3","晴朗正午海平面的光度？","1.5 gcal·cm⁻²·min⁻¹（108,000 lux）"],
+["s3","晴朗正午山頂的光度？","1.75 gcal·cm⁻²·min⁻¹（130,000 lux）"],
+["s3","光不足時葉片組織怎麼改變？","柵狀組織層數減少、海綿組織增加 → 柔嫩多汁"],
+["s3","過度光照會產生什麼作用？","光抑制作用（日燒）"],
+["s3","不需要光照的是？","洋菇"],
+["s4","番茄、胡蘿蔔、玉米粒的含水量？","番茄約 94%、胡蘿蔔約 88%、玉米粒約 84%"],
+["s4","缺水時光合作用為何停止？","氣孔關閉"],
+["s4","水生蔬菜根部的特徵？","根系不發達、根毛退化"],
+["s4","半耐旱性蔬菜的葉片特徵？代表？","葉面積小、覆蠟質，但根系不發達；蔥屬、蘆筍"],
+["s4","耐旱性蔬菜的葉片特徵？代表？","葉面積大但有缺刻及茸毛、根系深廣；瓜類、胡蘿蔔"],
+["s5","近地面一呎深吸收的水、養分約占多少？","70%"],
+["s5","深根系蔬菜根長大於多少？舉例","180 cm；甘藷、蘆筍、番茄、甜瓜"],
+["s5","淺根系蔬菜根長小於多少？舉例","90 cm；甘藍、馬鈴薯、萵苣、菠菜、洋蔥、甜玉米"],
+["s5","蔬菜一般在什麼時期需水最多？","產品器官形成後"],
+["s5","全生育期都對缺水敏感的是？","花椰菜、馬鈴薯"],
+["s5","甜玉米的缺水敏感期？","孕穗、吐絲及子實充實期"],
+["s6","pH 相差 1 單位，氫離子濃度相差幾倍？","10 倍"],
+["s6","酸性土哪些元素供應低？哪些過量毒害？","磷、鈣、鎂、鉬低；氫離子、三價鋁、二價錳過量"],
+["s6","鹼性土哪些元素有效性降低？","鐵、錳"],
+["s6","調高 1 單位 pH，砂質壤土需石灰石粉多少？","1 t/ha（粘質壤土 2、壤土與坋質壤土 1.5）"],
+["s6","大多數蔬菜適合的 pH？","6.0～6.8（中性或微酸性）"],
+["s6","有機質可增進土壤哪四種能力？","排水力、通氣性、保水力、保肥力"],
+["s7","優良種子的四個條件？","純淨度高、活力高、清潔無病蟲害、品種純正"],
+["s7","種子活力高看哪兩項？","發芽率、發芽勢"],
+["s7","萵苣種子帶 LMV 的比率不得高於？","0.5%"],
+["s7","甘藍黑腐病附著種皮，怎麼防治？","拌種或溫湯處理"],
+["s7","種子即果實、萌發較難的科？","繖形花科、菊科、藜科"],
+["s7","無胚乳、養分存在子葉的科？","十字花科、葫蘆科、豆科"],
+["s7","有胚乳、胚小發芽慢的科？","百合科、蔥科"],
+["s7","種子吸水快慢排序？","蛋白質 ＞ 脂質 ＞ 澱粉"],
+["s7","哪類種子貯藏壽命短？舉例","含油脂多的種子，如蔥科"]
+];
+</script>
+
+<script>
+const KEY="hort-veg-notes";
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const $=s=>document.querySelector(s);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let view="notes",sec="all";
+
+/* 分頁 */
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{view=b.dataset.v;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("cur",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id==="v-"+view));
+  $("#chips").style.display=view==="notes"?"flex":"none";scrollTo(0,0);});
+
+/* 章節 chips */
+function chips(){const c=$("#chips");c.innerHTML="";
+  [["all","全部"]].concat(SECS.map(s=>[s.id,s.title.replace(/^第\d章\s*/,"")])).forEach(([id,t])=>{
+    const b=document.createElement("button");b.className="chip"+(id===sec?" cur":"");b.textContent=t;
+    b.onclick=()=>{sec=id;chips();renderNotes();scrollTo(0,0)};c.appendChild(b)});}
+
+/* 筆記 */
+function renderNotes(){const q=$("#q").value.trim();const box=$("#notes");box.innerHTML="";
+  let list=sec==="all"?SECS:SECS.filter(s=>s.id===sec);
+  if(q)list=SECS.filter(s=>(s.title+s.html.replace(/<[^>]+>/g,"")).includes(q));
+  if(!list.length){box.innerHTML='<p class="empty">找不到「'+q.replace(/</g,"")+'」</p>';return}
+  list.forEach(s=>{const a=document.createElement("article");
+    a.innerHTML="<h2>"+s.title+"</h2><p class='src'>出處："+s.src+"</p>"+s.html;
+    if(q)mark(a,q);box.appendChild(a)});}
+function mark(el,q){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{const i=n.data.indexOf(q);if(i<0)return;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+q.length);const m=document.createElement("mark");m.className="hit";r.surroundContents(m)});}
+$("#q").oninput=renderNotes;
+$("#clozeBtn").onclick=()=>{const on=document.body.classList.toggle("cloze");$("#clozeBtn").classList.toggle("on",on);$("#clozeHint").hidden=!on;
+  document.querySelectorAll(".rv").forEach(e=>e.classList.remove("rv"))};
+$("#notes").addEventListener("click",e=>{if(!document.body.classList.contains("cloze"))return;
+  const t=e.target.closest("strong,td");if(t&&!(t.tagName==="TD"&&!t.previousElementSibling))t.classList.toggle("rv")});
+
+/* 分類測驗 */
+let gi=0,cur=null,right=0,total=0;
+function sortSel(){const s=$("#sortSel");s.innerHTML="";
+  GROUPS.forEach((g,i)=>{const b=document.createElement("button");b.textContent=g.name;b.className=i===gi?"on":"";
+    b.onclick=()=>{gi=i;right=total=0;sortSel();nextSort()};s.appendChild(b)});}
+function nextSort(){const g=GROUPS[gi];const pairs=[];
+  Object.entries(g.cats).forEach(([c,vs])=>vs.forEach(v=>pairs.push([v,c])));
+  const [v,c]=pairs[Math.random()*pairs.length|0];
+  let opts=Object.keys(g.cats);if(opts.length>4)opts=shuf([c].concat(shuf(opts.filter(x=>x!==c)).slice(0,3)));else opts=shuf(opts);
+  const others=Object.entries(g.cats).filter(([k,vs])=>k!==c&&vs.includes(v)).map(([k])=>k);
+  cur={v,c,others};
+  const box=$("#sortBox");box.innerHTML=`<div class="qv">${v}</div><p class="qa">屬於哪一類？（${g.name}）</p><div class="opts"></div><div class="exp"></div>
+  <div class="row"><button class="sec" id="sNext">下一題 →</button></div><p class="score">${total?`答對 ${right}／${total}`:""}</p>`;
+  const o=box.querySelector(".opts");
+  opts.forEach(x=>{const b=document.createElement("button");b.className="opt";b.textContent=x;b.onclick=()=>pick(b,x);o.appendChild(b)});
+  $("#sNext").onclick=nextSort;}
+function pick(b,x){if(cur.done)return;cur.done=1;total++;const ok=x===cur.c||cur.others.includes(x);if(ok)right++;
+  document.querySelectorAll("#sortBox .opt").forEach(e=>{if(e.textContent===cur.c)e.classList.add("ok")});
+  if(!ok)b.classList.add("ng");
+  const g=GROUPS[gi];const mates=g.cats[cur.c].filter(v=>v!==cur.v);
+  const ex=document.querySelector("#sortBox .exp");ex.classList.add("show");
+  ex.innerHTML=(ok?"✔ 答對！":"✘ 答錯了。")+`<br><b>${cur.v}</b> ＝ ${cur.c}`+(mates.length?`<br>同類還有：${mates.join("、")}`:"");
+  document.querySelector("#sortBox .score").textContent=`答對 ${right}／${total}`;}
+
+/* 快問快答 */
+let fsec="all",fl=[],fi=0;
+function flashSel(){const s=$("#flashSel");s.innerHTML="";
+  [["all","全部"]].concat(SECS.filter(x=>FLASH.some(f=>f[0]===x.id)).map(x=>[x.id,x.title.replace(/^第\d章\s*/,"")])).forEach(([id,t])=>{
+    const b=document.createElement("button");b.textContent=t;b.className=id===fsec?"on":"";
+    b.onclick=()=>{fsec=id;flashSel();startFlash()};s.appendChild(b)});}
+function startFlash(){fl=shuf(FLASH.filter(f=>fsec==="all"||f[0]===fsec));fi=0;showFlash();}
+function showFlash(){const f=fl[fi];const t=SECS.find(s=>s.id===f[0]).title;
+  $("#flashBox").innerHTML=`<div class="card" id="fc"><div class="ct">${t}</div><div class="cq">${f[1]}</div><div class="ca">${f[2]}</div></div>
+  <div class="row"><button class="sec" id="fPrev">← 上一張</button><button id="fNext">下一張 →</button></div><p class="score">${fi+1}／${fl.length}</p>`;
+  $("#fc").onclick=()=>$("#fc").classList.toggle("flip");
+  $("#fPrev").onclick=()=>{fi=(fi-1+fl.length)%fl.length;showFlash()};
+  $("#fNext").onclick=()=>{fi=(fi+1)%fl.length;showFlash()};}
+
+chips();renderNotes();sortSel();nextSort();flashSel();startFlash();
+</script>
+</body>
+</html>
