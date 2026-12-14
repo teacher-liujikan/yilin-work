@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
+</head>
+<body>
+<title>第二次期中考闖關</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+/* Layout: one column. Home = rank card + five growth-stage levels + badges + 錯題本. Quiz = one question at a time with instant feedback. */
+:root{
+  --bg:#f2f4ee; --card:#ffffff; --ink:#1b2a21; --muted:#5d6b62; --line:#d4dcd2;
+  --accent:#2d6a4c; --accent-soft:#e2eee6; --gold:#a8701a; --gold-soft:#f8eed8;
+  --ok:#1d8457; --ok-soft:#e2f4ea; --bad:#c43d2c; --bad-soft:#fbe9e6; --lock:#c9d0c8;
+  --f-display:"Huninn","Noto Sans TC",sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111713; --card:#19211c; --ink:#e4ebe5; --muted:#9aa89e; --line:#2d3a31;
+  --accent:#7cc39d; --accent-soft:#1d3127; --gold:#e3b25a; --gold-soft:#33291a;
+  --ok:#5ccb92; --ok-soft:#173326; --bad:#ff7a68; --bad-soft:#3a1e1a; --lock:#3a453d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111713; --card:#19211c; --ink:#e4ebe5; --muted:#9aa89e; --line:#2d3a31;
+  --accent:#7cc39d; --accent-soft:#1d3127; --gold:#e3b25a; --gold-soft:#33291a;
+  --ok:#5ccb92; --ok-soft:#173326; --bad:#ff7a68; --bad-soft:#3a1e1a; --lock:#3a453d; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.75}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 60px}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 16px;font-size:15px;line-height:1.6}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:700}
+.btn.big{font-size:18px;padding:9px 28px}
+.btn:focus-visible,.opt:focus-visible,.level:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;line-height:1.3;text-wrap:balance}
+
+header.top{position:relative;padding-right:100px;display:flex;flex-direction:column;gap:4px;margin-bottom:18px}
+.school{font-size:14px;color:var(--muted);letter-spacing:.04em}
+h1{font-size:clamp(28px,6vw,38px)}
+.qrthumb{position:absolute;top:2px;right:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 6px 2px;cursor:zoom-in}
+.qrthumb small{font-size:12px;color:#1b2a21;line-height:1.4}
+.qrthumb img,.qrthumb canvas{display:block;width:70px!important;height:70px!important}
+.qrmodal{position:fixed;inset:0;z-index:50;background:rgba(10,16,12,.72);display:grid;place-items:center;padding:16px}
+.qrcard{background:#fff;color:#1b2a21;border-radius:18px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%;text-align:center}
+.qrcard h2{font-size:24px}
+#qrBig img,#qrBig canvas{display:block;width:min(70vw,60vh,420px)!important;height:auto!important}
+.qrurl{margin:0;font-size:14px;color:#5d6b62;word-break:break-all;user-select:all}
+
+/* rank card */
+.rank{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.lv{grid-row:span 2;width:62px;height:62px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;text-align:center;line-height:1.1;background:var(--gold-soft)}
+.lv small{display:block;font-size:11px;color:var(--gold);letter-spacing:.08em}
+.lv b{font-family:var(--f-display);font-weight:400;font-size:26px;color:var(--gold)}
+.rank-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;min-width:0}
+.rank-t h2{font-size:24px}
+.rank-t span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.xpbar{height:10px;border-radius:10px;background:var(--accent-soft);overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:10px;transition:width .6s}
+
+section.block{margin-top:28px}
+.block-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.block-h h2{font-size:24px}
+.block-h small{color:var(--muted);font-size:14px}
+
+/* levels */
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media (max-width:620px){.levels{grid-template-columns:1fr}}
+.level{position:relative;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+@media (max-width:620px){.level{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 12px}.level .stars{grid-row:span 2}.level .st{grid-column:2}}
+.level .no{font-size:13px;color:var(--muted);letter-spacing:.05em}
+.level h3{font-size:22px}
+.level .rg{font-size:13px;color:var(--muted)}
+.level .st{font-size:13px;font-weight:700;color:var(--accent)}
+.stars{color:var(--gold);letter-spacing:2px;font-size:18px;line-height:1.2}
+.stars .off{color:var(--lock)}
+.level.cleared{border-color:var(--ok)}
+.level.next{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.level:disabled{opacity:.5;cursor:not-allowed;background:transparent}
+.level:not(:disabled):hover{border-color:var(--accent)}
+.sprout{width:34px;height:34px}
+
+.rules{margin:10px 0 0;padding:10px 14px;border:1.5px dashed var(--line);border-radius:12px;font-size:15px;color:var(--muted)}
+.rules b{color:var(--ink)}
+.rules ul{margin:4px 0 0;padding-left:1.2em}
+
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);display:flex;gap:10px;align-items:center;min-width:0}
+.badge .medal{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:16px;background:var(--gold-soft);color:var(--gold);border:2px solid var(--gold)}
+.badge b{display:block;font-size:15px;line-height:1.4}
+.badge small{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+.badge.locked{opacity:.45}
+.badge.locked .medal{background:transparent;border-color:var(--lock);color:var(--lock)}
+
+/* wrong book */
+.wb{display:flex;flex-direction:column;gap:6px}
+.wb details{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 14px}
+.wb summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;list-style:none}
+.wb summary::-webkit-details-marker{display:none}
+.wb summary .n{font-weight:700;color:var(--bad);flex:none;font-variant-numeric:tabular-nums}
+.wb summary .s{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.wb summary .c{flex:none;font-size:13px;color:var(--muted)}
+.empty{color:var(--muted);font-size:15px;padding:10px 14px;border:1.5px dashed var(--line);border-radius:12px}
+
+/* quiz */
+.qhead{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:flex;flex-direction:column;gap:8px}
+.qrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qrow .ttl{flex:1;min-width:0}
+.qrow .ttl b{font-family:var(--f-display);font-weight:400;font-size:22px}
+.qrow .ttl small{display:block;font-size:13px;color:var(--muted)}
+.combo{font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;font-size:15px;border:1.5px solid var(--gold);border-radius:999px;padding:2px 12px;background:var(--gold-soft)}
+.combo[data-n="0"]{opacity:.35}
+.dots{display:flex;gap:5px}
+.dots i{flex:1;height:8px;border-radius:6px;background:var(--line)}
+.dots i.cur{background:var(--accent)}
+.dots i.r{background:var(--ok)}
+.dots i.w{background:var(--bad)}
+.phase{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:0 8px;margin-right:6px;background:var(--accent-soft);color:var(--accent)}
+.phase.re{background:var(--bad-soft);color:var(--bad)}
+
+.q{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:6px}
+.q.right{border-color:var(--ok)} .q.wrong{border-color:var(--bad)}
+.qn{font-weight:700;color:var(--accent);margin-right:6px;font-variant-numeric:tabular-nums}
+.stem{margin:0 0 8px}
+.src{display:inline-block;font-size:12px;font-weight:700;color:#8a5a35;background:#f4e7da;border-radius:999px;padding:0 8px;margin-right:6px;vertical-align:2px}
+.items{margin:6px 0 8px;padding:8px 12px;border:1.5px dashed var(--line);border-radius:10px;background:var(--bg)}
+.items p{margin:2px 0}
+.scroll{overflow-x:auto}
+table.pv{border-collapse:collapse;margin:8px auto}
+table.pv td,table.pv th{border:1.5px solid var(--ink);padding:4px 14px;text-align:center;font-weight:400;white-space:nowrap}
+@media (max-width:480px){table.pv td,table.pv th{padding:4px 7px;font-size:15px}}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+@media (max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;display:flex;gap:10px;align-items:center;min-width:0;transition:border-color .15s,background .15s}
+.opt:not(:disabled):hover{border-color:var(--accent);background:var(--accent-soft)}
+.opt .k{flex:none;font-weight:700;width:36px;height:28px;border-radius:14px;border:1.5px solid var(--muted);display:grid;place-items:center;font-size:14px}
+.opt:disabled{cursor:default}
+.opt.good{border-color:var(--ok);background:var(--ok-soft)}
+.opt.good .k{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.bad .k{background:var(--bad);border-color:var(--bad);color:var(--card)}
+.fb{margin-top:12px;border-radius:12px;padding:10px 14px}
+.fb.ok{background:var(--ok-soft)} .fb.no{background:var(--bad-soft)}
+.fb strong{font-family:var(--f-display);font-weight:400;font-size:22px}
+.fb.ok strong{color:var(--ok)} .fb.no strong{color:var(--bad)}
+.fb .gain{font-weight:700;color:var(--gold);margin-left:8px;font-variant-numeric:tabular-nums}
+.fb p{margin:2px 0;font-size:15px}
+.explain{margin-top:10px;border-left:3px solid var(--accent);padding:2px 0 2px 12px}
+.explain h4{margin:10px 0 2px;font-size:15px;color:var(--accent);letter-spacing:.05em}
+.explain h4:first-child{margin-top:0}
+.explain p{margin:4px 0}
+details.explain summary{cursor:pointer;color:var(--accent);font-size:15px}
+.nextrow{display:flex;justify-content:flex-end;margin-top:14px}
+.float{position:absolute;right:18px;top:10px;font-weight:700;color:var(--gold);font-size:22px;pointer-events:none;animation:up 1.1s ease-out forwards}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-36px)}}
+
+/* round screens */
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:26px 20px;margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.panel h2{font-size:30px}
+.panel .big{font-family:var(--f-display);font-size:clamp(22px,5vw,28px);margin:0}
+.panel .bigstars{font-size:44px;letter-spacing:6px;color:var(--gold);line-height:1}
+.panel .bigstars .off{color:var(--lock)}
+.panel .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chipq{font-size:14px;border:1.5px solid var(--bad);color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:0 10px;font-variant-numeric:tabular-nums}
+.earn{display:flex;flex-direction:column;gap:2px;font-size:15px;min-width:min(100%,280px)}
+.earn div{display:flex;justify-content:space-between;gap:20px;border-bottom:1px dashed var(--line);padding:2px 0;font-variant-numeric:tabular-nums}
+.earn div b{color:var(--gold)}
+.newbadge{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:calc(100% - 32px)}
+.toast{background:var(--ink);color:var(--card);border-radius:12px;padding:8px 16px;font-size:15px;animation:tin .3s ease-out;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.toast b{color:var(--gold-soft)}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+footer{margin-top:40px;color:var(--muted);font-size:14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.confirm{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <button type="button" class="qrthumb" id="qrOpen" aria-label="放大 QR code，讓學生用平板或手機掃描"><span id="qrSmall"></span><small>掃我開始</small></button>
+    <div class="school">農業概論・第三～五章（作物生產、土壤肥料、植物保護）・115-1 第二次期中考</div>
+    <h1>第二次期中考 闖關測驗</h1>
+  </header>
+  <main id="main"></main>
+  <div class="qrmodal" id="qrModal" hidden><div class="qrcard" role="dialog" aria-modal="true" aria-labelledby="qrTitle"><h2 id="qrTitle">掃這裡，開始闖關</h2><div id="qrBig"></div><p class="qrurl" id="qrUrl"></p><button type="button" class="btn primary" id="qrClose">關閉</button></div></div>
+  <footer><span>單選題 50 題・5 關。紀錄只存在這台裝置的瀏覽器裡。</span><span id="resetZone"><button class="btn" id="resetBtn" type="button">清除紀錄，從頭開始</button></span></footer>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const KEY='agri-exam2-115-1';
+const L='ABCD';
+
+const Q=[
+ {"s": "s1", "n": "1", "type": "choice", "stem": "園藝科學生到水果攤做果實分類調查，紀錄如下：草莓的許多瘦果著生在一個膨大的花托上；釋迦表面的每一塊鱗目，各來自同一朵花的一個離生心皮；鳳梨表面的每一個果眼，各來自花序上的一朵小花；桑椹的每一小粒，各來自花序上的一朵花。下列分類何者正確？", "fig": "", "opts": ["草莓、鳳梨為聚合果；釋迦、桑椹為複果", "草莓、桑椹為聚合果；釋迦、鳳梨為複果", "釋迦、鳳梨為聚合果；草莓、桑椹為複果", "草莓、釋迦為聚合果；鳳梨、桑椹為複果"], "ans": 3, "ex": "<h4>考點</h4><p>3-1 果實類型</p><h4>詳解</h4><p>判斷關鍵在於小果來自「同一朵花」還是「不同朵花」。聚合果由一朵花中多數離生子房與花托共同發育，如草莓（表面小點是瘦果，果肉是花托）、釋迦。複果又稱多花果，由整個花序上許多花發育而成，如鳳梨、桑椹、無花果。</p>"},
+ {"s": "s1", "n": "2", "type": "choice", "stem": "實驗課中，學生把浸水後的玉米、菜豆種子縱切，滴上碘液觀察（提示：碘液遇到澱粉會呈藍黑色）。下列觀察與推論何者正確？", "fig": "", "opts": ["玉米切面大部分呈藍黑色，表示養分主要貯存在兩片肥厚的子葉", "玉米切面大部分呈藍黑色，表示養分貯存在胚乳，子葉特化為子葉盤", "菜豆切面只有中央薄層呈藍黑色，表示菜豆養分貯存在胚乳", "菜豆兩片子葉呈藍黑色，表示菜豆和玉米一樣，養分都貯存在胚乳"], "ans": 1, "ex": "<h4>考點</h4><p>3-1 種子構造</p><h4>詳解</h4><p>碘液遇澱粉呈藍黑色，可看出澱粉貯存的位置。玉米、水稻等禾本科為單子葉、有胚乳種子，藍黑色集中在胚乳；子葉特化為子葉盤（盾片），負責吸收胚乳養分。菜豆為雙子葉、無胚乳種子，澱粉貯存在兩片肥厚的子葉，所以子葉呈藍黑色。</p>"},
+ {"s": "s1", "n": "3", "type": "choice", "stem": "花藝課老師準備菊花、金魚草、甘藍花和石竹，請學生依「開花順序」分成無限花序與有限花序。下列分組何者正確？", "fig": "", "opts": ["菊花為有限花序，其餘為無限花序", "石竹為無限花序，因為花由下往上開", "金魚草、甘藍為有限花序", "菊花、金魚草、甘藍為無限花序；石竹為有限花序"], "ans": 3, "ex": "<h4>考點</h4><p>3-1 花序：有限與無限</p><h4>詳解</h4><p>無限花序由下往上或由外往內開（菊花為頭狀、金魚草與甘藍為總狀）；有限花序頂花先開，石竹為聚繖花序。</p>"},
+ {"s": "s1", "n": "4", "type": "choice", "stem": "某植物的花序是主軸頂端的花最先開，接著兩側分枝也各自頂花先開，並一再重複分枝。這種花序是？", "fig": "", "opts": ["繖房花序", "複聚繖花序", "圓錐花序", "頭狀花序"], "ans": 1, "ex": "<h4>考點</h4><p>3-1 花序：有限花序</p><h4>詳解</h4><p>頂花先開、側枝再重複頂花先開，是有限花序中的複聚繖花序。繖房、圓錐、頭狀花序都屬無限花序。</p>"},
+ {"s": "s1", "n": "5", "type": "choice", "stem": "春天賞櫻時，小美發現一個花序中，下方的花梗較長、上方的花梗較短，使所有花朵幾乎排在同一平面上。這種花序是？", "fig": "", "opts": ["繖房花序", "繖形花序", "總狀花序", "頭狀花序"], "ans": 0, "ex": "<h4>考點</h4><p>3-1 花序：無限花序</p><h4>詳解</h4><p>花梗長短不一、花朵排成平面的是繖房花序。繖形花序的花梗等長，都從同一點長出。</p>"},
+ {"s": "s1", "n": "6", "type": "choice", "stem": "校園樹木調查時，老師要各組採集「每一節著生 3 片以上葉片」的樹種做標本。應選哪兩種？", "fig": "", "opts": ["榕樹、桂花", "黑板樹、夾竹桃", "夾竹桃、桂花", "黑板樹、榕樹"], "ans": 1, "ex": "<h4>考點</h4><p>3-1 葉序</p><h4>詳解</h4><p>每節 3 片以上為輪生葉序，黑板樹、夾竹桃屬之。榕樹為互生，桂花為對生。</p>"},
+ {"s": "s1", "n": "7", "type": "choice", "stem": "溫室栽培時，單性花作物必須把雄花的花粉移到另一朵雌花上。下列哪種作物同一朵花就有雄蕊與雌蕊，不需在不同花朵間移授？", "fig": "", "opts": ["番茄", "西瓜", "菠菜", "玉米"], "ans": 0, "ex": "<h4>考點</h4><p>3-1 花的種類</p><h4>詳解</h4><p>番茄為兩性花。西瓜、玉米為雌雄同株的單性花，菠菜為雌雄異株。</p>"},
+ {"s": "s1", "n": "8", "type": "choice", "stem": "學生做「水果解剖報告」，下列哪一種水果的食用部位和其他三種不同？", "fig": "", "opts": ["桃子", "蘋果", "芒果", "李子"], "ans": 1, "ex": "<h4>考點</h4><p>3-1 果實的食用部位</p><h4>詳解</h4><p>桃、芒果、李都是核果，食用部位是中果皮。蘋果是假果，食用部位主要是花托。</p>"},
+ {"s": "s1", "n": "9", "type": "choice", "stem": "水稻體細胞染色體數為 2n = 24。研究員分析種子各部位細胞，胚乳細胞的染色體數應為多少？", "fig": "", "opts": ["12", "24", "36", "48"], "ans": 2, "ex": "<h4>考點</h4><p>3-1 雙重受精與胚乳</p><h4>詳解</h4><p>雙重受精時，一個精核與兩個極核結合形成 3n 胚乳，3 × 12 = 36。胚、種皮、胚根都是 2n。</p>"},
+ {"s": "s1", "n": "10", "type": "choice", "stem": "種苗行老闆整理客人常問的「繁殖器官」，下列哪一項正確？", "fig": "", "opts": ["唐菖蒲—珠芽", "百合—木子", "馬鈴薯—塊根", "山藥—零餘子"], "ans": 3, "ex": "<h4>考點</h4><p>3-1 營養繁殖器官</p><h4>詳解</h4><p>山藥葉腋長出的零餘子可繁殖。唐菖蒲以球莖、木子繁殖；百合以鱗莖、珠芽繁殖；馬鈴薯以塊莖繁殖。</p>"},
+ {"s": "s2", "n": "11", "type": "choice", "stem": "研究生比較 IAA、NAA、2,4-D 三種藥劑。下列敘述何者正確？", "fig": "", "opts": ["NAA 是植物體內天然存在的生長素", "2,4-D 是天然生長素，所以對作物完全無害", "IAA 為內源天然生長素；NAA、2,4-D 為人工合成", "乙烯是人工合成的生長素"], "ans": 2, "ex": "<h4>考點</h4><p>3-1 植物生長調節劑</p><h4>詳解</h4><p>IAA（吲哚乙酸）是植物自行合成的天然生長素。NAA、2,4-D 為人工合成；乙烯是另一類植物荷爾蒙，不是生長素。</p>"},
+ {"s": "s2", "n": "12", "type": "choice", "stem": "甘蔗田噴灑除草劑的隔天，鄰田的番茄葉片出現扭曲、捲縮、莖轉彎曲等異常生長，而甘蔗本身沒事。甘蔗田最可能使用了哪種藥劑？", "fig": "", "opts": ["巴拉刈", "嘉磷塞", "激勃素", "2,4-D"], "ans": 3, "ex": "<h4>考點</h4><p>5-3 殺草劑（2,4-D）</p><h4>詳解</h4><p>2,4-D 具生長素特性，是世界上應用最廣的選擇性殺草劑，對禾本科（甘蔗）影響小、對闊葉植物（番茄）造成異常生長。藥劑飄散到鄰田就會出現這種藥害。</p>"},
+ {"s": "s2", "n": "13", "type": "choice", "stem": "小明在農藥標籤上看到「丁基拉草 0.02%」，他想換算成 ppm 與老師的資料比對。應是多少 ppm？", "fig": "", "opts": ["2 ppm", "20 ppm", "200 ppm", "2,000 ppm"], "ans": 2, "ex": "<h4>考點</h4><p>5-3 濃度換算（%／ppm）</p><h4>詳解</h4><p>1% = 10,000 ppm，0.02% × 10,000 = 200 ppm。</p>"},
+ {"s": "s2", "n": "14", "type": "choice", "stem": "<span class=\"src\">複合題</span>果園行間雜草叢生，農友希望連地下根莖一起清除，讓雜草不易再長出來。下列殺草劑的選擇與理由，何者正確？", "fig": "", "opts": ["巴拉刈，屬非選擇性、輸導性，可運送到地下根莖", "年年春（嘉磷塞），屬非選擇性、輸導性，可運送到地下根莖", "2,4-D，屬非選擇性、接觸性，可快速殺死所有植物", "年年春（嘉磷塞），屬選擇性、接觸性，只殺死闊葉雜草"], "ans": 1, "ex": "<h4>考點</h4><p>5-3 選擇性與非選擇性殺草劑</p><h4>詳解</h4><p>年年春是嘉磷塞的商品名，屬非選擇性、輸導性殺草劑，由葉片吸收後運送到全株，連地下根莖一起殺死，噴施時要避免噴到果樹葉片。巴拉刈雖然也是非選擇性，但屬接觸性，只殺死地上部，而且臺灣已於 2019 年全面禁用。2,4-D 為選擇性殺草劑。</p>"},
+ {"s": "s2", "n": "15", "type": "choice", "stem": "農友上一期種番茄，收成後要接著種下一期作物。下列哪一種最容易發生連作障礙？", "fig": "", "opts": ["馬鈴薯", "水稻", "甘藍", "玉米"], "ans": 0, "ex": "<h4>考點</h4><p>3-2 連作障礙</p><h4>詳解</h4><p>番茄與馬鈴薯同為茄科，易累積相同的病蟲害（如青枯病）與養分偏差，不宜接續種植。</p>"},
+ {"s": "s2", "n": "16", "type": "choice", "stem": "農友採用玉米與大豆搭配種植，結果當季可以少施一些肥料。最可能節省的是哪一種？為什麼？", "fig": "", "opts": ["氮肥，玉米根部的菌根菌能固定空氣中的氮", "氮肥，大豆根部的根瘤菌能固定空氣中的氮", "鉀肥，大豆能把土壤中的鉀蓄積在根瘤裡", "磷肥，大豆根瘤菌能溶解土壤中難溶的磷"], "ans": 1, "ex": "<h4>考點</h4><p>3-2 間作與豆科固氮</p><h4>詳解</h4><p>豆科作物藉根瘤菌固定空氣中的氮，可補充禾本科（玉米）大量消耗的氮，所以能少施氮肥。菌根菌主要幫助吸收磷與水分，不能固氮；溶解難溶磷的是溶磷菌；豆科蓄積的是氮，不是鉀。</p>"},
+ {"s": "s2", "n": "17", "type": "choice", "stem": "土壤膠體吸附陽離子的能力不同。連續大雨後，下列哪一種離子最容易被其他陽離子置換而隨水淋洗流失？", "fig": "", "opts": ["Ca²⁺", "Mg²⁺", "Na⁺", "K⁺"], "ans": 2, "ex": "<h4>考點</h4><p>4-2 陽離子交換</p><h4>詳解</h4><p>陽離子交換吸附力一般為 Na⁺ &lt; K⁺ &lt; Mg²⁺ &lt; Ca²⁺。吸附力最弱的 Na⁺ 最容易被置換、淋洗流失。</p>"},
+ {"s": "s2", "n": "18", "type": "choice", "stem": "某森林土壤真比重 2.65、容重（假比重）1.06。這塊地被機具反覆輾壓後，容重升高為 1.59。土壤孔隙度如何變化？", "fig": "", "opts": ["40% → 60%", "60% → 40%", "60% → 25%", "71% → 60%"], "ans": 1, "ex": "<h4>考點</h4><p>4-2 土壤孔隙度</p><h4>詳解</h4><p>孔隙度 =（1 − 容重 ÷ 真比重）× 100%。輾壓前 1 − 1.06 ÷ 2.65 = 60%；輾壓後 1 − 1.59 ÷ 2.65 = 40%。孔隙變少，涵養水分與透氣能力都下降。</p>"},
+ {"s": "s2", "n": "19", "type": "choice", "stem": "婚禮花藝業者希望自家種的繡球花開成藍色。下列做法何者正確？", "fig": "", "opts": ["施用石灰提高土壤 pH，使鈣離子與花色素結合而呈藍色", "施用硫磺粉降低土壤 pH，使鐵離子大量溶出而呈藍色", "施用草木灰補充鉀肥，促進花青素合成而呈藍色", "施用硫磺粉降低土壤 pH，使鋁離子較易被吸收而呈藍色"], "ans": 3, "ex": "<h4>考點</h4><p>4-2 土壤反應（pH）</p><h4>詳解</h4><p>繡球花在酸性土壤（pH &lt; 7）中，鋁離子較易溶出被吸收，與花色素結合而呈藍色；中性土壤偏乳白色，鹼性土壤偏紅或紫色。石灰和草木灰都會提高 pH，使花色偏紅；硫磺粉雖然能降低 pH，但讓花變藍的關鍵是鋁，不是鐵。</p>"},
+ {"s": "s2", "n": "20", "type": "choice", "stem": "寒流來襲時，溫室裡的番茄幼苗葉背與葉脈逐漸變成紫紅色，植株生長緩慢。低溫使根系吸收力下降，最可能造成哪一種元素吸收不足？", "fig": "", "opts": ["磷", "氮", "鉀", "鈣"], "ans": 0, "ex": "<h4>考點</h4><p>4-3 元素功能與缺乏症：磷</p><h4>詳解</h4><p>缺磷時葉片常累積花青素而呈紫紅色，低溫常使磷吸收受阻。</p>"},
+ {"s": "s3", "n": "21", "type": "choice", "stem": "長期乾旱的甘藍田，土壤檢測顯示鈣含量充足，但內葉葉緣仍焦枯（心腐）、頂芽生長點萎縮。這最可能是哪一種元素在植物體內供應不足？", "fig": "", "opts": ["氮", "鈣", "鉀", "硫"], "ans": 1, "ex": "<h4>考點</h4><p>4-3 元素功能與缺乏症：鈣</p><h4>詳解</h4><p>鈣主要隨蒸散流移動，進入植物後幾乎不再轉移。乾旱使水分吸收減少，即使土中有鈣，頂芽與內葉仍會缺鈣。</p>"},
+ {"s": "s3", "n": "22", "type": "choice", "stem": "田間兩區作物都出現黃化：甲區老葉先從葉脈間黃化；乙區新葉黃白化而葉脈仍綠。下列判斷何者最合理？", "fig": "", "opts": ["甲缺鐵，乙缺鎂", "甲、乙都缺氮", "甲缺鎂，乙缺鐵", "甲缺鈣，乙缺鉀"], "ans": 2, "ex": "<h4>考點</h4><p>4-3 元素移動性：鎂與鐵</p><h4>詳解</h4><p>鎂為葉綠素構成元素，易移動，缺乏時老葉先黃；鐵為酵素成分、合成葉綠素的觸媒，不易移動，缺乏時新葉先黃。</p>"},
+ {"s": "s3", "n": "23", "type": "choice", "stem": "某葉面肥標示含鈣、鎂、硫、鐵、鋅、硼。依植物需要量分類，其中屬於「次要元素」的有幾種？", "fig": "", "opts": ["2 種", "3 種", "4 種", "6 種"], "ans": 1, "ex": "<h4>考點</h4><p>4-3 必要元素分類</p><h4>詳解</h4><p>次要元素為鈣、鎂、硫共 3 種；鐵、鋅、硼為微量元素；氮、磷、鉀為主要元素。</p>"},
+ {"s": "s3", "n": "24", "type": "choice", "stem": "農友需提供作物氮素 46 kg，可選用尿素（含 N 46%）或硫酸銨（含 N 21%）。各需多少公斤？", "fig": "", "opts": ["尿素 46 kg、硫酸銨 21 kg", "兩者都是 100 kg", "尿素約 219 kg、硫酸銨 100 kg", "尿素 100 kg、硫酸銨約 219 kg"], "ans": 3, "ex": "<h4>考點</h4><p>4-4 肥料計算：成分量換肥料量</p><h4>詳解</h4><p>尿素 46 ÷ 0.46 = 100 kg；硫酸銨 46 ÷ 0.21 ≈ 219 kg。尿素含氮量約為硫酸銨的 2 倍，所以「兩者含氮量相似」是錯的。</p>"},
+ {"s": "s3", "n": "25", "type": "choice", "stem": "農友的土壤已經偏酸，想選一種「化學性質與生理性質都屬中性」的氮肥，以免土壤更酸。應選？", "fig": "", "opts": ["硫酸銨", "過磷酸鈣", "尿素", "草木灰"], "ans": 2, "ex": "<h4>考點</h4><p>4-4 肥料的化學與生理性質</p><h4>詳解</h4><p>尿素化學中性、生理中性。硫酸銨為生理酸性；過磷酸鈣為化學酸性，且不是氮肥；草木灰為鹼性鉀肥。</p>"},
+ {"s": "s3", "n": "26", "type": "choice", "stem": "一塊農地需要氮素 25 kg，農友使用 10-12-6 的複合肥料來滿足氮素需求。這樣同時會提供多少磷酐（P₂O₅）與氧化鉀（K₂O）？", "fig": "", "opts": ["30 kg、15 kg", "12 kg、6 kg", "25 kg、25 kg", "3 kg、1.5 kg"], "ans": 0, "ex": "<h4>考點</h4><p>4-4 肥料計算：複合肥料</p><h4>詳解</h4><p>需肥料 25 ÷ 10% = 250 kg；P₂O₅ = 250 × 12% = 30 kg，K₂O = 250 × 6% = 15 kg。</p>"},
+ {"s": "s3", "n": "27", "type": "choice", "stem": "農友家有 0.3 公頃的田。這塊田等於幾平方公尺、幾公畝？", "fig": "", "opts": ["300 m²、3 公畝", "30,000 m²、300 公畝", "3,000 m²、3 公畝", "3,000 m²、30 公畝"], "ans": 3, "ex": "<h4>考點</h4><p>4-4 面積單位換算</p><h4>詳解</h4><p>1 公頃 = 10,000 m² = 100 公畝，所以 0.3 公頃 = 3,000 m² = 30 公畝。</p>"},
+ {"s": "s3", "n": "28", "type": "choice", "stem": "農友發現木瓜葉片出現嵌紋、果實表面有輪狀斑點，連續噴了兩次殺菌劑都無效。下列判斷與對策何者最恰當？", "fig": "", "opts": ["病原為病毒，應防治媒介蚜蟲並使用健康種苗", "病原為病毒，應改噴更高濃度的殺菌劑直接殺死病毒", "病原為菌質，應防治媒介浮塵子並噴施四環黴素", "病原為細菌，應改用抗生素並加強排水降低濕度"], "ans": 0, "ex": "<h4>考點</h4><p>5-2 病毒性病害</p><h4>詳解</h4><p>葉片嵌紋、果實輪狀斑點，且殺菌劑無效，是病毒病的特徵；木瓜輪點病由病毒引起，靠蚜蟲傳播。病毒沒有細胞構造，只能在活細胞內增殖，殺菌劑、抗生素都無效，重點在防治蚜蟲與使用健康種苗。菌質由浮塵子傳播，造成黃化、萎縮（如水稻黃萎病），不會出現輪狀斑點。</p>"},
+ {"s": "s3", "n": "29", "type": "choice", "stem": "植物醫生一天內診斷了兩個病例：甲為水稻稻熱病，葉片出現紡錘形病斑；乙為大白菜軟腐病，基部腐爛、發出惡臭。下列對兩種病害病原的判斷，何者正確？", "fig": "", "opts": ["稻熱病為細菌，靠雨水傳播；軟腐病為真菌，以孢子經空氣傳播", "稻熱病為病毒，靠浮塵子傳播；軟腐病為細菌，常由傷口侵入", "稻熱病為真菌，以孢子繁殖；軟腐病也為真菌，菌絲使組織腐爛", "稻熱病為真菌，以孢子繁殖；軟腐病為細菌，常由傷口侵入、瓦解細胞"], "ans": 3, "ex": "<h4>考點</h4><p>5-2 真菌與細菌病害</p><h4>詳解</h4><p>稻熱病由真菌引起，以孢子繁殖、多靠風力傳播，葉片出現紡錘形病斑。軟腐病由細菌引起，細菌常經傷口或自然開口侵入，瓦解細胞造成軟腐並發出惡臭。細菌病害的病徵多為萎凋、軟腐、瘤腫；病毒則多造成嵌紋、萎黃。</p>"},
+ {"s": "s3", "n": "30", "type": "choice", "stem": "某水稻田植株葉片黃化、矮化萎縮，農友在稻株基部發現大量俗稱「浮塵子」的害蟲。實驗發現四環黴素可抑制病害，但盤尼西林無效。下列對病原與媒介昆蟲的判斷，何者正確？", "fig": "", "opts": ["病原為病毒；浮塵子即薊馬，以銼吸式口器傳播", "病原為細菌；浮塵子即蚜蟲，以刺吸式口器傳播", "病原為菌質；浮塵子即葉蟬，以刺吸式口器傳播", "病原為菌質；浮塵子即葉蟎，以刺吸式口器傳播"], "ans": 2, "ex": "<h4>考點</h4><p>5-2 菌質病害與傳播媒介</p><h4>詳解</h4><p>四環黴素有效、盤尼西林（作用於細胞壁）無效，表示病原沒有細胞壁，是菌質，此病為水稻黃萎病。浮塵子即葉蟬，為刺吸式口器的昆蟲，吸食韌皮部汁液時傳播菌質。葉蟎屬蟎類，不是昆蟲；薊馬為銼吸式口器。</p>"},
+ {"s": "s4", "n": "31", "type": "choice", "stem": "落花生莖基部長出白色絹絲狀物，並附著許多像油菜籽的褐色小顆粒（菌核）。此病原屬於？", "fig": "", "opts": ["黏菌", "真菌", "病毒", "線蟲"], "ans": 1, "ex": "<h4>考點</h4><p>5-2 真菌性病害</p><h4>詳解</h4><p>白色菌絲與菌核是真菌的特徵，此病為落花生白絹病。</p>"},
+ {"s": "s4", "n": "32", "type": "choice", "stem": "芒果果農發現果皮表面出現粗糙的褐色疤痕，嚴重影響賣相，經鑑定為薊馬危害。這是哪一種口器造成的？", "fig": "", "opts": ["銼吸式", "刺吸式", "咀吸式", "咀嚼式"], "ans": 0, "ex": "<h4>考點</h4><p>5-2 昆蟲口器</p><h4>詳解</h4><p>薊馬以銼吸式口器銼破表皮再吸食汁液，傷口癒合後形成粗糙疤痕。</p>"},
+ {"s": "s4", "n": "33", "type": "choice", "stem": "學生在水田邊觀察到水蠆（蜻蜓幼體）生活在水中、用鰓呼吸，之後爬上植物羽化為在陸地生活、用氣管呼吸的蜻蜓。這種發育過程屬於？", "fig": "", "opts": ["完全變態", "漸進變態", "無變態", "半變態"], "ans": 3, "ex": "<h4>考點</h4><p>5-2 昆蟲的變態</p><h4>詳解</h4><p>幼體（稚蟲）生活在水中、成蟲在陸地，形態與生活環境差異大但沒有蛹期，屬半變態。漸進變態（如蝗蟲）的若蟲與成蟲生活環境相同。</p>"},
+ {"s": "s4", "n": "34", "type": "choice", "stem": "果園裡掛了許多誘殺器，用來降低害蟲密度。下列「誘殺藥劑—目標害蟲」配對何者正確？", "fig": "", "opts": ["聚乙醛—斜紋夜蛾", "甲基丁香油—東方果實蠅雄蟲", "蘇力菌—玉米螟成蟲", "溴化甲烷—蝸牛"], "ans": 1, "ex": "<h4>考點</h4><p>5-3 誘殺與生物防治</p><h4>詳解</h4><p>甲基丁香油可誘引東方果實蠅雄蟲。聚乙醛是防治蝸牛、蛞蝓的藥劑，斜紋夜蛾常用性費洛蒙誘殺；蘇力菌須被蝶蛾類幼蟲吃下才有效，對玉米螟成蟲無效，也不屬誘殺；溴化甲烷為燻蒸劑。</p>"},
+ {"s": "s4", "n": "35", "type": "choice", "stem": "農友在種玉米前，先把田湛水淹 8 週再排水整地，之後田間某類雜草明顯變少。最可能減少的是？", "fig": "", "opts": ["野慈菇", "鴨舌草", "藿香薊", "水莧菜"], "ans": 2, "ex": "<h4>考點</h4><p>5-3 雜草防除（淹水）</p><h4>詳解</h4><p>長期淹水會使旱田雜草（如藿香薊）窒息死亡。野慈菇、鴨舌草、水莧菜都是水田雜草，耐淹水。</p>"},
+ {"s": "s4", "n": "36", "type": "choice", "stem": "兩間溫室種同一品種的番茄，使用同一批種苗。甲溫室悶熱潮濕，晚疫病嚴重；乙溫室通風良好，幾乎不發病。依病害三角，兩間溫室的差異主要來自哪一個因素？", "fig": "", "opts": ["主因", "誘因", "內因", "病原數量"], "ans": 1, "ex": "<h4>考點</h4><p>5-2 病害三角</p><h4>詳解</h4><p>病害三角中，主因為病原，內因為作物本身的抗病性，誘因為溫度、濕度等外界環境。品種與種苗相同，差異來自環境，即誘因。</p>"},
+ {"s": "s4", "n": "37", "type": "choice", "stem": "桃園整枝時，第一年剪除主幹頂端、留 3 個主枝；第二年各主枝去頂，分出 2 個亞主枝；第三年再分叉成 12 枝均勻開展。這種樹形是？", "fig": "", "opts": ["開心型", "主幹（圓錐）型", "圓頭型", "杯狀型"], "ans": 3, "ex": "<h4>考點</h4><p>3-2 整枝修剪（樹形）</p><h4>詳解</h4><p>杯狀型依 3→6→12 的規則修剪，枝條負載均勻、採光好，適用桃、李、杏、梅等核果類果樹。</p>"},
+ {"s": "s4", "n": "38", "type": "choice", "stem": "大豆田植株老葉黃化，症狀很像缺氮，但檢查發現根瘤幾乎沒有固氮活性。最可能缺乏哪一種元素？", "fig": "", "opts": ["鉬", "鐵", "氯", "錳"], "ans": 0, "ex": "<h4>考點</h4><p>4-3 微量元素：鉬</p><h4>詳解</h4><p>鉬是硝酸還原酶與根瘤菌固氮所需的元素，缺鉬使根瘤菌無法固氮，症狀與缺氮相似。</p>"},
+ {"s": "s4", "n": "39", "type": "choice", "stem": "<span class=\"src\">複合題</span>某番茄田多年只施用硫酸銨，土壤 pH 降到 4.8，今年果實尾端出現大量褐色凹陷。下列分析與對策何者正確？", "fig": "", "opts": ["硫酸銨為生理酸性肥料，使土壤酸化；酸性土易缺鈣，可施石灰改良並補鈣", "硫酸銨為生理鹼性肥料，長期施用使土壤變鹼；尻腐是缺磷造成，應增施過磷酸鈣", "尻腐由真菌引起，與土壤酸鹼無關；應噴施殺菌劑並加強田間排水", "應改施草木灰，因為草木灰是酸性肥料，可補充鈣並降低土壤 pH"], "ans": 0, "ex": "<h4>考點</h4><p>4-4 肥料性質＋4-2 土壤反應＋4-3 缺鈣</p><h4>詳解</h4><p>硫酸銨為生理酸性肥料，長期施用使土壤酸化。酸性土易缺磷、鉀、鈣、鎂；番茄尻腐是缺鈣症狀。石灰可中和酸性又能補鈣。草木灰為鹼性肥料。</p>"},
+ {"s": "s4", "n": "40", "type": "choice", "stem": "<span class=\"src\">複合題</span>旱田農友規劃「落花生→甘藷」一年輪作。關於落花生：甲、落花生屬豆科，根瘤菌固氮可為下一期甘藷補充地力；乙、開花後培土可讓果針入土結莢，提高結實率；丙、應在豆莢仍呈綠色、種仁乳汁未乾時收穫。正確的有哪些？", "fig": "", "opts": ["甲乙", "乙丙", "甲丙", "甲乙丙"], "ans": 0, "ex": "<h4>考點</h4><p>3-2 輪作、培土、收穫時期</p><h4>詳解</h4><p>豆科根瘤菌固氮可增進地力；培土協助落花生果針入土結莢。豆菽類應在莢呈黃色時收穫，豆莢仍綠時採收的是毛豆。</p>"},
+ {"s": "s5", "n": "41", "type": "choice", "stem": "<span class=\"src\">複合題</span>柑橘園罹患黃龍病。下列敘述何者正確？", "fig": "", "opts": ["黃龍病由柑橘木蝨傳播；受害果樹可用根接法更新根群", "黃龍病由蚜蟲傳播；病原為真菌，噴施殺菌劑即可根治", "黃龍病由浮塵子傳播；受害果樹可用葉插法更新植株", "黃龍病由黃守瓜傳播；應改種同為芸香科的柑橘品種"], "ans": 0, "ex": "<h4>考點</h4><p>5-2 病害傳播＋3-1 嫁接與扦插</p><h4>詳解</h4><p>黃龍病的媒介為柑橘木蝨，不是真菌病害，殺菌劑無法根治。根接法常用於柑橘罹黃龍病後的根群更新；葉插法則用於非洲菫、石蓮等觀葉或多肉植物。</p>"},
+ {"s": "s5", "n": "42", "type": "choice", "stem": "<span class=\"src\">複合題</span>種苗場想用組織培養生產無病毒的草莓苗。下列操作何者正確？", "fig": "", "opts": ["取成熟葉片培養，因光合作用旺盛；培養基不需添加蔗糖", "取莖頂分生組織；生根階段提高細胞分裂素、降低生長素", "取花藥培養可得無病毒苗；培養過程不需無菌操作", "取莖頂分生組織；生根階段提高生長素、降低細胞分裂素"], "ans": 3, "ex": "<h4>考點</h4><p>3-1 組織培養＋植物生長調節劑</p><h4>詳解</h4><p>莖頂分生組織尚未分化出維管束，病毒少。高生長素／低細胞分裂素促進發根，低生長素／高細胞分裂素促進發芽。組織培養須無菌操作，MS 培養基 pH 約 5.7～5.8。</p>"},
+ {"s": "s5", "n": "43", "type": "choice", "stem": "<span class=\"src\">複合題</span>香蕉從產地運到臺北市場，果商希望運送途中不要熟，到了市場再一起熟。下列做法何者正確？", "fig": "", "opts": ["運送時放入熟蘋果保鮮，到市場後再用高錳酸鉀催熟", "運送時低溫並放乙烯吸收劑，到市場後用乙烯或電石催熟", "運送時噴 2,4-D 抑制成熟，到市場後噴激勃素促進成熟", "運送時通入乙烯保鮮，到市場後放入乙烯吸收劑催熟"], "ans": 1, "ex": "<h4>考點</h4><p>乙烯＋3-2 儲藏與催熟</p><h4>詳解</h4><p>乙烯促進果實成熟。高錳酸鉀可吸收乙烯以延緩成熟，低溫可抑制呼吸作用；電石（碳化鈣）可用來催熟。熟蘋果會釋放乙烯，反而加速成熟。</p>"},
+ {"s": "s5", "n": "44", "type": "choice", "stem": "<span class=\"src\">複合題</span>芒果園飽受東方果實蠅危害，農友想綜合防治。下列敘述何者正確？", "fig": "", "opts": ["甲基丁香油利用負趨化性；套袋屬物理防治；釋放不孕雄蟲屬天敵防治", "甲基丁香油利用正趨化性；套袋屬化學防治；釋放不孕雄蟲屬性費洛蒙誘殺", "甲基丁香油利用正趨化性；套袋阻隔產卵；釋放鈷-60 處理雄蟲屬不孕防治", "甲基丁香油誘殺雌蟲；套袋可吸引天敵；噴灑蘇力菌可殺死果實蠅成蟲"], "ans": 2, "ex": "<h4>考點</h4><p>5-2 昆蟲趨性＋5-3 防治方法</p><h4>詳解</h4><p>甲基丁香油對蠅類有正趨化性，可誘殺雄蟲；套袋屬物理（機械）防治，可阻隔成蟲在果實產卵；以鈷-60 處理雄蟲使其不孕屬不孕防治。蘇力菌針對的是蝶蛾類幼蟲。</p>"},
+ {"s": "s5", "n": "45", "type": "choice", "stem": "<span class=\"src\">複合題</span>農友在田裡施用 40 kg 台肥 43 號（15-15-15）。若這塊田需要氮素 9 kg，不足的部分改用硫酸銨（N 21%）補足，還需要多少硫酸銨？", "fig": "", "opts": ["3 kg", "約 29 kg", "約 14 kg", "約 43 kg"], "ans": 2, "ex": "<h4>考點</h4><p>4-4 複合肥料＋單質肥料計算</p><h4>詳解</h4><p>複合肥料的三個數字是 N、P₂O₅、K₂O 的有效成分百分比。40 × 15% = 6 kg，還差 3 kg；3 ÷ 0.21 ≈ 14 kg。</p>"},
+ {"s": "s5", "n": "46", "type": "choice", "stem": "<span class=\"src\">複合題</span>蔡老師同一天要配兩種藥液：殺蟲劑稀釋 500 倍配 10 公升，NAA 100 ppm 配 2 公升。各需多少藥劑？", "fig": "", "opts": ["2 mL、0.02 g", "50 mL、2 g", "20 mL、2 g", "20 mL、0.2 g"], "ans": 3, "ex": "<h4>考點</h4><p>5-3 稀釋倍數＋ppm 換算</p><h4>詳解</h4><p>稀釋倍數：10,000 mL ÷ 500 = 20 mL。ppm：100 mg/L × 2 L = 200 mg = 0.2 g。</p>"},
+ {"s": "s5", "n": "47", "type": "choice", "stem": "<span class=\"src\">複合題</span>學生飼養椿象，觀察到若蟲外形像縮小的成蟲、沒有蛹期，也看到牠把口器刺入豆莢吸汁。下列紀錄何者正確？", "fig": "", "opts": ["完全變態、咀嚼式口器、鞘翅目", "漸進變態、刺吸式口器、半翅目", "半變態、刺吸式口器、鱗翅目", "漸進變態、銼吸式口器、雙翅目"], "ans": 1, "ex": "<h4>考點</h4><p>5-2 變態、口器與分類</p><h4>詳解</h4><p>椿象為漸進變態（卵→若蟲→成蟲，幼體陸生）、刺吸式口器；前翅基部角質化成半翅鞘，屬半翅目。半變態的稚蟲生活在水中。</p>"},
+ {"s": "s5", "n": "48", "type": "choice", "stem": "<span class=\"src\">複合題</span>都市型植物工廠以水耕生產萵苣。下列敘述何者正確？", "fig": "", "opts": ["人工控制光、溫、濕度與 CO₂；養液 pH 宜維持 5.5～6.5", "植物工廠一定要設在日照充足處；養液 pH 宜維持在 5.5～6.5", "植物工廠可全年生產；養液 pH 調到 8 以上可促進鐵的吸收", "植物工廠可全年生產；改成魚菜共生時，是由蔬菜提供氨給魚利用"], "ans": 0, "ex": "<h4>考點</h4><p>3-4 植物工廠＋養液栽培</p><h4>詳解</h4><p>植物工廠是環境控制最高強度的作法，不受天候限制。養液 pH 8 以上易缺鐵、錳。魚菜共生是魚的排泄物（氨）供蔬菜利用，蔬菜根系淨化水質給魚。</p>"},
+ {"s": "s5", "n": "49", "type": "choice", "stem": "<span class=\"src\">複合題</span>冬季修剪桃樹時，果農把枝條頂端剪短（短截），隔年側芽紛紛萌發，樹冠變得茂密。下列解釋何者正確？", "fig": "", "opts": ["剪除頂芽後側芽處生長素增加，促進側芽生長；短截屬冬季修剪", "短截屬夏季修剪，目的是讓養分集中給果實，避免側芽萌發", "短截切斷韌皮部，使糖分累積在枝條上方而促進側芽萌發", "去頂打破頂芽優勢，側芽處生長素降低；細胞分裂素促進側芽萌發"], "ans": 3, "ex": "<h4>考點</h4><p>3-2 修剪＋頂芽優勢</p><h4>詳解</h4><p>頂芽產生的生長素造成頂芽優勢，抑制側芽；去頂後生長素降低，側芽萌發，細胞分裂素也會促進側芽生長。短截屬冬季修剪；切斷韌皮部的是環狀剝皮。</p>"},
+ {"s": "s5", "n": "50", "type": "choice", "stem": "<span class=\"src\">複合題</span>學生觀察玉米植株後記錄：甲、玉米為鬚根系，莖基部可長出支持根幫助抗倒伏；乙、玉米莖的維管束散生、缺乏形成層，所以莖無法持續加粗；丙、玉米葉為網狀脈。正確的有哪些？", "fig": "", "opts": ["甲乙", "乙丙", "甲丙", "甲乙丙"], "ans": 0, "ex": "<h4>考點</h4><p>3-1 根、莖、葉的構造</p><h4>詳解</h4><p>玉米為單子葉植物，鬚根系，莖基部有支持根；莖的維管束散生、無形成層。單子葉植物的葉為平行脈。</p>"}
+];
+
+Q.forEach((q,i)=>q.id='q'+i);
+
+const S=[
+ {id:'s1',name:'播種',range:'第 1～10 題'},
+ {id:'s2',name:'發芽',range:'第 11～20 題'},
+ {id:'s3',name:'茁壯',range:'第 21～30 題'},
+ {id:'s4',name:'開花',range:'第 31～40 題'},
+ {id:'s5',name:'豐收',range:'第 41～50 題'}
+];
+const RANKS=[{xp:0,t:'菜鳥農夫'},{xp:100,t:'見習農友'},{xp:250,t:'新手青農'},{xp:450,t:'農場主'},{xp:700,t:'農業達人'},{xp:950,t:'神農'}];
+const BADGES=[
+ {id:'first',m:'始',name:'首戰告捷',desc:'第一次過關'},
+ {id:'perfect',m:'零',name:'零失誤',desc:'一關的第一輪 10 題全對'},
+ {id:'combo5',m:'5',name:'手感來了',desc:'連續答對 5 題'},
+ {id:'combo10',m:'10',name:'停不下來',desc:'連續答對 10 題'},
+ {id:'combo20',m:'20',name:'無人能擋',desc:'連續答對 20 題'},
+ {id:'oneshot',m:'收',name:'一次回收',desc:'錯題回收第一次就全對'},
+ {id:'grit',m:'韌',name:'越挫越勇',desc:'錯題回收失敗後，再挑戰成功'},
+ {id:'allclear',m:'豐',name:'全面豐收',desc:'五關全部過關'},
+ {id:'allstar',m:'★',name:'滿天星',desc:'五關都拿到三顆星'},
+ {id:'god',m:'神',name:'神農降世',desc:'等級升到「神農」'}
+];
+const XP={first:10,combo:5,retry:5,clear:30,perfect:50};
+
+const fresh=()=>({xp:0,stages:{},wrong:{},badges:{},streak:0,bestStreak:0,run:null,view:'home'});
+let state=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')state=Object.assign(fresh(),s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+
+const qsOf=sid=>Q.filter(q=>q.s===sid);
+const byId=id=>Q.find(q=>q.id===id);
+const sIdx=sid=>S.findIndex(s=>s.id===sid);
+const unlocked=i=>i===0||!!(state.stages[S[i-1].id]||{}).cleared;
+const rankOf=xp=>{let i=0;RANKS.forEach((r,k)=>{if(xp>=r.xp)i=k});return i};
+const starsHTML=n=>[0,1,2].map(i=>i<n?'★':'<span class="off">★</span>').join('');
+const starsFor=first=>first>=9?3:first>=7?2:1;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- rewards ---------- */
+function toast(html){const t=document.createElement('div');t.className='toast';t.innerHTML=html;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3200)}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);if(state.run)state.run.newBadges=(state.run.newBadges||[]).concat(id);toast(`解鎖徽章 <b>${b.name}</b>`)}
+function gain(n,label){
+  const r=state.run;if(r&&r.replay)return 0;
+  const before=rankOf(state.xp);state.xp+=n;if(r){r.earned=r.earned||{};r.earned[label]=(r.earned[label]||0)+n}
+  const after=rankOf(state.xp);
+  if(after>before){toast(`升級！你現在是 <b>${RANKS[after].t}</b>`);if(r)r.rankUp=RANKS[after].t;if(after===RANKS.length-1)award('god')}
+  return n;
+}
+function bumpStreak(ok){
+  state.streak=ok?state.streak+1:0;
+  state.bestStreak=Math.max(state.bestStreak,state.streak);
+  if(state.streak>=5)award('combo5');if(state.streak>=10)award('combo10');if(state.streak>=20)award('combo20');
+}
+
+/* ---------- header rank ---------- */
+function rankCard(){
+  const i=rankOf(state.xp),cur=RANKS[i],nx=RANKS[i+1];
+  const pct=nx?Math.round((state.xp-cur.xp)/(nx.xp-cur.xp)*100):100;
+  return `<div class="rank"><div class="lv"><div><small>LV</small><b>${i+1}</b></div></div>
+    <div class="rank-t"><h2>${cur.t}</h2><span>${state.xp} XP${nx?`・再 ${nx.xp-state.xp} XP 升「${nx.t}」`:'・已經是最高等級'}</span></div>
+    <div class="xpbar" role="progressbar" aria-label="經驗值" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`;
+}
+
+/* ---------- home ---------- */
+function sproutSVG(i,done){
+  const c=done?'var(--ok)':'var(--muted)';
+  const parts=[
+    `<ellipse cx="17" cy="27" rx="4" ry="3" fill="${c}"/>`,
+    `<path d="M17 28 V18" stroke="${c}" stroke-width="2" fill="none"/><path d="M17 20 C12 20 10 16 10 13 C14 13 17 15 17 20 Z" fill="${c}"/>`,
+    `<path d="M17 30 V10" stroke="${c}" stroke-width="2" fill="none"/><path d="M17 20 C11 20 8 16 8 12 C13 12 17 15 17 20 Z M17 16 C22 16 25 12 25 8 C20 8 17 11 17 16 Z" fill="${c}"/>`,
+    `<path d="M17 30 V12" stroke="${c}" stroke-width="2" fill="none"/><path d="M17 23 C12 23 9 20 9 16 C13 16 17 19 17 23 Z" fill="${c}"/><circle cx="17" cy="9" r="3" fill="var(--gold)"/><circle cx="13.5" cy="9" r="2.5" fill="none" stroke="var(--gold)" stroke-width="1.5"/><circle cx="20.5" cy="9" r="2.5" fill="none" stroke="var(--gold)" stroke-width="1.5"/>`,
+    `<path d="M17 30 V8" stroke="${c}" stroke-width="2" fill="none"/>${[10,14,18,22].map(y=>`<ellipse cx="14" cy="${y}" rx="2.6" ry="1.6" fill="var(--gold)" transform="rotate(-30 14 ${y})"/><ellipse cx="20" cy="${y}" rx="2.6" ry="1.6" fill="var(--gold)" transform="rotate(30 20 ${y})"/>`).join('')}`
+  ];
+  return `<svg class="sprout" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 30 H31" stroke="var(--line)" stroke-width="2"/>${parts[i]}</svg>`;
+}
+function renderHome(){
+  const firstOpen=S.findIndex((s,i)=>unlocked(i)&&!(state.stages[s.id]||{}).cleared);
+  const lv=S.map((s,i)=>{
+    const st=state.stages[s.id]||{};const open=unlocked(i);const inRun=state.run&&state.run.sid===s.id;
+    const status=!open?'未解鎖':inRun?'繼續挑戰 →':st.cleared?`已過關・最佳 ${st.best}/10`:'開始挑戰 →';
+    return `<button type="button" class="level${st.cleared?' cleared':''}${i===firstOpen?' next':''}" data-start="${s.id}" ${open?'':'disabled'} aria-label="第 ${i+1} 關 ${s.name}，${s.range}，${status}">
+      ${sproutSVG(i,st.cleared)}<div><div class="no">第 ${i+1} 關</div><h3>${s.name}</h3><div class="rg">${s.range}</div></div>
+      <div class="stars" aria-label="${st.stars||0} 顆星">${starsHTML(st.stars||0)}</div><div class="st">${status}</div></button>`}).join('');
+  const wb=Object.keys(state.wrong).map(byId).filter(Boolean).sort((a,b)=>+a.n-+b.n);
+  $('#main').innerHTML=`${rankCard()}
+  <section class="block"><div class="block-h"><h2>關卡</h2><small>過關才能解鎖下一關</small></div>
+    <div class="levels">${lv}</div>
+    <div class="rules"><b>怎麼玩：</b>一題一題作答，答完馬上知道對錯，答錯會跳出詳解並記進錯題本。10 題做完後進入「錯題回收」，把錯的題目全部答對才算過關。
+      <ul><li>第一輪答對 <b>+${XP.first}</b> XP，連續答對 3 題以上每題再 <b>+${XP.combo}</b></li><li>錯題回收答對 <b>+${XP.retry}</b>，過關 <b>+${XP.clear}</b>，第一輪 10 題全對再加 <b>+${XP.perfect}</b></li><li>星星看第一輪答對幾題：9～10 題 ★★★、7～8 題 ★★、其他 ★。已過關的關卡可以重玩刷星星，但不會再加 XP。</li></ul></div>
+  </section>
+  <section class="block"><div class="block-h"><h2>徽章</h2><small>${Object.keys(state.badges).length} / ${BADGES.length}・最高連對 ${state.bestStreak} 題</small></div>
+    <div class="badges">${BADGES.map(b=>`<div class="badge${state.badges[b.id]?'':' locked'}"><span class="medal">${b.m}</span><div><b>${b.name}</b><small>${b.desc}</small></div></div>`).join('')}</div>
+  </section>
+  <section class="block"><div class="block-h"><h2>錯題本</h2><small>${wb.length} 題</small></div>
+    ${wb.length?`<div class="wb">${wb.map(q=>`<details><summary><span class="n">第 ${q.n} 題</span><span class="s">${q.stem.replace(/<[^>]+>/g,'')}</span><span class="c">錯 ${state.wrong[q.id]} 次</span></summary>${qBody(q,q.ans,true)}<div class="explain">${q.ex}</div></details>`).join('')}</div>`
+      :'<p class="empty">還沒有錯題。答錯的題目會自動收進這裡，考前拿來複習。</p>'}
+  </section>`;
+}
+
+/* ---------- quiz ---------- */
+function qBody(q,picked,done){
+  return `<p class="stem"><span class="qn">${q.n}.</span>${q.stem}</p>${q.fig||''}
+  <div class="opts" role="group" aria-label="選項">${q.opts.map((o,i)=>{
+    let c='';if(done){if(i===q.ans)c=' good';else if(i===picked)c=' bad'}
+    return `<button type="button" class="opt${c}" data-c="${i}" ${done?'disabled':''}><span class="k">(${L[i]})</span><span>${o}</span></button>`}).join('')}</div>`;
+}
+function startStage(sid){
+  const st=state.stages[sid]||{};
+  state.run={sid,phase:'first',order:qsOf(sid).map(q=>q.id),idx:0,res:[],pick:null,firstWrong:[],miss:[],tries:0,replay:!!st.cleared,earned:{},newBadges:[]};
+  state.view='quiz';save();render();window.scrollTo(0,0);
+}
+function answer(c){
+  const r=state.run;if(!r||r.pick!=null)return;
+  const q=byId(r.order[r.idx]);const ok=c===q.ans;r.pick=c;r.res[r.idx]=ok;r.lastGain=0;r.lastCombo=false;
+  bumpStreak(ok);
+  if(ok){
+    if(r.phase==='first'){r.lastGain+=gain(XP.first,'第一輪答對');if(state.streak>=3){r.lastGain+=gain(XP.combo,'連對加碼');r.lastCombo=true}}
+    else r.lastGain+=gain(XP.retry,'錯題回收答對');
+  }else{
+    state.wrong[q.id]=(state.wrong[q.id]||0)+1;
+    if(r.phase==='first')r.firstWrong.push(q.id);else r.miss.push(q.id);
+  }
+  save();renderQuiz();
+  if(r.lastGain){const f=document.createElement('span');f.className='float';f.textContent='+'+r.lastGain;$('.q').appendChild(f)}
+  const nb=$('#nextBtn');if(nb)nb.focus({preventScroll:true});
+}
+function next(){
+  const r=state.run;r.idx++;r.pick=null;
+  if(r.idx<r.order.length){save();renderQuiz();window.scrollTo(0,0);return}
+  if(r.phase==='first'){r.phase=r.firstWrong.length?'between':'clear'}
+  else{r.phase=r.miss.length?'fail':'clear'}
+  if(r.phase==='clear')clearStage();
+  save();renderQuiz();window.scrollTo(0,0);
+}
+function startRetry(){
+  const r=state.run;r.tries++;r.phase='retry';r.order=shuffle(r.firstWrong);r.idx=0;r.res=[];r.pick=null;r.miss=[];
+  save();renderQuiz();window.scrollTo(0,0);
+}
+function clearStage(){
+  const r=state.run;const first=10-r.firstWrong.length;const stars=starsFor(first);
+  const st=state.stages[r.sid]||{};
+  gain(XP.clear,'過關獎勵');if(!r.firstWrong.length)gain(XP.perfect,'零失誤獎勵');
+  r.stars=stars;r.first=first;r.improved=!!st.cleared&&stars>(st.stars||0);
+  state.stages[r.sid]={cleared:true,stars:Math.max(stars,st.stars||0),best:Math.max(first,st.best||0)};
+  award('first');if(!r.firstWrong.length)award('perfect');
+  if(r.firstWrong.length&&r.tries===1)award('oneshot');
+  if(r.tries>1)award('grit');
+  if(S.every(s=>(state.stages[s.id]||{}).cleared))award('allclear');
+  if(S.every(s=>(state.stages[s.id]||{}).stars===3))award('allstar');
+}
+function renderQuiz(){
+  const r=state.run;if(!r){state.view='home';return render()}
+  const i=sIdx(r.sid),s=S[i];
+  const head=`<div class="qhead"><div class="qrow"><button type="button" class="btn" id="homeBtn">← 關卡</button>
+    <div class="ttl"><b>第 ${i+1} 關・${s.name}</b><small>${r.phase==='first'?'<span class="phase">第一輪</span>':r.phase==='retry'?`<span class="phase re">錯題回收${r.tries>1?` 第 ${r.tries} 次`:''}</span>`:''}${s.range}${r.replay?'・重玩（不加 XP）':''}</small></div>
+    <span class="combo" data-n="${state.streak}">連對 ${state.streak}</span></div>
+    ${(r.phase==='first'||r.phase==='retry')?`<div class="dots" aria-label="第 ${r.idx+1} 題，共 ${r.order.length} 題">${r.order.map((id,k)=>`<i class="${k<r.idx||(k===r.idx&&r.pick!=null)?(r.res[k]?'r':'w'):k===r.idx?'cur':''}"></i>`).join('')}</div>`:''}</div>`;
+  let body='';
+  if(r.phase==='first'||r.phase==='retry'){
+    const q=byId(r.order[r.idx]);const done=r.pick!=null;const ok=done&&r.pick===q.ans;
+    body=`<article class="q${done?(ok?' right':' wrong'):''}">${qBody(q,r.pick,done)}
+      ${done?(ok?`<div class="fb ok" role="status"><strong>答對了！</strong>${r.lastGain?`<span class="gain">+${r.lastGain} XP</span>`:''}${r.lastCombo?`<p>連對 ${state.streak} 題，加碼中</p>`:''}</div><details class="explain"><summary>看說明</summary>${q.ex}</details>`
+        :`<div class="fb no" role="status"><strong>答錯了</strong><p>正確答案是 (${L[q.ans]})，這題已經記進錯題本。先把詳解看懂再往下。</p></div><div class="explain">${q.ex}</div>`)
+        +`<div class="nextrow"><button type="button" class="btn primary big" id="nextBtn">${r.idx+1<r.order.length?'下一題 →':r.phase==='first'?'看這一輪結果':'看回收結果'}</button></div>`:''}
+    </article>`;
+  }else if(r.phase==='between'){
+    const first=10-r.firstWrong.length;
+    body=`<section class="panel"><h2>第一輪結束</h2><p class="big">10 題答對 ${first} 題</p>
+      <div class="row">${r.firstWrong.map(id=>`<span class="chipq">第 ${byId(id).n} 題</span>`).join('')}</div>
+      <p class="muted">這 ${r.firstWrong.length} 題要在「錯題回收」裡全部答對，才能過關。題目順序會打亂。</p>
+      <button type="button" class="btn primary big" id="retryBtn">開始錯題回收（${r.firstWrong.length} 題）</button></section>`;
+  }else if(r.phase==='fail'){
+    body=`<section class="panel"><h2>差一點！</h2><p class="big">${r.order.length} 題裡還有 ${r.miss.length} 題答錯</p>
+      <div class="row">${r.miss.map(id=>`<span class="chipq">第 ${byId(id).n} 題</span>`).join('')}</div>
+      <p class="muted">錯題回收要一次全部答對才過關。回去看一下錯題本的詳解，再挑戰一次。</p>
+      <button type="button" class="btn primary big" id="retryBtn">再挑戰錯題回收（${r.firstWrong.length} 題）</button></section>`;
+  }else if(r.phase==='clear'){
+    const nx=S[i+1];const earned=Object.entries(r.earned||{});const total=earned.reduce((a,[,v])=>a+v,0);
+    body=`<section class="panel"><h2>第 ${i+1} 關 過關！</h2><div class="bigstars" aria-label="${r.stars} 顆星">${starsHTML(r.stars)}</div>
+      <p class="muted">第一輪答對 ${r.first} / 10 題${r.improved?'・刷新最佳星數！':''}</p>
+      ${r.replay?'<p class="muted">重玩模式不加 XP，星星和最佳紀錄會保留比較好的那次。</p>':`<div class="earn">${earned.map(([k,v])=>`<div><span>${k}</span><b>+${v}</b></div>`).join('')}<div><span>這一關合計</span><b>+${total} XP</b></div></div>`}
+      ${r.rankUp?`<p class="big">升級成「${r.rankUp}」</p>`:''}
+      ${(r.newBadges||[]).length?`<div class="newbadge">${r.newBadges.map(id=>{const b=BADGES.find(x=>x.id===id);return `<div class="badge"><span class="medal">${b.m}</span><div><b>${b.name}</b><small>${b.desc}</small></div></div>`}).join('')}</div>`:''}
+      <div class="row">${nx?`<button type="button" class="btn primary big" data-start="${nx.id}">下一關：${nx.name} →</button>`:'<p class="big">五關全部完成！</p>'}<button type="button" class="btn big" id="homeBtn2">回關卡</button></div></section>`;
+  }
+  $('#main').innerHTML=head+body;
+}
+function render(){
+  if(state.view==='quiz'&&state.run&&state.run.phase!=='done')renderQuiz();else{state.view='home';renderHome()}
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.start){const r=state.run;if(r&&r.sid===t.dataset.start&&r.phase!=='clear'){state.view='quiz';save();render();window.scrollTo(0,0)}else startStage(t.dataset.start);return}
+  if(t.classList.contains('opt')&&t.dataset.c!=null&&!t.disabled){answer(+t.dataset.c);return}
+  if(t.id==='nextBtn'){next();return}
+  if(t.id==='retryBtn'){startRetry();return}
+  if(t.id==='homeBtn'||t.id==='homeBtn2'){if(state.run&&state.run.phase==='clear')state.run=null;state.view='home';save();render();window.scrollTo(0,0);return}
+});
+const rz=$('#resetZone');
+rz.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='resetBtn'){rz.innerHTML='<span class="confirm">XP、星星、徽章和錯題本都會清掉，確定嗎？<button class="btn primary" id="yesReset" type="button">清除</button><button class="btn" id="noReset" type="button">不要</button></span>';return}
+  if(b.id==='yesReset'){state=fresh();save();render();window.scrollTo(0,0)}
+  rz.innerHTML='<button class="btn" id="resetBtn" type="button">清除紀錄，從頭開始</button>';
+});
+
+/* QR code */
+(function(){
+  const url=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://teacher-liujikan.github.io/yilin-work/agri-exam2/';
+  const make=(el,size)=>{try{new QRCode(el,{text:url,width:size,height:size,colorDark:'#1b2a21',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}};
+  if(window.QRCode){make($('#qrSmall'),140);make($('#qrBig'),420)}else{$('#qrOpen').hidden=true}
+  $('#qrUrl').textContent=url;
+  const m=$('#qrModal');
+  $('#qrOpen').addEventListener('click',()=>{m.hidden=false;$('#qrClose').focus()});
+  $('#qrClose').addEventListener('click',()=>{m.hidden=true});
+  m.addEventListener('click',e=>{if(e.target===m)m.hidden=true});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true});
+})();
+render();
+})();
+</script>
+
+</body>
+</html>
