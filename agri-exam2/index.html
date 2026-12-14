@@ -276,7 +276,7 @@ const BADGES=[
  {id:'grit',m:'韌',name:'越挫越勇',desc:'錯題回收失敗後，再挑戰成功'},
  {id:'allclear',m:'豐',name:'全面豐收',desc:'五關全部過關'},
  {id:'allstar',m:'★',name:'滿天星',desc:'五關都拿到三顆星'},
- {id:'god',m:'神',name:'神農降世',desc:'等級升到「神農」'}
+ {id:'god',m:'神',name:'神農降世',desc:'五關 50 題一題都沒答錯，全對完成測驗'}
 ];
 const XP={first:10,combo:5,retry:5,clear:30,perfect:50};
 
@@ -301,7 +301,7 @@ function gain(n,label){
   const r=state.run;if(r&&r.replay)return 0;
   const before=rankOf(state.xp);state.xp+=n;if(r){r.earned=r.earned||{};r.earned[label]=(r.earned[label]||0)+n}
   const after=rankOf(state.xp);
-  if(after>before){toast(`升級！你現在是 <b>${RANKS[after].t}</b>`);if(r)r.rankUp=RANKS[after].t;if(after===RANKS.length-1)award('god')}
+  if(after>before){toast(`升級！你現在是 <b>${RANKS[after].t}</b>`);if(r)r.rankUp=RANKS[after].t;}
   return n;
 }
 function bumpStreak(ok){
@@ -403,7 +403,7 @@ function clearStage(){
   award('first');if(!r.firstWrong.length)award('perfect');
   if(r.firstWrong.length&&r.tries===1)award('oneshot');
   if(r.tries>1)award('grit');
-  if(S.every(s=>(state.stages[s.id]||{}).cleared))award('allclear');
+  if(S.every(s=>(state.stages[s.id]||{}).cleared)){award('allclear');if(!Object.keys(state.wrong).length)award('god')}
   if(S.every(s=>(state.stages[s.id]||{}).stars===3))award('allstar');
 }
 function renderQuiz(){
