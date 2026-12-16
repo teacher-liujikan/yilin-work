@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第二次聯合模擬考 農業概論</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: 同「自然段與意義段」的架構：上方標題＋QR，分頁 土壤重點／肥料重點／動手做／計算練習／小測驗。土色系，投影用大字。 */
+:root{
+  --bg:#f7f3ec; --paper:#ffffff; --ink:#2a2118; --muted:#6c5f52; --line:#e3d9cb; --grid:#efe8dc;
+  --accent:#2f6b3a; --accent-ink:#ffffff; --accent-soft:#e3f0e3;
+  --soil:#8a5a35; --soil-soft:#f4e7da;
+  --mark:#ffe08a; --mark-ink:#2a2118;
+  --ok:#1f7a45; --ok-soft:#e1f4e7; --bad:#b4362c; --bad-soft:#fbe7e4;
+  --g1:#c46a17; --g2:#2f8a57; --g3:#3b6fd1; --g4:#a2408c;
+  --g1s:#fbecdc; --g2s:#e0f2e7; --g3s:#e3ebfb; --g4s:#f6e4f1;
+  --lA:#4a3324; --lB:#8e6038; --lC:#c4a07a; --lR:#8d8a85;
+  --f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#17130f; --paper:#211b16; --ink:#efe7dc; --muted:#b4a594; --line:#3a3027; --grid:#1d1813;
+  --accent:#7fcf8c; --accent-ink:#10170f; --accent-soft:#1f3322;
+  --soil:#d59a6a; --soil-soft:#33261b;
+  --mark:#6b5414; --mark-ink:#fff4cc;
+  --ok:#6fd398; --ok-soft:#173326; --bad:#ff8f84; --bad-soft:#3a1d1a;
+  --g1:#f0a35a; --g2:#6fd09a; --g3:#8eaaf0; --g4:#e08ccc;
+  --g1s:#3a2a1a; --g2s:#173326; --g3s:#1c2740; --g4s:#36203a;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17130f; --paper:#211b16; --ink:#efe7dc; --muted:#b4a594; --line:#3a3027; --grid:#1d1813;
+  --accent:#7fcf8c; --accent-ink:#10170f; --accent-soft:#1f3322;
+  --soil:#d59a6a; --soil-soft:#33261b;
+  --mark:#6b5414; --mark-ink:#fff4cc;
+  --ok:#6fd398; --ok-soft:#173326; --bad:#ff8f84; --bad-soft:#3a1d1a;
+  --g1:#f0a35a; --g2:#6fd09a; --g3:#8eaaf0; --g4:#e08ccc;
+  --g1s:#3a2a1a; --g2s:#173326; --g3s:#1c2740; --g4s:#36203a;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.7;
+  background-image:radial-gradient(var(--grid) 1.2px,transparent 1.2px);background-size:22px 22px}
+.wrap{max-width:980px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.brand{min-width:0}
+.eyebrow{font-size:14px;letter-spacing:.12em;color:var(--soil);font-weight:700}
+h1{font-size:clamp(30px,6vw,44px);font-weight:900;line-height:1.2;margin:4px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0;font-size:16px}
+.qr{flex:none;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.qr img{width:84px;height:84px;image-rendering:pixelated;display:block}
+.qr span{font-size:12px;color:#4a3d31;font-weight:700}
+button:focus-visible,.qr:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:8px;margin:22px 0 14px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:700;font-size:17px;border:2px solid var(--accent);background:var(--paper);color:var(--accent);border-radius:999px;padding:7px 18px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.tab small{font-weight:500;opacity:.8;margin-left:4px;font-size:13px}
+.panel{display:flex;flex-direction:column;gap:16px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.toolbar .hint{font-size:14px;color:var(--muted)}
+.switch{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;user-select:none}
+.switch input{width:20px;height:20px;accent-color:var(--accent)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;min-width:0}
+.card h2{font-size:24px;font-weight:900;margin:0 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.card h2 .sec{font-size:13px;font-weight:700;color:var(--soil);background:var(--soil-soft);border-radius:999px;padding:1px 10px}
+.card h3{font-size:19px;margin:14px 0 4px}
+.card p{margin:6px 0}
+.card ul{margin:6px 0;padding-left:1.3em}
+.card li{margin:3px 0}
+.key{background:var(--mark);color:var(--mark-ink);border-radius:4px;padding:0 4px;font-weight:700;transition:filter .2s}
+body.blank .key{color:transparent;background:var(--soil-soft);border-bottom:2px solid var(--soil);cursor:pointer;user-select:none}
+body.blank .key.show{color:var(--mark-ink);background:var(--mark);border-bottom-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.two,.three{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);min-width:0}
+.box b.t{display:block;font-size:17px;margin-bottom:2px}
+.box.c1{border-top:5px solid var(--g1)}.box.c2{border-top:5px solid var(--g2)}.box.c3{border-top:5px solid var(--g3)}.box.c4{border-top:5px solid var(--g4)}
+.note{font-size:15px;color:var(--muted);background:var(--bg);border-radius:8px;padding:8px 12px;margin-top:10px}
+.tip{font-size:15px;border:1.5px dashed var(--soil);border-radius:10px;padding:8px 12px;margin-top:10px;background:var(--soil-soft)}
+.tip b{color:var(--soil)}
+.tblwrap{overflow-x:auto;margin-top:8px}
+table.t{width:100%;border-collapse:collapse;font-size:16px;min-width:520px}
+table.t th,table.t td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--accent-soft);white-space:nowrap}
+table.t td.c{text-align:center}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:0 9px;border:1.5px solid currentColor;white-space:nowrap;line-height:1.6}
+.pill.ok{color:var(--ok)}.pill.no{color:var(--bad)}.pill.mid{color:var(--g1)}
+.btn{font:inherit;font-weight:700;font-size:16px;border:0;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:9px 22px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+/* 組成條 */
+.bar{display:flex;height:44px;border-radius:10px;overflow:hidden;margin-top:8px;font-size:14px;font-weight:700;color:#fff}
+.bar span{display:grid;place-items:center;white-space:nowrap;padding:0 4px;overflow:hidden}
+
+/* 粒徑尺 */
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px}
+.scale div{border-radius:8px;padding:8px 6px;text-align:center;font-size:14px;line-height:1.35;background:var(--bg);border:1px solid var(--line)}
+.scale div b{display:block;font-size:16px}
+.scale .dot{display:block;margin:4px auto;border-radius:50%;background:var(--soil)}
+@media (max-width:560px){.scale{grid-template-columns:1fr 1fr}}
+
+/* 剖面 */
+.profile{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:16px;align-items:stretch}
+@media (max-width:620px){.profile{grid-template-columns:1fr}}
+.layers{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;border:2px solid var(--line)}
+.layer{font:inherit;border:0;color:#fff;font-weight:900;font-size:18px;cursor:pointer;text-align:left;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.layer small{font-weight:500;font-size:13px;opacity:.9}
+.layer[aria-pressed="true"]{box-shadow:inset 0 0 0 4px var(--mark)}
+.layer.A{background:var(--lA);min-height:70px}.layer.B{background:var(--lB);min-height:90px}.layer.C{background:var(--lC);color:#2a2118;min-height:80px}.layer.R{background:var(--lR);min-height:50px;background-image:radial-gradient(#6d6a66 3px,transparent 3.5px);background-size:16px 14px}
+.lay-info{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--bg)}
+.lay-info h3{margin:0 0 4px}
+
+/* 氮轉化 */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.chem{border:2px solid var(--soil);border-radius:10px;padding:4px 12px;font-weight:900;font-size:18px;background:var(--paper)}
+.arr{display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:700;color:var(--accent);line-height:1.2;min-width:70px}
+.arr::after{content:"⟶";font-size:22px;line-height:1}
+.arr.bad{color:var(--bad)}
+
+/* 元素格 */
+.egroup{margin-top:10px}
+.egroup .lab{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.els{display:flex;flex-wrap:wrap;gap:8px}
+.el{font:inherit;width:72px;height:72px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;position:relative}
+.el b{font-size:24px;font-weight:900}
+.el small{font-size:13px}
+.el.main{border-color:var(--g1)}.el.sec{border-color:var(--g3)}.el.tr{border-color:var(--g2)}
+.el.npk::before{content:"三要素";position:absolute;top:-9px;font-size:11px;font-weight:700;background:var(--g1);color:#fff;border-radius:999px;padding:0 6px}
+.el.mob::after{content:"";position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--g4)}
+.el[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.einfo{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--bg);min-height:120px}
+.einfo h3{margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.einfo dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.einfo dt{font-weight:700;color:var(--soil);white-space:nowrap}
+.einfo dd{margin:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--g4);margin-right:4px}
+
+/* 木桶 */
+.barrel{display:flex;align-items:flex-end;gap:3px;height:120px;margin:8px 0}
+.barrel span{flex:1;background:var(--soil);border-radius:4px 4px 0 0;color:#fff;font-size:12px;font-weight:700;text-align:center;padding-top:2px}
+.barrel span.low{background:var(--bad)}
+
+/* pH 站 */
+.phwrap{margin-top:6px}
+.phscale{height:22px;border-radius:999px;background:linear-gradient(90deg,#d63b2f,#ef8a2c,#f2cf3c,#5cb85c,#3a8ad6,#5a4bc4);position:relative}
+input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 0}
+.phnum{font-size:46px;font-weight:900;line-height:1;color:var(--accent)}
+.phzone{font-size:20px;font-weight:900}
+.phgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+@media (max-width:620px){.phgrid{grid-template-columns:1fr}}
+
+/* 診斷卡 */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.case{font:inherit;color:var(--ink);text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--paper);padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.case .q{font-size:16px}
+.case .tag{font-size:12px;font-weight:700;color:var(--muted)}
+.case .a{margin-top:auto;font-size:15px;color:var(--muted)}
+.case.open{border-color:var(--accent);background:var(--accent-soft)}
+.case.open .a{color:var(--ink)}
+.case .a b{font-size:22px;color:var(--accent);margin-right:6px}
+
+/* 計算 */
+.picker{display:flex;gap:8px;flex-wrap:wrap}
+.pk{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:7px 12px;cursor:pointer;line-height:1.3;text-align:left}
+.pk small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.pk[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.problem{font-size:21px;line-height:1.8;font-weight:500}
+.problem b{color:var(--soil)}
+.formula{font-size:18px;font-weight:700;background:var(--soil-soft);border-radius:10px;padding:8px 14px;margin-top:10px}
+.ansrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.ansrow input{font:inherit;font-size:20px;width:180px;border:2px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--paper);color:var(--ink)}
+.ansfb{font-weight:700}
+.ansfb.ok{color:var(--ok)}.ansfb.bad{color:var(--bad)}
+.steps{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.step{border-left:5px solid var(--accent);background:var(--bg);border-radius:0 10px 10px 0;padding:8px 14px;font-size:18px}
+.step .n{font-size:13px;font-weight:700;color:var(--accent);display:block}
+.step.final{border-color:var(--g1);background:var(--g1s);font-weight:900}
+
+/* 測驗 */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.progress{display:flex;gap:4px;flex-wrap:wrap}
+.dot{width:18px;height:8px;border-radius:4px;background:var(--line)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.now{background:var(--line)}
+.qtype{font-size:14px;font-weight:700;color:var(--accent);letter-spacing:.06em}
+.qsrc{font-size:13px;font-weight:700;color:var(--soil);background:var(--soil-soft);border-radius:999px;padding:0 8px;margin-left:6px}
+.qtext{font-size:22px;line-height:1.75;margin:10px 0 14px;font-weight:500}
+.qlist{font-size:18px;background:var(--bg);border-radius:10px;padding:8px 14px;margin:-4px 0 14px;line-height:1.9}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{font:inherit;font-size:18px;text-align:left;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-size:14px;font-weight:700}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.feedback{margin-top:14px;border-radius:10px;padding:10px 14px;font-size:16px}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.feedback .why{color:var(--ink);display:block;margin-top:4px}
+.score{font-size:64px;font-weight:900;color:var(--accent);line-height:1;margin:10px 0}
+.review .item{border-left:4px solid var(--bad);padding:6px 12px;background:var(--bg);border-radius:0 6px 6px 0;font-size:16px;margin-top:8px;text-align:left}
+.overlay{position:fixed;inset:0;background:rgba(20,14,8,.72);display:grid;place-items:center;z-index:50;padding:20px}
+.overlay .inner{background:#fff;border-radius:16px;padding:22px;text-align:center;color:#2a2118;max-width:92vw}
+.overlay img{width:min(340px,72vw);height:min(340px,72vw);image-rendering:pixelated;display:block;margin:0 auto}
+.overlay p{font-size:22px;font-weight:700;margin:12px 0 0}
+.overlay small{display:block;color:#6c5f52;margin-top:4px;word-break:break-all}
+footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
+
+.art{width:100%;height:auto;display:block;color:var(--ink)}
+figure{margin:0}
+figcaption{font-size:15px;line-height:1.5;margin-top:6px;text-align:center}
+figcaption b{display:block;font-size:17px}
+.ex{color:var(--muted);font-size:14px}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:8px}
+.icons.three-up{grid-template-columns:repeat(3,minmax(0,1fr))}
+.icons.two-up{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:620px){.icons.three-up,.icons.two-up{grid-template-columns:1fr}}
+.icons figure{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
+.icons figure svg{max-height:180px}
+.two>svg.art{max-height:260px}
+.scene{border-radius:12px;margin-top:6px}
+.legend2{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.lg{font-size:14px;font-weight:700;border-radius:999px;padding:2px 12px}
+.lg.g{background:var(--g2s);color:var(--g2)}.lg.p{background:var(--g4s);color:var(--g4)}
+.phbar{display:flex;border-radius:12px;overflow:hidden;margin-top:6px}
+.phbar .seg{color:#fff;font-weight:900;font-size:15px;text-align:center;padding:8px 4px;line-height:1.3}
+.phbar small{font-weight:500;font-size:12px}
+.phaxis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+
+.defmap .art{border-radius:12px}
+.dchips g{cursor:pointer}
+.dchips rect{fill:#fff;stroke:#2f6b3a;stroke-width:2.5}
+.dchips text{font-size:15px;font-weight:900;text-anchor:middle;fill:#2f6b3a}
+.dchips g.on rect{fill:#2f6b3a}.dchips g.on text{fill:#fff}
+.dchips g:focus{outline:none}.dchips g:focus rect{stroke:#e0a21b;stroke-width:4}
+.defkey{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.dk{border-radius:10px;padding:8px 12px;font-size:15px}
+.dk b{display:block;font-size:16px}
+.dk.new{background:var(--g3s);border-left:5px solid var(--g3)}.dk.old{background:var(--g1s);border-left:5px solid var(--g1)}
+@media (max-width:599px){.defkey{grid-template-columns:1fr}.defmap{overflow-x:auto}.defmap svg{min-width:520px}}
+.einfo .eflex{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.leafpic{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center}
+.leafpic svg{width:100%;height:auto;display:block}
+.leafpic small{display:block;font-size:13px;font-weight:700;color:#4a3324}
+@media (max-width:520px){.einfo .eflex{grid-template-columns:1fr}.leafpic{max-width:170px;margin:0 auto}}
+.cagal{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.cgt{font-size:17px;color:var(--soil)}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}
+@media (max-width:720px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cgrid figure{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;color:#2a2118}
+.cgrid svg{width:100%;height:auto;display:block;max-height:110px}
+.cgrid figcaption{font-size:14px;text-align:center}
+.cgrid figcaption b{font-size:16px;display:block}
+.qnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.qcount{font-size:14px;color:var(--muted);font-weight:700}
+.btn.sm{min-height:36px;padding:4px 14px;font-size:14px}
+.btn.warn{background:var(--bad);color:#fff;border-color:var(--bad)}
+button.dot{border:0;padding:0;cursor:pointer;width:22px;height:12px}
+.dot.now{outline:2px solid var(--accent);outline-offset:2px}
+.dot.ok.now{background:var(--ok)}.dot.bad.now{background:var(--bad)}
+@media (max-width:599px){.qnav .btn{flex:1}.qcount{order:-1;width:100%;text-align:center}}
+.stages.pic{gap:2px}
+.stg{display:flex;flex-direction:column;align-items:center;background:var(--paper);border:2px solid var(--accent);border-radius:12px;padding:2px 6px 4px;min-width:62px}
+.stg svg{width:58px;height:42px;display:block}
+.stg b{font-size:15px;line-height:1.2}
+.stg.pupa{border-color:var(--g1);background:var(--g1s)}
+.stg.pupa b{color:var(--g1)}
+.diff{display:block;font-size:15px;color:var(--g1);margin-bottom:2px}
+@media (max-width:520px){.stg{min-width:52px;padding:2px 3px}.stg svg{width:46px;height:34px}.stg b{font-size:13px}}
+.xp{margin-top:8px;color:var(--ink)}
+.xpt{font-weight:700;background:var(--paper);border:1.5px solid var(--g3);border-radius:8px;padding:6px 10px;color:var(--g3)}
+.xex{margin-top:8px;background:var(--paper);border-radius:8px;padding:6px 10px}
+.xex ul{margin:4px 0 0;padding-left:1.2em}.xex li{margin:3px 0;font-size:16px;line-height:1.6}
+.xtag{display:inline-block;font-size:12px;font-weight:900;border-radius:999px;padding:0 8px;margin-right:6px;background:var(--g3);color:#fff;vertical-align:1px}
+.xtag.ex{background:var(--g1)}.xtag.sm{font-size:11px}
+.tri{max-width:640px;margin:0 auto;display:block}
+.tri3 .box{font-size:17px}
+.tri3 .box b.t{font-size:19px}
+@media (max-width:520px){.tri3 .box{font-size:16px}}
+.case .clue{font-size:15px;line-height:1.6;color:var(--ink);background:var(--soil-soft);border-radius:8px;padding:6px 8px}
+.case .clue b{color:var(--soil)}
+.cluelist{margin:6px 0 0;padding-left:1.3em;font-size:17px;line-height:1.9}
+.cluelist li{margin:2px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== 多裝置：電視／平板／手機 ===== */
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;margin:14px 0 10px}
+.btn,.pk,.tab{min-height:44px}
+.opt{min-height:56px}
+.widewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* 平板 */
+@media (min-width:600px) and (max-width:1100px){
+  body{font-size:18px}
+  .card p,.card li{font-size:18px}
+  .qtext{font-size:24px}.opt{font-size:20px}
+}
+/* 手機 */
+@media (max-width:599px){
+  .wrap{padding-block:12px 40px}
+  h1{font-size:30px}
+  .qr img{width:64px;height:64px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;font-size:16px;padding:6px 14px}
+  .tab small{display:none}
+  .card{padding:14px}
+  .card h2{font-size:21px}
+  .qtext{font-size:20px}
+  .toolbar .hint{display:none}
+  .widewrap>svg{min-width:560px}
+}
+/* 電視、大螢幕：整頁放大 */
+@media (min-width:1500px){ .wrap{zoom:1.3} }
+@media (min-width:2200px){ .wrap{zoom:1.75} }
+@media (min-width:3000px){ .wrap{zoom:2.4} }
+
+.phbar .seg{font-size:18px!important;padding:12px 6px!important;line-height:1.4!important}
+.phbar small{font-size:15px!important;font-weight:700!important;display:block;margin-top:4px}
+.phaxis{font-size:14px!important}
+@media (max-width:599px){
+  .phbar{flex-direction:column}
+  .phbar .seg{flex:none!important;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px;padding:10px 14px!important}
+  .phbar .seg>br{display:none}
+  .phbar small{margin:0;text-align:right}
+  .phaxis{display:none}
+}
+
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:6px}
+.pcard{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pcard svg{max-height:70px}
+.pcard b{font-size:17px}
+.pcard[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:720px){.four{grid-template-columns:1fr 1fr}}
+.pr{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-size:15px;line-height:1.6}
+.pr b{display:block;font-size:22px;margin:2px 0}
+.pn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:900}
+.meta{display:flex;flex-direction:column;gap:10px}
+.mrow{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 12px}
+.ml{font-size:17px}.ml small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.stages{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.st{background:var(--paper);border:2px solid var(--accent);border-radius:999px;padding:2px 12px;font-weight:900}
+.st.pupa{border-color:var(--g1);background:var(--g1s);color:var(--g1)}
+.sa{color:var(--muted)}
+.ex2{font-size:15px}
+@media (max-width:720px){.mrow{grid-template-columns:1fr}}
+.vs{display:flex;flex-direction:column;gap:8px}
+.vsr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.vsa{background:var(--g2s);color:var(--g2);border-radius:10px;padding:8px 12px;font-weight:900;text-align:center}
+.vsb{background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:8px 12px;font-weight:700;text-align:center}
+.vsx{font-size:13px;color:var(--muted);font-weight:700}
+@media (max-width:520px){.vsr{grid-template-columns:1fr}.vsx{text-align:center}}
+.horm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.horm{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.horm{grid-template-columns:1fr}}
+.hm{background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--gc,var(--accent));border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;text-align:center}
+.hm.c1{--gc:var(--g1)}.hm.c2{--gc:var(--g2)}.hm.c3{--gc:var(--g3)}.hm.c4{--gc:var(--g4)}
+.hm svg{max-height:80px}
+.hm b{font-size:19px}.hm small{color:var(--muted);font-size:13px}.hm span{font-size:15px}
+
+/* quiz13 */
+.range{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.range{grid-template-columns:1fr 1fr}}
+.range .pk{text-align:center;padding:12px 8px;font-size:18px}
+.range .pk small{font-size:13px}
+.mtag{display:inline-block;font-size:13px;font-weight:900;border-radius:6px;padding:1px 8px;margin-left:6px;color:#fff;background:var(--g2);vertical-align:2px}
+.mtag.m{background:var(--bad)}
+.mhint{font-size:15px;color:var(--bad);font-weight:700;margin:4px 0 8px}
+.opt.sel{border-color:var(--g3);background:var(--g3s)}
+.opt.sel .k{background:var(--g3);color:#fff}
+.opt.miss{border-color:var(--ok);border-style:dashed}
+.xopt{list-style:none;padding:0!important;margin:6px 0 0}
+.xopt li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;padding:5px 0;border-top:1px dashed var(--line);font-size:16px;line-height:1.6}
+.xopt li:first-child{border-top:0}
+.xopt .mk{font-weight:900;text-align:center}
+.xopt li.y .mk{color:var(--ok)}.xopt li.n .mk{color:var(--bad)}
+.xopt .you{display:inline-block;font-size:12px;font-weight:900;color:#fff;background:var(--g3);border-radius:999px;padding:0 7px;margin-left:6px}
+.xopt .ot{font-weight:700}
+.showx{margin-top:8px}
+.best{color:var(--muted);font-size:15px;margin-top:6px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.stats span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="eyebrow">115 學年度四技二專・50 題</div>
+      <h1>第二次聯合模擬考試題</h1>
+      <p class="sub">農業群 專業科目（二）農業概論｜一頁一題，答完就看詳解</p>
+    </div>
+    <div class="qr" id="qrBtn" role="button" tabindex="0" aria-label="放大 QR code"><img alt="QR code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAADOklEQVR4Xu1cW26rQAy1L5H6CVIXkKXAzqruLCzl7iB8VgL56tgzA/kpQ5RKvsVHVQQhQsZn/BxTFjqC8c+RXxNR/P57hH5CP1s8sR4mThhoYeaOiAf77kI04jThEva4iyf0fwjP3L8RBRGObkQkn9eZRO5E1P+9EPV6HadP3f8InpH/CM55f7NVmtIHD9QIUfvFPKjyYM52dE791MO3fham/k4w3YVp7BqRz+7x2XzLv4+zyQ+LXdHMRO1MjG8Yf0KtuuWCs+nndzyviMyZQjjpHqewZP5A/KVWLDCHf96Dx/WArJlZjRahVwPum6Vb9jijXldP7VH+Izib/DDdAnPFjVB/R06dTze4nU0/v+B5p0uqcAdzwwtr6kzjVcB0rn8jf66Bt/WAXFnr35nk1qYgrN8l/9yiMMYFtemw3x045HelFlxqamWEoudhH0q3Wrc3+UOeHWxbV5lfuWkna2POuEnwWwGH621idDUW5g+lcXoT7USnTAvmjCa0iFZKDuU/hLPJb21m6zprhau9ZrVkwI5AcrLps+nnf3/evI2Q+xuZ2lIk5XCsFyL+7sHbeii5cs6krU0FLs2wc+qcDNub/CFPTX6lzndldXXN2XFruyPqo314W2/Wek7kZZK1q5FJLuVS8FsBh/zahqDab+IyZVp6wQJz1L+VcMhvsV8b2Ci9jM2pJtZhvxVwyG+uj8whqyXb/mBuXW2CcORXO/DIb0mtjNXchLaCqNS/kV/VwCe/uUlZ0i3z2druwJG1qKP+3YdjfrdZVXHSm9GN4LcCTvlNpVH2z8lJaxMrV0rhn2vgkN/N/EbeNbIkuvS0zJwjf66AQ37LgOSaNZeCaB3Xif5kFbzxiz0/TMXqQOzUkYzdnYSm95l1SEeNmCZsF07vc+wP7sEbv9tZHIu1ZSDHxjnW+Ksbh97kD3m+x6N+EHUn5rSJhElo29pH/B3j/bIKeFtvj+8vLCzjoK8uXEgoDXEkT91rxuVN/pCnxn7TNkJ2zWqwOtAuNwRhfYnQEPqs0Wc9flqfIE5nrYCpwzbCgiD8xTBXMUserwJPjVD80/LE/V+7fpTGesT/Z3ix/mM9v3Y9n02f/wCopmr4EBivLwAAAABJRU5ErkJggg=="><span>掃我練習</span></div>
+  </header>
+  <main class="panel" id="app" style="margin-top:18px"></main>
+  <footer>第二次聯合模擬考 農業群專業科目（二）農業概論。作答紀錄只存在這台裝置。</footer>
+</div>
+<div class="overlay" id="overlay" hidden><div class="inner"><img alt="QR code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAADOklEQVR4Xu1cW26rQAy1L5H6CVIXkKXAzqruLCzl7iB8VgL56tgzA/kpQ5RKvsVHVQQhQsZn/BxTFjqC8c+RXxNR/P57hH5CP1s8sR4mThhoYeaOiAf77kI04jThEva4iyf0fwjP3L8RBRGObkQkn9eZRO5E1P+9EPV6HadP3f8InpH/CM55f7NVmtIHD9QIUfvFPKjyYM52dE791MO3fham/k4w3YVp7BqRz+7x2XzLv4+zyQ+LXdHMRO1MjG8Yf0KtuuWCs+nndzyviMyZQjjpHqewZP5A/KVWLDCHf96Dx/WArJlZjRahVwPum6Vb9jijXldP7VH+Izib/DDdAnPFjVB/R06dTze4nU0/v+B5p0uqcAdzwwtr6kzjVcB0rn8jf66Bt/WAXFnr35nk1qYgrN8l/9yiMMYFtemw3x045HelFlxqamWEoudhH0q3Wrc3+UOeHWxbV5lfuWkna2POuEnwWwGH621idDUW5g+lcXoT7USnTAvmjCa0iFZKDuU/hLPJb21m6zprhau9ZrVkwI5AcrLps+nnf3/evI2Q+xuZ2lIk5XCsFyL+7sHbeii5cs6krU0FLs2wc+qcDNub/CFPTX6lzndldXXN2XFruyPqo314W2/Wek7kZZK1q5FJLuVS8FsBh/zahqDab+IyZVp6wQJz1L+VcMhvsV8b2Ci9jM2pJtZhvxVwyG+uj8whqyXb/mBuXW2CcORXO/DIb0mtjNXchLaCqNS/kV/VwCe/uUlZ0i3z2druwJG1qKP+3YdjfrdZVXHSm9GN4LcCTvlNpVH2z8lJaxMrV0rhn2vgkN/N/EbeNbIkuvS0zJwjf66AQ37LgOSaNZeCaB3Xif5kFbzxiz0/TMXqQOzUkYzdnYSm95l1SEeNmCZsF07vc+wP7sEbv9tZHIu1ZSDHxjnW+Ksbh97kD3m+x6N+EHUn5rSJhElo29pH/B3j/bIKeFtvj+8vLCzjoK8uXEgoDXEkT91rxuVN/pCnxn7TNkJ2zWqwOtAuNwRhfYnQEPqs0Wc9flqfIE5nrYCpwzbCgiD8xTBXMUserwJPjVD80/LE/V+7fpTGesT/Z3ix/mM9v3Y9n02f/wCopmr4EBivLwAAAABJRU5ErkJggg=="><p>用平板或手機掃描，開始練習！</p><small>https://teacher-liujikan.github.io/yilin-work/agri-mock2/</small></div></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const QS=[{"n": 1, "ch": "一", "q": "以農業經營的角度探討農林漁牧的集約程度，下列敘述何者正確？", "o": ["聖誕紅栽培＞樟樹林栽培＞小麥栽培", "聖誕紅栽培＞小麥栽培＞樟樹林栽培", "樟樹林栽培＞聖誕紅栽培＞小麥栽培", "小麥栽培＞樟樹林栽培＞聖誕紅栽培"], "c": [1], "why": "集約程度＝單位面積投入的資金、勞力、技術、肥料多寡：<b>園藝＞農藝＞林業</b>。", "pt": "1-1 農業的範圍：集約程度", "ex": ["樟樹林（林業）最粗放，不會排在小麥（農藝）前面", "正確：聖誕紅（園藝）＞小麥（農藝）＞樟樹林（林業）", "林業最粗放，不會排第一", "園藝最集約，不會排最後"]}, {"n": 2, "ch": "一", "q": "農業演進至哪一個階段才逐步發展出「私有財產」的觀念？", "o": ["漁獵時期", "採集時期", "游牧時期", "農耕時期"], "c": [2], "why": "採集、漁獵→財產公有；<b>游牧→私有財產</b>；農耕→有土斯有財。", "pt": "1-2 農業的起源與演進", "ex": ["漁獵時期的財產是公有的", "採集時期的財產是公有的", "正確：游牧時期開始畜養牲畜，逐步發展出私有財產觀念", "農耕時期已從畜養牲畜進展到「有土斯有財」的觀念"]}, {"n": 3, "ch": "一", "q": "有關農業經濟演變的時期，下列哪一階段是以「農業」為中心？", "o": ["村落經濟時期", "耕牧經濟時期", "都會經濟時期", "採集經濟時期"], "c": [0], "why": "村落經濟時期＝以農業為中心。", "pt": "1-2 農業經濟的演變", "ex": ["正確：村落經濟時期定居農耕、以農業為中心、自給自足", "耕牧經濟時期：焚林而獵、焚林而田", "都會經濟時期：農業生產商業化、專業化", "採集經濟時期：直接採集自然資源維生，尚未形成真正農業，是農業發展的前身"]}, {"n": 4, "ch": "一", "q": "有關農業經濟演變的時期，何者起源於春秋戰國，盛行於秦漢，早期以粟交易，後來轉變為以錢帛交易？", "o": ["國家經濟時期", "村落經濟時期", "都會經濟時期", "城市經濟時期"], "c": [3], "why": "以錢帛交易＝<b>城市經濟時期</b>。", "pt": "1-2 農業經濟的演變：城市經濟時期", "ex": ["國家經濟時期：以農業發展工業", "村落經濟時期：以物易物、自給自足", "都會經濟時期：農業商業化、專業化", "正確：城市經濟時期起源於春秋戰國、盛行於秦漢，早期以粟交易，後來以錢帛交易；商賈眾多、交通便利的村落逐漸壯大成為城市"]}, {"n": 5, "ch": "一", "q": "有關農業的特質敘述，下列何者正確？", "o": ["古有云：「春耕、夏耘、秋收、冬藏」此為農業的生物性特質", "農產品的價格變動不大，供給和需求很彈性，可依市場狀況隨時調整", "生產要素的投入能夠增加產量，但達到某程度之後，生產要素雖持續增加，但增產效果反而逐次遞減", "傳統農業勞動力是以雇工為主，家族勞力為輔"], "c": [2], "why": "報酬遞減律＝農業的經濟性特質。", "pt": "1-3 農業生產的特質", "ex": ["春耕夏耘秋收冬藏是<b>自然性</b>特質", "農產品價格變動<b>大</b>，供需<b>缺乏彈性</b>（經濟性特質）", "正確：產量受「報酬遞減律」影響，屬經濟性特質", "傳統農業以<b>家族勞力為主</b>、雇工為輔（社會性特質）"]}, {"n": 6, "ch": "二", "q": "臺灣各地雨量分布不均，降雨的多寡與季節差異會影響農作物的分布及耕作制度。根據上述概念，下列敘述何者正確？", "o": ["年雨量介於 150～250 毫米是屬於半乾旱地區，為半農半牧的經營型態", "年雨量介於 250～500 毫米是屬於乾旱地區，僅適合種植牧草", "年雨量介於 500～750 毫米以上是屬於半潮濕區，可種植耐旱作物", "年雨量介於 750 毫米以上是屬於濕潤區，適合種植水稻"], "c": [2], "why": "乾旱 150～250｜半乾旱 250～500｜半潮濕 500～750｜濕潤 750～1000 mm。", "pt": "2-1 雨量與農業經營", "ex": ["150～250 毫米是<b>乾旱</b>地區，適合放牧、僅適合種植牧草", "250～500 毫米是<b>半乾旱</b>地區，可行半農半牧，適合部分作物及草原", "正確：500～750 毫米屬半潮濕區，可種植耐旱作物", "750～1000 毫米以上屬濕潤區，適合種植<b>一般作物</b>"]}, {"n": 7, "ch": "四", "q": "小華農校畢業後，打算承租一塊農地種植短期蔬菜，到現場觀察土壤狀況時，若發現下列哪一個現象須審慎評估是否承租？", "o": ["拾起田間含水分的土團，破壞土團時，呈現黏結大塊的樣態", "土壤顏色偏向深褐黑色", "用隨身型土壤 pH 值檢測器，呈現指數為 6.5", "此塊土地之前種植大豆多年且定期進行休耕養護"], "c": [0], "why": "黏閉構造：排水差、遇水黏、乾了裂。", "pt": "4-1 土壤的物理性質：土壤構造", "ex": ["正確（要注意）：黏結大塊＝排水性不佳，屬黏閉構造，遇水黏結、乾旱龜裂，能種的作物有限", "深褐黑色＝有機質含量高，偏向壤土，適合微生物生長（好現象）", "pH 6.5 是短期蔬菜喜好的土壤 pH（6.5～6.8）（好現象）", "大豆有根瘤菌可固氮，能減少肥料成本，有利葉菜類栽培（好現象）"]}, {"n": 8, "ch": "五", "q": "有關植物病害與病原菌的配對，下列何者正確？", "o": ["落花生白絹病—細菌", "水稻稻熱病—細菌", "甘蔗白葉病—真菌", "胡瓜嵌紋病—病毒"], "c": [3], "why": "「嵌紋」多是病毒；「白絹、稻熱」是真菌；「白葉、簇葉、黃萎」是菌質體。", "pt": "5-1 植物病害的病原", "ex": ["落花生白絹病是<b>真菌</b>", "水稻稻熱病是<b>真菌</b>", "甘蔗白葉病是<b>菌質體</b>", "正確：胡瓜嵌紋病是病毒"]}, {"n": 9, "ch": "六", "q": "在特用作物中，若山葵屬於香辛料作物，下列的分類配對何者錯誤？", "o": ["瓊麻—纖維類作物", "蓖麻—油蠟料類作物", "可可椰子—糖料類作物", "茉莉—藥用類作物"], "c": [3], "why": "茉莉、香茅、檀香＝香料類；當歸、除蟲菊＝藥料類。", "pt": "6-1 特用作物的分類", "ex": ["瓊麻是纖維類（正確配對）", "蓖麻是油蠟料類（正確配對）", "可可椰子是糖料類（正確配對）", "錯誤配對，選它：茉莉是<b>香料類</b>作物"]}, {"n": 10, "ch": "二", "q": "所謂的「世界性糧食」是指食用人數最多、產量最多、分布最廣的作物，下列何者不屬於世界三大禾穀類糧食？", "o": ["大豆", "玉米", "小麥", "稻米"], "c": [0], "why": "世界三大糧食：<b>小麥、水稻、玉米</b>（都是禾本科）。", "pt": "2-4 世界三大糧食作物", "ex": ["正確（不屬於）：大豆是豆科，屬豆菽類", "玉米是禾本科，屬三大糧食", "小麥是禾本科，屬三大糧食", "稻米是禾本科，屬三大糧食"]}, {"n": 11, "ch": "三", "q": "有關作物構造的敘述，下列何者正確？", "o": ["軸根有分主根和支根，其中主根主要是由種子發芽的初生根發育而來，如椰子", "玫瑰針狀莖屬於地上莖的變形，芋頭的球莖、蓮藕的根莖屬於地下莖的變形", "蓬萊蕉和香蕉的花序是屬於佛焰花序，石竹屬於聚繖花序", "果實可分為真果和假果，假果的果實發育包含了子房、花萼和花托，如薔薇科的桃、李"], "c": [1], "why": "假果：蘋果、梨（花托參與發育）；真果：桃、李。", "pt": "3-1 作物的構造：根、莖、花序、果實", "ex": ["椰子是單子葉植物，根系是<b>鬚根</b>", "正確：針狀莖是地上莖變形；球莖、根莖是地下莖變形", "蓬萊蕉（天南星科）是佛焰花序，但香蕉（芭蕉科）是下垂的<b>穗狀花序</b>", "桃、李是<b>真果</b>（子房發育，內果皮成硬核）；假果是薔薇科的蘋果和梨"]}, {"n": 12, "ch": "三", "q": "老師剛結束果實構造的課程，下周實習課預計進行果實構造觀察，小華需要準備複果類的果實材料，則小華到水果攤應該選購下列何者？", "o": ["無花果", "草莓", "番荔枝", "奇異果"], "c": [0], "why": "複果（多花果）：鳳梨、桑椹、無花果；聚合果：草莓、番荔枝。", "pt": "3-1 果實的種類：複果", "ex": ["正確：無花果是複果（花序果類）", "草莓是<b>聚合果</b>", "番荔枝（釋迦）是<b>聚合果</b>", "奇異果是單果中的<b>漿果</b>"]}, {"n": 13, "ch": "三", "q": "有關植物無性繁殖的方法，下列敘述何者正確？", "o": ["珠芽是石蒜科植物特有的營養繁殖體", "吸芽繁殖屬於分割繁殖法的一種", "唐菖蒲的繁殖體又稱木子，屬於塊莖類", "芽接法是單一莖節帶一個芽，直接接合在砧木上的繁殖方法"], "c": [1], "why": "百合—珠芽；唐菖蒲—木子（球莖）。", "pt": "3-1 無性繁殖：分割、嫁接", "ex": ["珠芽是<b>百合科</b>植物特有的營養繁殖體", "正確：吸芽繁殖屬於分割繁殖法中的分株法", "唐菖蒲的木子屬於<b>球莖類</b>", "芽接法是以<b>單一芽體</b>作為接穗；帶一節一芽的是切接、劈接等枝接"]}, {"n": 14, "ch": "六", "q": "阿明是坪林區種植茶樹的青農，茶樹最重要的栽培管理技術就是剪枝，目前有 10 棵的茶樹呈現極度衰弱，則他可使用下列哪一種茶樹剪枝法來恢復樹勢？", "o": ["淺剪枝法", "定型剪枝法", "台刈剪枝法", "深剪枝"], "c": [2], "why": "幼木低剪養樹型、成木淺剪維持採摘面；老樹、極度衰弱→<b>台刈</b>。", "pt": "6-2 茶：修剪方法", "ex": ["淺剪：定型後進入生產階段，每年冬季水平淺剪 1 次", "定型剪：茶苗定植 3～5 年，離地 30～45 公分水平修剪", "正確：台刈是最深的修剪，離地 6～9 公分水平剪，讓老樹或極度衰弱的樹重新更新", "深剪：樹高達 1 公尺、枝梢稠密衰弱時用；極度衰弱要用台刈"]}, {"n": 15, "ch": "七", "q": "青農阿佑決定在臺灣投入鳳梨種植產業。他查閱文獻，希望透過科學化管理種出高品質的鳳梨。有關阿佑擬定的栽培計畫與認知，下列何者正確？", "o": ["為了大量擴展種植面積，阿佑應優先採購大量鳳梨「種子」來進行繁殖，這是一般最普遍的做法", "阿佑看準市場需求，選擇栽培目前數量最多的「臺農 17 號」，此品種在分類上屬於傳統的「開英種」", "為了避免產季過度集中，阿佑決定調節產期，他可以利用 0.5～1.0% 濃度的「檸檬酸」溶液來為鳳梨進行催花處理", "到了果實發育的中後期，為避免烈日直接照射導致果實灼傷（日燒），阿佑可以將果實周圍的葉片綁縛（結紮）在果實上方進行遮蔽"], "c": [3], "why": "鳳梨：裔芽繁殖、電石催花、綁葉防日燒。", "pt": "7-2 鳳梨的栽培管理", "ex": ["鳳梨主要用「芽體」無性繁殖，尤以<b>裔芽</b>最多，很少用種子", "臺農 17 號金鑽是<b>雜交種</b>，不是開英種（開英種包含突目、砂窪、三菱系等）", "鳳梨催花用的是<b>電石</b>（電石水、電石粒）或<b>萘乙酸</b>片劑，不是檸檬酸", "正確：把周圍葉片綁起來遮住果實，可防日燒"]}, {"n": 16, "ch": "七", "q": "下列何者是冷涼氣候最適合播種的草花種類？", "o": ["千日紅", "長春花", "大波斯菊", "向日葵"], "c": [2], "why": "秋播：大波斯菊、金盞花、矮牽牛、三色堇；春播：日日春、千日紅、百日草。", "pt": "7-2 一二年生草花：春播、秋播", "ex": ["千日紅是春播（耐熱）草花", "長春花（日日春）是春播耐熱草花", "正確：大波斯菊秋、冬、早春皆適合播種，屬秋播一年生草花；春節常在休耕田撒播成花海", "向日葵喜溫暖，春夏播種"]}, {"n": 17, "ch": "四", "q": "小美在家裡陽臺種了一些短期蔬菜，去買肥料時，他應該要選擇哪一種追肥性肥料，才可以讓蔬菜的葉子長得肥壯健康？", "o": ["草木灰", "尿素", "氯化鉀", "湯瑪（馬）斯磷肥"], "c": [1], "why": "葉菜重<b>氮</b>肥：尿素含氮 46%。", "pt": "4-3 肥料：氮肥", "ex": ["草木灰是<b>鉀</b>素來源", "正確：尿素含氮 46%（含量最高），屬中性肥料，最適合葉菜追肥", "氯化鉀是<b>鉀</b>素來源", "湯瑪斯磷肥（鹼性熔渣）是<b>磷</b>素來源，適用於酸性土壤"]}, {"n": 18, "ch": "五", "q": "有關昆蟲變態程序的敘述，下列何者正確？", "o": ["完全變態：卵→稚蟲→蛹→成蟲", "漸進變態：卵→幼蟲→蛹→成蟲", "過變態：卵→幼蟲→擬蛹→蛹→成蟲", "半變態：卵→若蟲→成蟲"], "c": [2], "why": "完全：幼蟲＋蛹｜漸進：若蟲｜半變態：稚蟲｜過變態：擬蛹。", "pt": "5-2 昆蟲的變態", "ex": ["完全變態是 卵→<b>幼蟲</b>→蛹→成蟲", "漸進變態是 卵→<b>若蟲</b>→成蟲", "正確：過變態多了「擬蛹」期", "半變態是 卵→<b>稚蟲</b>→成蟲（如蜻蜓）"]}, {"n": 19, "ch": "三", "q": "扦插繁殖可分為根插、莖插及葉插，下列哪一種植物最適合葉插？", "o": ["非洲鳳仙花", "玫瑰", "菊花", "大岩桐"], "c": [3], "why": "葉插：大岩桐、非洲菫、秋海棠、多肉植物。", "pt": "3-1 無性繁殖：扦插", "ex": ["非洲鳳仙花較適合<b>莖插</b>", "玫瑰較適合<b>莖插</b>", "菊花較適合<b>莖插</b>（頂芽扦插）", "正確：大岩桐適合葉插"]}, {"n": 20, "ch": "四", "q": "有關土壤水分的分類，下列何者是可以被植物吸收利用的種類？", "o": ["吸著水", "毛管水", "重力水", "結晶水"], "c": [1], "why": "只有<b>毛管水</b>是有效水。", "pt": "4-1 土壤水分的種類", "ex": ["吸著水被土粒強力吸附，無法自由移動，屬無效水", "正確：毛管水可在土壤中自由移動，被植物吸收", "重力水超過植物需要量，會向下流失，必須迅速排除，屬無效水", "結晶水在礦物晶體內部，無法被植物吸收，屬無效水"]}, {"n": 21, "ch": "四", "q": "有關各元素與植物生長關係的敘述，下列何者錯誤？", "o": ["鐵為合成葉綠素的觸媒，缺乏時老葉黃萎，葉脈仍保持綠色", "鉬與根瘤菌的固氮作用有關", "鈣是構成細胞壁的成分，缺乏時生長點死亡，葉呈暗綠色", "銅可促進植物體內氧化及還原作用"], "c": [0], "why": "不易移動的元素（鐵、鈣、硼）→<b>新葉</b>先出現症狀。", "pt": "4-3 必需元素的功能與缺乏症", "ex": ["錯誤，選它：鐵在植物體內不易移動，缺乏時是<b>幼葉</b>黃萎（葉脈仍綠）", "正確敘述：鉬與根瘤菌固氮有關", "正確敘述：鈣構成細胞壁，缺乏時生長點死亡", "正確敘述：銅促進氧化還原作用"]}, {"n": 22, "ch": "三", "q": "小華家中有一株花色特別的杜鵑，花季剛過，想要透過壓條堆土法，繁殖種苗，下列步驟何者最適當？", "o": ["將母株於地表上 5～10 公分處剪斷，使其萌發數枝條，隔年於萌枝環狀剝皮，再堆土使其生根即可取穗", "將母株枝條於地表上 5～10 公分處先行環狀剝皮，下壓於土中，再堆土使其生根即可取穗", "將母株於地表上 30～40 公分處先行環狀剝皮，使其萌發根系後再堆土穩固植株生長勢，隔年再移除土堆剪下枝條，即可移入盆內種植", "將母株於地表上 30～40 公分處剪斷，堆土使其生根萌發枝條，隔年於萌枝環狀剝皮，使其生根即可取穗"], "c": [0], "why": "堆土法：剪→萌枝→環剝→堆土→生根取穗。", "pt": "3-1 無性繁殖：壓條（堆土法）", "ex": ["正確：先修剪 → 萌發枝條 → 環狀剝皮 → 堆土 → 生根取穗", "這是<b>壓條偃枝法</b>，不是堆土法；而且杜鵑枝條不夠柔軟，很難下壓入土", "這比較像<b>空中壓條</b>，不需要再堆土", "順序錯誤，且修剪位置應為 5～10 公分"]}, {"n": 23, "ch": "三", "q": "某農民連續種植番茄 2 年後，番茄生長勢轉弱，產量越來越少，老農建議他可改種其他作物來改善，則他應該選下列哪一種作物才有機會改善？", "o": ["馬鈴薯", "菸草", "辣椒", "葉用甘藷"], "c": [3], "why": "連作障礙→改種<b>不同科</b>的作物。", "pt": "3-2 連作障礙與輪作", "ex": ["馬鈴薯是<b>茄科</b>，和番茄同科", "菸草是<b>茄科</b>，和番茄同科", "辣椒是<b>茄科</b>，和番茄同科", "正確：葉用甘藷是旋花科，和番茄不同科"]}, {"n": 24, "ch": "四", "q": "有關土壤反應的敘述，下列何者正確？", "o": ["pH 值 5.0 以下土壤易使鈣、鎂元素溶解過多產生毒害", "pH 值 5.0 以下土壤易使磷、鉀、鉬缺乏", "pH 值 7.5 以上土壤易使鐵、錳元素溶解過多產生毒害", "pH 值 7.5 以上土壤易使鎂、鈉元素缺乏"], "c": [1], "why": "酸性土：鋁鐵錳過多、磷鉀鈣鎂鉬缺；鹼性土：鐵鋅錳銅硼缺、鎂鈉過多。", "pt": "4-2 土壤反應（pH）", "ex": ["pH 5.0 以下，鈣、鎂是<b>缺乏</b>；溶解過多產生毒害的是鋁、鐵、錳", "正確：pH 5.0 以下易使磷、鉀、鈣、鎂、鉬缺乏", "pH 7.5 以上，鐵、錳是<b>缺乏</b>", "pH 7.5 以上，鎂、鈉是<b>溶解過多</b>產生毒害"]}, {"n": 25, "ch": "四", "q": "耕種前須先施用基肥改善土壤肥力，若想要達到土壤中 N-P-K 肥力的平衡，除了施用苦茶籽油粕和過磷酸鈣外，還須搭配下列哪一種肥料？", "o": ["骨粉", "魚肥", "草木灰", "鹼性熔渣"], "c": [2], "why": "草木灰＝鉀肥。", "pt": "4-3 肥料的種類", "ex": ["骨粉提供<b>磷</b>，與過磷酸鈣重複", "魚肥提供<b>氮</b>，與油粕重複", "正確：苦茶籽油粕補氮、過磷酸鈣補磷，再加草木灰補鉀，三要素才平衡", "鹼性熔渣（湯瑪斯磷肥）提供<b>磷</b>，重複"]}, {"n": 26, "ch": "四", "q": "台肥 1 號複合肥料 N-P-K＝20-5-10，共有 300 公斤，則 N、P、K 各為多少公斤？", "o": ["N：0.6 公斤、P：0.15 公斤、K：3 公斤", "N：6 公斤、P：15 公斤、K：3 公斤", "N：60 公斤、P：15 公斤、K：30 公斤", "N：60 公斤、P：150 公斤、K：30 公斤"], "c": [2], "why": "成分量＝肥料量 × 成分%。", "pt": "4-3 肥料計算", "ex": ["算錯：沒有乘上 300", "算錯", "正確：N＝300×20%＝60；P＝300×5%＝15；K＝300×10%＝30", "P 算錯：300×5%＝15，不是 150"]}, {"n": 27, "ch": "五", "q": "昆蟲的食性可分為單食性、多食性與寡食性，下列哪一種昆蟲的食性不屬於寡食性？", "o": ["菜螟", "紋白蝶", "猿葉蟲", "松毛蟲"], "c": [3], "why": "單食性：只吃一種；寡食性：吃同一科；多食性：吃很多科。", "pt": "5-2 昆蟲的食性", "ex": ["菜螟只吃十字花科作物＝寡食性", "紋白蝶只吃十字花科作物＝寡食性", "猿葉蟲只吃十字花科作物＝寡食性", "正確（不屬於）：松毛蟲只吃松樹＝<b>單食性</b>"]}, {"n": 28, "ch": "六", "q": "再生稻的栽培是前期水稻收穫後，由遺留之稻樁繼續萌芽產生新分蘗，故無須再次整地、育苗及插秧，則最適合的留樁高度是幾公分？", "o": ["15", "20", "25", "30"], "c": [0], "why": "再生稻（宿根稻）留樁 <b>15 公分</b>。", "pt": "6-2 水稻：再生稻", "ex": ["正確：留稻樁約 15 公分（部分農民為省力只留 5 公分）", "太高", "太高", "太高"]}, {"n": 29, "ch": "六", "q": "有關機械插秧及人工插秧的比較，下列何者錯誤？", "o": ["人工插秧的秧苗高為 12 公分", "人工插秧苗需本葉 5～6 葉才是插植適期", "機械插秧的秧苗高為 12 公分", "機械插秧苗需本葉 2～3 葉才是插植適期"], "c": [0], "why": "機械：2～3 葉、12 cm；人工：5～6 葉、15～18 cm。", "pt": "6-2 水稻：插秧", "ex": ["錯誤，選它：人工插秧的秧苗高為 15～18 公分", "正確敘述", "正確敘述", "正確敘述"]}, {"n": 30, "ch": "五", "q": "下列何者不屬於細菌性的植物性病害？", "o": ["甘藷軟腐病", "柑橘潰瘍病", "番茄青枯病", "甘藷簇葉病"], "c": [3], "why": "簇葉病、黃萎病＝菌質體。", "pt": "5-1 植物病害的病原", "ex": ["甘藷軟腐病是細菌", "柑橘潰瘍病是細菌", "番茄青枯病是細菌", "正確（不屬於）：甘藷簇葉病是<b>菌質體</b>（像細菌但沒有細胞壁）"]}, {"n": 31, "ch": "五", "q": "番石榴果實即將成熟時大量落果，果皮有針孔狀產卵孔，果肉發黑軟爛，內有無腳白色幼蟲。果農在果園四周懸掛誘蟲盒，主要防治機制最可能是下列何者？", "o": ["利用性費洛蒙氣味干擾果肉內幼蟲的生長發育，使其無法順利長大化蛹", "利用性費洛蒙（或誘引劑）吸引果實蠅雄蟲進入盒內誘殺，藉此降低田間交配率", "利用化學氣味誘引果實內的幼蟲爬出果外，使其掉落並暴露於陽光下乾死", "利用揮發性氣體產生毒素，直接燻殺果園內的成蟲以及果實內的幼蟲"], "c": [1], "why": "東方果實蠅：甲基丁香油誘殺<b>雄蟲</b>。", "pt": "5-3 害蟲防治：誘殺（東方果實蠅）", "ex": ["性費洛蒙作用對象是<b>成蟲</b>的求偶行為，對果實內幼蟲沒有作用", "正確：甲基丁香油等誘引劑吸引雄蟲飛入盒內困住，雌蟲找不到對象交配就無法產卵", "同 A，誘引劑對幼蟲沒有作用", "誘蟲盒是「吸引」成蟲過來集中處理，不是像蚊香一樣散發毒氣燻殺整個果園"]}, {"n": 32, "ch": "六", "q": "甘藷栽培方法分為植藷法與植苗法，一般農民常選用優良藷苗以植苗法進行栽培，有關優良甘藷苗的敘述，下列何者正確？", "o": ["節間長，節數多", "次段苗優於先端苗", "苗長度約 30 公分", "已發根的苗"], "c": [2], "why": "優良藷苗：先端苗、莖粗、節間短、未發根、約 30 cm。", "pt": "6-2 甘藷：優良種苗", "ex": ["應為節間<b>短</b>、節數多", "<b>先端苗</b>較次段苗佳", "正確：苗長約 30 公分", "應為<b>未發根</b>的苗"]}, {"n": 33, "ch": "七", "q": "有關鳳梨繁殖芽體的敘述，下列何者正確？", "o": ["由地上莖基部長出的稱為吸芽", "果實頂端的芽稱為塊莖芽", "果實基部與果梗間著生的芽稱為裔芽", "葉腋長出的芽稱為冠芽"], "c": [2], "why": "冠芽（頂端）、裔芽（果實基部）、吸芽（葉腋）、塊莖芽（莖基部）。", "pt": "7-2 鳳梨：繁殖芽體", "ex": ["地上莖基部長出的稱為<b>塊莖芽</b>", "果實頂端的芽稱為<b>冠芽</b>", "正確：果實基部與果梗間的芽是裔芽（繁殖用最多）", "葉腋長出的芽稱為<b>吸芽</b>"]}, {"n": 34, "ch": "七", "q": "有關西瓜栽培、管理與育種的敘述，下列何者正確？", "o": ["性喜溫暖乾燥且日照充足的氣候，土壤以保肥、保水力強的黏質壤土最為適宜", "無子西瓜的培育，一般是以四倍體西瓜為母本，與二倍體西瓜為父本雜交，產生三倍體的種子", "培育無子西瓜所需的四倍體植株，是將二倍體西瓜的種子或幼苗利用激勃素（GA）處理誘導而成", "栽培大果型西瓜為求提高總產量，通常會在主蔓上保留 4～5 顆果實任其同時發育"], "c": [1], "why": "無子西瓜：秋水仙素→四倍體；4n♀×2n♂→3n。", "pt": "7-2 西瓜：栽培與無子西瓜", "ex": ["土壤以排水良好的<b>砂質壤土</b>最適宜", "正確：4n♀ × 2n♂ → 3n 三倍體種子", "四倍體是用<b>秋水仙素</b>處理誘導，不是激勃素", "大果型西瓜為求品質，通常只在母蔓或子蔓上保留 <b>1～2 顆</b>"]}, {"n": 35, "ch": "七", "q": "有關球根花卉的分類敘述，下列何者錯誤？", "o": ["塊莖類：大岩桐、大理花", "球莖類：小蒼蘭、番紅花", "鱗莖類：百合、鬱金香", "根莖類：美人蕉、鳶尾"], "c": [0], "why": "塊根：大理花、芍藥；塊莖：大岩桐、仙客來。", "pt": "7-1 球根花卉的分類", "ex": ["錯誤，選它：大理花屬於<b>塊根類</b>", "正確敘述", "正確敘述", "正確敘述"]}, {"n": 36, "ch": "五", "q": "下列哪一種殺草劑僅對闊葉草有效？", "o": ["馬上除", "2,4-D", "嘉磷賽", "克無蹤"], "c": [1], "why": "2,4-D＝選擇性、殺闊葉草。", "pt": "5-3 殺草劑", "ex": ["馬上除（丁基拉草）是水田除草劑，主要用於水稻田", "正確：2,4-D 是生長素型選擇性殺草劑，只殺闊葉草", "嘉磷賽是非選擇性、系統性、廣效除草劑，常用於果園、田埂、休耕地", "克無蹤（巴拉刈）是觸殺型、速效除草劑，臺灣自 2020 年 2 月 1 日起全面禁止販售及使用"]}, {"n": 37, "ch": "五", "q": "依除蟲機能差異，殺蟲劑可區分很多種類，下列何種殺蟲劑不是利用特殊氣味驅除害蟲以保護作物？", "o": ["苦楝油", "甲基丁香油", "樟腦丸", "香茅油"], "c": [1], "why": "忌避劑：苦楝油、樟腦丸、香茅油；引誘劑：甲基丁香油、性費洛蒙。", "pt": "5-3 殺蟲劑的種類：忌避劑 vs 引誘劑", "ex": ["苦楝油是忌避劑（驅除害蟲）", "正確（不是驅除）：甲基丁香油是利用特殊氣味<b>引誘</b>昆蟲聚集而殺害（引誘劑）", "樟腦丸是忌避劑", "香茅油是忌避劑"]}, {"n": 38, "ch": "七", "q": "下列哪一種水果會利用電石催花，進行產期調節？", "o": ["西瓜", "香蕉", "番石榴", "鳳梨"], "c": [3], "why": "電石催花＝鳳梨。", "pt": "7-2 果樹的產期調節", "ex": ["西瓜利用調整播種期、分批種植進行產期調節", "香蕉利用調整生長勢與抽穗進行產期調節", "番石榴利用修剪誘發新梢開花", "正確：鳳梨用電石催花"]}, {"n": 39, "ch": "六", "q": "有關玉米栽培的敘述，下列何者正確？", "o": ["苗株 15～20 公分時須進行間苗", "開花結實期氣候需濕潤", "喜好砂土", "對磷肥的需求量高"], "c": [0], "why": "玉米需氮多、開花期要乾燥。", "pt": "6-2 玉米的栽培", "ex": ["正確：苗株 15～20 公分時間苗", "開花結實期氣候需<b>乾燥</b>", "玉米<b>忌</b>砂土、黏土", "玉米對<b>氮肥</b>的需求量高"]}, {"n": 40, "ch": "五", "q": "有關雜草科別的敘述，下列何者錯誤？", "o": ["薺菜—十字花科", "鵝兒腸—石竹科", "紫花藿香薊—蓼科", "香附子—莎草科"], "c": [2], "why": "藿香薊、昭和草＝菊科；香附子＝莎草科。", "pt": "5-1 雜草的種類", "ex": ["正確配對", "正確配對", "錯誤，選它：紫花藿香薊是<b>菊科</b>", "正確配對"]}, {"n": 41, "ch": "五", "q": "有關生物防治的敘述，下列何者正確？", "o": ["捕植蟎防治介殼蟲", "十三星大瓢蟲防治甘蔗綿芽蟲", "澳洲瓢蟲防治玉米螟", "蘇力菌防治天牛"], "c": [1], "why": "澳洲瓢蟲→吹綿介殼蟲；蘇力菌→鱗翅目幼蟲；赤眼卵寄生蜂→玉米螟。", "pt": "5-3 生物防治", "ex": ["捕植蟎防治<b>紅蜘蛛（葉蟎）</b>", "正確：十三星大瓢蟲防治甘蔗綿蚜（綿芽蟲）", "澳洲瓢蟲防治<b>吹綿介殼蟲</b>", "蘇力菌防治<b>小菜蛾等鱗翅目</b>害蟲"]}, {"n": 42, "ch": "六", "q": "有關茶葉發酵程度敘述，下列何者正確？", "o": ["煎茶屬於不發酵茶", "龍井茶屬於半發酵茶", "臺灣紅茶屬於半發酵茶", "包種茶屬於不發酵茶"], "c": [0], "why": "不發酵：龍井、煎茶｜半發酵：包種、烏龍｜全發酵：紅茶。", "pt": "6-2 茶：發酵程度", "ex": ["正確：煎茶屬不發酵茶", "龍井茶屬於<b>不發酵</b>茶", "臺灣紅茶屬於<b>全發酵</b>茶", "包種茶屬於<b>半發酵</b>茶"]}, {"n": 43, "ch": "六", "q": "有關甘藷適合的栽培環境敘述，下列何者錯誤？", "o": ["塊根形成的日照為 12～13 小時", "喜好砂質壤土或排水良好的土", "30°C 是塊根形成的最佳溫度", "土壤 pH 值 5.2～6.7"], "c": [2], "why": "甘藷塊根形成最適 24°C。", "pt": "6-2 甘藷的栽培環境", "ex": ["正確敘述", "正確敘述", "錯誤，選它：塊根形成的最佳溫度是 <b>24°C</b>", "正確敘述"]}, {"n": 44, "ch": "七", "q": "有關柑橘栽培與管理的敘述，下列何者正確？", "o": ["果實外觀若出現俗稱「火燒柑」的象皮病徵，這是由於果實被東方果實蠅叮咬所導致", "為了促進柑橘的果實發育，在結果前應大量施用氮肥，並盡量減少磷肥與鉀肥的施用量", "柑橘最嚴重的病害為「黃龍病」，其與綠黴病相同，是由真菌感染所引起", "栽培柑橘的土壤以深厚且排水良好的砂質壤土最適宜，繁殖多採用嫁接法，並常以酸桔或枳殼作為砧木"], "c": [3], "why": "火燒柑＝銹蜱；黃龍病＝韌皮部桿菌。", "pt": "7-2 柑橘的栽培管理", "ex": ["火燒柑（象皮病）是果實被<b>銹蜱</b>叮咬所導致", "結果前應<b>減少氮肥</b>、適量增加磷肥與鉀肥", "黃龍病是由不能在實驗室人工培養的<b>韌皮部桿菌</b>引起，不是真菌", "正確：砂質壤土、嫁接繁殖、酸桔或枳殼當砧木"]}, {"n": 45, "ch": "七", "q": "阿華預計在冷涼的冬季（約 15～20°C）種蔬菜。農會指導員提醒：「其中有一種蔬菜屬於『高溫作物』，生長性喜炎熱，冬季種植會發育不良，建議留到夏季再種。」指導員指的是下列哪一種蔬菜？", "o": ["甘藍", "莧菜", "蘿蔔", "菠菜"], "c": [1], "why": "冷季：甘藍、蘿蔔、菠菜；暖季：莧菜、四季豆。", "pt": "7-1 蔬菜依生育溫度分類", "ex": ["甘藍是冷季蔬菜", "正確：莧菜不耐寒，栽培氣候較溫暖", "蘿蔔是冷季蔬菜", "菠菜是冷季蔬菜"]}, {"n": 46, "ch": "二", "q": "臺灣戰後政府推動了一些農業政策的推廣與改革，有關農業轉型的推動政策，下列敘述何者正確？", "o": ["1949 年實施耕者有其田，地主釋出耕地，政府貸款給農民購買農地，自耕農戶數大為提高", "1951 年實施公地放領，政府讓出公有地，供農民認領，最多可認領水田 2 甲或旱田 4 甲", "1953 年實施三七五減租，佃農保留 625/1000，地主分 375/1000，稅賦由佃農負擔", "1975 年制定《農業發展條例》，在臺灣農業中扮演農業政策基本大法的角色"], "c": [1], "why": "1949 三七五減租 → 1951 公地放領 → 1953 耕者有其田 → 1973 農業發展條例。", "pt": "2-2 臺灣農業的發展：土地改革", "ex": ["耕者有其田是 <b>1953 年</b>（民國 42 年）", "正確：1951 年公地放領", "三七五減租是 <b>1949 年</b>（民國 38 年），稅賦由<b>地主</b>負擔", "《農業發展條例》是 <b>1973 年</b>（民國 62 年）制定"]}, {"n": 47, "ch": "五", "q": "木瓜輪點病的病原菌是下列哪一種病原菌？", "o": ["菌質體", "真菌", "病毒", "細菌"], "c": [2], "why": "木瓜輪點病＝病毒，靠蚜蟲傳播。", "pt": "5-1 植物病害的病原", "ex": ["菌質體：木瓜莖頂枝葉黃萎病", "真菌：木瓜炭疽病、白粉病", "正確：木瓜輪點病是病毒（蚜蟲傳播）", "細菌：木瓜黑腐病、細菌性潰瘍病（紫斑病）"]}, {"n": 48, "ch": "二", "q": "2024 年臺灣畜牧業產值約 2,073 億元，在農業生產結構中位居第二。若「一定發農企業社」考慮優先投入資源發展畜牧業中經濟貢獻最高的項目，下列哪一項最適合？", "o": ["蛋品", "牛乳", "家禽", "毛豬"], "c": [3], "why": "畜牧業產值：<b>毛豬</b>＞家禽＞蛋品＞牛乳。", "pt": "2-2 臺灣農業產值結構", "ex": ["蛋品占 14.8%", "牛乳占 6.1%", "家禽占 34.6%", "正確：毛豬占畜禽產品產值 41.3%，最高"]}, {"n": 49, "ch": "七", "q": "花農所種的花卉到了採收的階段，每一種花卉採收適期都不同。有關採收適期，下列處理方式何者最適當？", "o": ["多花種菊花採收適期為中央花朵含苞，周圍花蕾全開", "切花百合的採收適期是低處第一朵花苞全開", "玫瑰採收適期是花苞包覆第一片花瓣", "唐菖蒲切花須待花穗下端第 1 朵花著色才是採收適期"], "c": [3], "why": "百合、唐菖蒲：第 1 朵花著色；玫瑰：花萼反翹。", "pt": "7-2 切花的採收適期", "ex": ["多花種菊花是<b>中央花朵全開</b>、周圍花蕾半開", "切花百合是低處<b>第 1 朵花著色</b>", "玫瑰是<b>花萼反翹</b>", "正確：唐菖蒲花穗下端第 1 朵花著色時採收"]}, {"n": 50, "ch": "二", "q": "臺灣加入 WTO 後，國內農業面臨進口產品的強烈競爭。WTO《農業協定》針對「市場開放」、「國內支持」與「出口補貼」訂定規範，下列敘述何者正確？", "o": ["針對市場開放：考量已開發國家的農業體質較強，協定要求其必須在較短的調適期內（6 年），完成較高幅度（36%）的關稅削減", "針對市場開放：為保護國內弱勢農業，開發中國家（如越南）得依法拒絕「關稅化」，無限期保留對特定農林漁牧產品的禁止進口管制", "針對國內支持：為減緩對農村經濟的衝擊，已開發國家在削減農業補貼時，享有比開發中國家更長的緩衝期與較低的削減標準", "針對出口補貼：為協助會員國拓展國際貿易，WTO 允許各國視自身的市場競爭狀況，自由增加對外銷農產品的補貼預算"], "c": [0], "why": "WTO 三大支柱：市場開放（關稅化）、削減國內支持、削減出口補貼。", "pt": "2-3 WTO 農業協定", "ex": ["正確：已開發國家 6 年內削減 36% 關稅", "WTO 不允許以「非關稅障礙」（如直接禁止進口）保護國內市場；管制措施要轉化為關稅（如關稅配額），無法無限期拒絕開放", "相反：享有較長緩衝期（10 年）與較低削減幅度的是<b>開發中國家</b>，已開發國家要負擔較嚴格的開放義務", "出口補貼會讓強國以低價傾銷、破壞行情，WTO 要嚴格約束並<b>逐步削減</b>，不可擅自增加"]}];
+const KEY="agri-mock2-115";
+const L="ABCD";
+const CH={"一": "第一章 緒論", "二": "第二章 農業環境與發展", "三": "第三章 作物生產", "四": "第四章 土壤肥料", "五": "第五章 植物保護", "六": "第六章 農藝", "七": "第七章 園藝"};
+const RANGES=[["all", "全部", "第一～七章"], ["一", "第一章", "緒論"], ["二", "第二章", "農業環境與發展"], ["三", "第三章", "作物生產"], ["四", "第四章", "土壤肥料"], ["五", "第五章", "植物保護"], ["六", "第六章", "農藝"], ["七", "第七章", "園藝"]];
+let range="all", order="seq", quiz=null;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){ return {}; } }
+function save(s){ try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){} }
+const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+
+function home(){
+  quiz=null; const st=load();
+  $("app").innerHTML=`<div class="card"><h2>選擇練習範圍</h2>
+    <div class="range" role="tablist">${RANGES.map(([k,a,b])=>{const n=k==="all"?QS.length:QS.filter(q=>q.ch===k).length; const best=st[k]?`<small>最佳 ${st[k]} / ${n}</small>`:`<small>${b}・${n} 題</small>`; return `<button class="pk" role="tab" data-r="${k}" aria-selected="${k===range}">${a}${best}</button>`;}).join("")}</div>
+    <h3>題目順序</h3>
+    <div class="picker"><button class="pk" data-o="seq" aria-selected="${order==="seq"}">照試卷題號</button><button class="pk" data-o="rnd" aria-selected="${order==="rnd"}">隨機打亂</button></div>
+    <ul style="margin-top:14px">
+      <li>一頁一題，點一個選項就送出。</li>
+      <li>不論答對或答錯，都會出現<b>考點＋每個選項的詳解</b>。</li>
+      <li>可以用「上一題／下一題」或點上方方塊跳題；最後有成績與錯題再練。</li>
+    </ul>
+    <div class="actions" style="margin-top:12px"><button class="btn" id="go">開始練習 →</button></div></div>`;
+  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{range=b.dataset.r;home();});
+  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{order=b.dataset.o;home();});
+  $("go").onclick=()=>start();
+}
+function start(only){
+  let idx = only || QS.map((q,i)=>i).filter(i=>range==="all"||QS[i].ch===range);
+  if(order==="rnd"&&!only) idx=shuffle(idx);
+  quiz={retry:!!only,items:idx.map(i=>({i,perm:[0,1,2,3]})),cur:0,res:[],pick:[],sel:[],open:[],done:false};
+  render(); window.scrollTo({top:0});
+}
+function dots(){ return quiz.items.map((_,k)=>`<button class="dot ${quiz.res[k]===true?"ok":quiz.res[k]===false?"bad":""}${k===quiz.cur&&!quiz.done?" now":""}" data-go="${k}" aria-label="第 ${k+1} 題"></button>`).join(""); }
+function explain(q,it,picked){
+  return `<div class="xp"><div class="xpt"><span class="xtag">考點</span>${q.pt}</div>
+    <div class="xex"><span class="xtag ex">詳解</span><ul class="xopt">${it.perm.map((o,k)=>{const y=q.c.includes(o); return `<li class="${y?"y":"n"}"><span class="mk">${y?"✔":"✘"}</span><span><span class="ot">${L[k]}. ${q.o[o]}</span>${picked&&picked.includes(k)?'<span class="you">你選的</span>':""}<br>${q.ex[o]}</span></li>`;}).join("")}</ul>
+    <p style="margin:6px 0 0;font-size:15px;color:var(--muted)">💡 ${q.why}</p></div></div>`;
+}
+function goQ(k){ quiz.cur=k; quiz.done=false; render(); window.scrollTo({top:0}); }
+function bindCommon(P){
+  P.querySelectorAll(".dot[data-go]").forEach(d=>d.onclick=()=>goQ(+d.dataset.go));
+  const r=P.querySelector("#qReset");
+  if(r) r.onclick=()=>{ if(r.dataset.arm){ home(); window.scrollTo({top:0}); } else { r.dataset.arm="1"; r.textContent="確定要從頭開始？再按一次"; r.classList.add("warn"); setTimeout(()=>{ if(r.isConnected){ delete r.dataset.arm; r.textContent="↺ 重新開始"; r.classList.remove("warn"); } },3000); } };
+}
+function render(){
+  const P=$("app"), {items,cur,res}=quiz, answered=res.filter(x=>x!==undefined).length;
+  if(quiz.done){
+    const n=res.filter(Boolean).length, tot=items.length, r=n/tot;
+    if(!quiz.retry){ const s=load(); if(!s[range]||n>s[range]) s[range]=n; save(s); }
+    const msg=r===1?(quiz.retry?"錯題全部訂正完成！":"全對！第二次模擬考你已經完全掌握了！"):r>=.8?"很棒！把錯的題目再練一次。":r>=.6?"不錯喔！看完詳解再挑戰一次。":"別灰心，先看詳解，再練一次錯題！";
+    const wr=items.map((it,k)=>({it,k})).filter(x=>res[x.k]!==true);
+    const by={}; items.forEach((it,k)=>{const c=QS[it.i].ch; by[c]=by[c]||[0,0]; by[c][1]++; if(res[k]) by[c][0]++;});
+    P.innerHTML=`<div class="card" style="text-align:center"><div class="qtype">${quiz.retry?"錯題再練結果":"練習結果"}</div><div class="score">${n} / ${tot}</div><p>${msg}${tot-answered?`<br><span style="color:var(--bad)">還有 ${tot-answered} 題沒作答</span>`:""}</p>
+      <div class="stats">${Object.keys(by).map(c=>`<span>${CH[c]}：${by[c][0]} / ${by[c][1]}</span>`).join("")}</div>
+      ${wr.length?`<div class="review" style="margin-top:14px"><b>訂正一下：</b>${wr.map(({it,k})=>{const q=QS[it.i]; return `<div class="item"><b>第 ${k+1} 題</b>${res[k]===undefined?"（未作答）":""}　${q.q}<br><b style="color:var(--ok)">正確答案：${q.c.map(o=>q.o[o]).join("、")}</b><br><span class="xtag sm">考點</span> ${q.pt}</div>`;}).join("")}</div>`:""}
+      <div class="actions" style="justify-content:center;margin-top:14px">${wr.length?`<button class="btn" id="retry">錯題再練（${wr.length} 題）</button>`:""}<button class="btn ghost" id="again">再練一次</button><button class="btn ghost" id="qReset">↺ 換範圍</button></div></div>`;
+    if($("retry")) $("retry").onclick=()=>start(wr.map(x=>x.it.i));
+    $("again").onclick=()=>start(quiz.retry?items.map(x=>x.i):undefined);
+    $("qReset").onclick=()=>home();
+    P.querySelectorAll(".dot[data-go]").forEach(d=>d.onclick=()=>goQ(+d.dataset.go));
+    return;
+  }
+  const it=items[cur], q=QS[it.i], multi=q.c.length>1, locked=res[cur]!==undefined, last=cur===items.length-1;
+  const right=it.perm.map((o,k)=>q.c.includes(o)?k:-1).filter(k=>k>=0);
+  const picked=quiz.pick[cur], sel=quiz.sel[cur]||[];
+  const opts=it.perm.map((o,k)=>{ let c=""; if(locked){ if(right.includes(k)) c=picked.includes(k)?" right":" right miss"; else if(picked.includes(k)) c=" wrong"; } else if(sel.includes(k)) c=" sel";
+    return `<button class="opt${c}" data-k="${k}" ${locked?"disabled":""} aria-pressed="${sel.includes(k)}"><span class="k">${multi&&!locked?(sel.includes(k)?"✓":L[k]):L[k]}</span><span>${q.o[o]}</span></button>`; }).join("");
+  let fb="";
+  if(locked){
+    const ok=res[cur];
+    fb=`<div class="feedback ${ok?"ok":"bad"}"><b>${ok?"答對了！":"答錯了，正確答案是「"+right.map(k=>L[k]+". "+q.o[it.perm[k]]).join("、")+"」"}</b>
+      ${explain(q,it,picked)}</div>`;
+  }
+  P.innerHTML=`<div class="card"><div class="qhead"><span class="qtype">${quiz.retry?"錯題再練・":""}第 ${cur+1} 題／共 ${items.length} 題<span class="qsrc">原第 ${q.n} 題・${CH[q.ch]}</span></span><button class="btn ghost sm" id="qReset">↺ 重新開始</button></div>
+    <div class="progress" style="margin-top:8px">${dots()}</div>
+    <div class="qtext">${q.q}</div>
+    ${multi&&!locked?`<div class="mhint">這題有 2 個以上的正確答案，選好後按「送出答案」</div>`:""}
+    <div class="opts">${opts}</div>
+    ${multi&&!locked?`<div class="actions" style="margin-top:10px"><button class="btn" id="submit" ${sel.length?"":"disabled"}>送出答案</button></div>`:""}
+    <div id="fb" aria-live="polite">${fb}</div>
+    <div class="qnav"><button class="btn ghost" id="qPrev" ${cur===0?"disabled":""}>← 上一題</button><span class="qcount">已作答 ${answered} / ${items.length}</span><button class="btn" id="qNext">${last?"看結果":"下一題 →"}</button></div></div>`;
+  const finish=p=>{ quiz.pick[cur]=p; quiz.res[cur]=same(p,right); render(); const f=$("fb"); if(f&&!quiz.res[cur]) f.scrollIntoView({behavior:"smooth",block:"nearest"}); };
+  P.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(locked) return; const k=+b.dataset.k;
+    if(!multi) return finish([k]);
+    const s=quiz.sel[cur]=quiz.sel[cur]||[]; const at=s.indexOf(k); at>=0?s.splice(at,1):s.push(k); render();
+  });
+  if($("submit")) $("submit").onclick=()=>finish([...(quiz.sel[cur]||[])]);
+  if($("showX")) $("showX").onclick=()=>{quiz.open[cur]=true; render();};
+  $("qPrev").onclick=()=>{ if(cur>0) goQ(cur-1); };
+  $("qNext").onclick=()=>{ if(last){ quiz.done=true; render(); window.scrollTo({top:0}); } else goQ(cur+1); };
+  bindCommon(P);
+}
+const openQR=()=>{$("overlay").hidden=false;};
+$("qrBtn").onclick=openQR; $("qrBtn").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openQR();}};
+$("overlay").onclick=()=>{$("overlay").hidden=true;};
+home();
+})();
+</script>
+<!-- 全螢幕按鈕 -->
+<style>
+.fsbtn{flex:none;align-self:flex-start;margin-left:auto;font:inherit;font-size:15px;font-weight:700;border:2px solid var(--accent);background:var(--paper);color:var(--accent);border-radius:999px;padding:6px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.fsbtn:hover{background:var(--accent-soft)}
+.fsbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+@media (max-width:599px){.fsbtn{font-size:13px;padding:4px 10px}.fsbtn .fsl{display:none}}
+</style>
+<script>
+(function(){
+  var d=document, el=d.documentElement;
+  var req=el.requestFullscreen||el.webkitRequestFullscreen, ex=d.exitFullscreen||d.webkitExitFullscreen;
+  if(!req) return;
+  var head=d.querySelector("header.top"), qr=d.getElementById("qrBtn");
+  if(!head) return;
+  var b=d.createElement("button"); b.type="button"; b.className="fsbtn"; b.setAttribute("aria-pressed","false");
+  var isFs=function(){return !!(d.fullscreenElement||d.webkitFullscreenElement);};
+  var upd=function(){var on=isFs(); b.setAttribute("aria-pressed",on); b.innerHTML=on?'⤡ <span class="fsl">退出全螢幕</span>':'⛶ <span class="fsl">全螢幕</span>'; b.title=on?"退出全螢幕":"全螢幕";};
+  b.onclick=function(){ try{ if(isFs()) ex.call(d); else req.call(el); }catch(e){} };
+  d.addEventListener("fullscreenchange",upd); d.addEventListener("webkitfullscreenchange",upd);
+  upd();
+  if(qr && qr.parentNode===head) head.insertBefore(b,qr); else head.appendChild(b);
+})();
+</script>
+</body>
+</html>
