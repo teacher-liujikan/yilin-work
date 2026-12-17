@@ -394,6 +394,17 @@ button.dot{border:0;padding:0;cursor:pointer;width:22px;height:12px}
 .xfig{margin:8px 0 0;background:#fff;border:1.5px solid #e0a21b;border-radius:8px;padding:8px;text-align:center;color:#3a2a00}
 .xfig img{max-width:100%;max-height:420px;width:auto;height:auto;display:inline-block}
 .xfig figcaption{font-size:15px;margin-top:4px}
+.fbh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:10px 0 10px 10px}
+.fbi{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:900;color:#fff;line-height:1}
+.fbh.ok .fbi{background:var(--ok);box-shadow:0 0 0 6px var(--ok-soft),0 0 0 8px var(--ok)}
+.fbh.bad .fbi{background:var(--bad);box-shadow:0 0 0 6px var(--bad-soft),0 0 0 8px var(--bad)}
+.fbt{font-size:32px;font-weight:900;letter-spacing:.06em}
+.fbh.ok .fbt{color:var(--ok)}.fbh.bad .fbt{color:var(--bad)}
+.fba{flex-basis:100%;font-size:19px;color:var(--ink)}
+.fba b{color:var(--ok)}
+.fbh .fbi{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media (max-width:599px){.fbi{width:44px;height:44px;font-size:28px}.fbt{font-size:26px}.fba{font-size:17px}}
 .xsum{margin:8px 0 0;font-size:15px;color:var(--muted)}
 .xopt .badlg{font-size:13px;color:var(--muted)}
 </style>
@@ -487,7 +498,7 @@ function render(){
   let fb="";
   if(locked){
     const ok=res[cur];
-    fb=`<div class="feedback ${ok?"ok":"bad"}"><b>${ok?"答對了！":"答錯了，正確答案是「"+right.map(k=>L[k]+". "+q.o[it.perm[k]]).join("、")+"」"}</b>
+    fb=`<div class="feedback ${ok?"ok":"bad"}"><div class="fbh ${ok?"ok":"bad"}"><span class="fbi" aria-hidden="true">${ok?"✓":"✕"}</span><span class="fbt">${ok?"答對了！":"答錯了！"}</span>${ok?"":`<span class="fba">正確答案是 <b>${right.map(k=>L[k]+". "+q.o[it.perm[k]]).join("、")}</b></span>`}</div>
       ${explain(q,it,picked)}</div>`;
   }
   P.innerHTML=`<div class="card"><div class="qhead"><span class="qtype">${quiz.retry?"錯題再練・":""}第 ${cur+1} 題／共 ${items.length} 題<span class="qsrc">原第 ${q.n} 題・${CH[q.ch]}</span></span><button class="btn ghost sm" id="qReset">↺ 重新開始</button></div>
@@ -529,6 +540,17 @@ home();
 .xfig{margin:8px 0 0;background:#fff;border:1.5px solid #e0a21b;border-radius:8px;padding:8px;text-align:center;color:#3a2a00}
 .xfig img{max-width:100%;max-height:420px;width:auto;height:auto;display:inline-block}
 .xfig figcaption{font-size:15px;margin-top:4px}
+.fbh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:10px 0 10px 10px}
+.fbi{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:900;color:#fff;line-height:1}
+.fbh.ok .fbi{background:var(--ok);box-shadow:0 0 0 6px var(--ok-soft),0 0 0 8px var(--ok)}
+.fbh.bad .fbi{background:var(--bad);box-shadow:0 0 0 6px var(--bad-soft),0 0 0 8px var(--bad)}
+.fbt{font-size:32px;font-weight:900;letter-spacing:.06em}
+.fbh.ok .fbt{color:var(--ok)}.fbh.bad .fbt{color:var(--bad)}
+.fba{flex-basis:100%;font-size:19px;color:var(--ink)}
+.fba b{color:var(--ok)}
+.fbh .fbi{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media (max-width:599px){.fbi{width:44px;height:44px;font-size:28px}.fbt{font-size:26px}.fba{font-size:17px}}
 .xsum{margin:8px 0 0;font-size:15px;color:var(--muted)}
 .xopt .badlg{font-size:13px;color:var(--muted)}
 </style>
