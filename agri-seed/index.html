@@ -533,6 +533,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
 .matok input{width:20px;height:20px;accent-color:var(--accent)}
 
 /*/RPT-CSS*/
+.sb small.mon{display:block;color:#2f6b3a;font-weight:700;margin-top:2px}
 </style>
 </head>
 <body>
@@ -568,7 +569,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
         <div>
           <p>到校園、公園<span class="key">蒐集掉落的種子和果實</span>，處理乾淨後，用奇異筆畫上眼睛、組合造型，黏在木頭切片上，做成<span class="key">桌面裝飾</span>或<span class="key">名片夾</span>。</p>
         </div>
-        <figure><svg class="art" id="heroSvg" viewBox="0 0 340 230" role="img" aria-label="木頭切片上站著好幾隻貼了眼睛的種子小精靈：戴殼斗帽的橡實、圓圓的無患子、刺刺的楓香果，後面有一根小樹枝"></svg></figure>
+        <figure style="max-width:290px;margin:0 auto"><img src="photos/hero-seed-elves.jpg" alt="種子小精靈作品範例：木頭底座上排著十多隻畫了眼睛的種子小精靈" style="width:100%;border-radius:14px;display:block"><figcaption style="text-align:center;font-size:13px;color:var(--muted);margin-top:4px">作品範例</figcaption></figure>
       </div>
       <div class="flow" id="flowBox"></div>
     </div>
@@ -594,10 +595,10 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
     </div>
 
     <div class="card">
-      <h2>身邊撿得到的種子和果實<span class="sec">秋冬圖鑑</span></h2>
+      <h2>身邊撿得到的種子和果實<span class="sec">臺灣撿拾月份</span></h2>
       <div class="sbook" id="seedBook" role="list" aria-label="身邊撿得到的種子和果實"></div>
       <p class="ex" style="font-size:13px;margin:6px 0 0">照片來源：苦楝－農業部（fkmweb.coa.gov.tw）；樟樹－廣漢園林（ghyl888.com）。沒有照片的格子為示意圖。</p>
-      <div class="note">秋天到冬天（10～1 月）是撿種子的好季節。撿到不認識的，先拍照，回來請老師或用植物辨識 App 查。<b>廚房的豆子、玉米、南瓜子、八角</b>也可以當小配件。</div>
+      <div class="note">臺灣大多數種子在<b>秋天到冬天（10～翌年 1 月）</b>成熟掉落，是撿種子的好季節；<b>桃花心木</b>的翅果要等到<b>春天（2～4 月）</b>果實裂開才會飛下來，<b>欖仁</b>則在夏末秋初（7～10 月）。月份會因地區和當年氣候前後差一點。撿到不認識的，先拍照，回來請老師或用植物辨識 App 查。<b>廚房的豆子、玉米、南瓜子、八角</b>也可以當小配件。</div>
     </div>
 
     <div class="card">
@@ -979,7 +980,8 @@ fill("seedBook",(()=>{
   const L=[["acorn","青剛櫟","橡實＋殼斗",2.4],["lantern","台灣欒樹","燈籠蒴果",2.2],["soap","無患子","整顆晾乾就能保存",2.3],["soapseed","無患子種子","黑亮圓球",2.6],["gum","楓香","刺刺球果",2],["wing","桃花心木","翅狀種子",1.5],
            ["pod","阿勃勒","長豆莢",1],["cone","松果","鱗片一片片",2],["camph","樟樹","種子（搓掉果肉）",3.4],["term","欖仁","扁扁的核果",2],["melia","苦楝","黃色小果",3],["star","八角","廚房找得到",2.2]];
   /* 照片放在 agri-seed/photos/<代號>.jpg；沒有照片時自動顯示示意圖 */
-  return L.map(([k,n,d,sc])=>`<figure class="sb" role="listitem"><div class="sbimg"><img src="photos/${k}.jpg" alt="${n}（${d}）" loading="lazy" onerror="this.remove()"><svg viewBox="0 0 96 96" aria-hidden="true">${WILD(k,48,52,sc*.78,k==="pod"?-20:0)}</svg></div><figcaption><b>${n}</b><small>${d}</small></figcaption></figure>`).join("");
+  const M={"acorn": "10～12 月", "lantern": "10～翌年 1 月", "soap": "11～翌年 2 月", "soapseed": "11～翌年 2 月", "gum": "10～翌年 1 月", "wing": "2～4 月", "pod": "11～翌年 3 月", "cone": "10～翌年 2 月", "camph": "10～12 月", "term": "7～10 月", "melia": "10～翌年 1 月", "star": "全年（超市）"};
+  return L.map(([k,n,d,sc])=>`<figure class="sb" role="listitem"><div class="sbimg"><img src="photos/${k}.jpg" alt="${n}（${d}）" loading="lazy" onerror="this.remove()"><svg viewBox="0 0 96 96" aria-hidden="true">${WILD(k,48,52,sc*.78,k==="pod"?-20:0)}</svg></div><figcaption><b>${n}</b><small>${d}</small><small class="mon">📅 ${M[k]}</small></figcaption></figure>`).join("");
 })());
 
 /* ---------- 傳播 ---------- */
