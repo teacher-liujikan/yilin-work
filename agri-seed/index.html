@@ -535,6 +535,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
 /*/RPT-CSS*/
 .sb small.mon{display:block;color:#2f6b3a;font-weight:700;margin-top:2px}
 .pl{color:#1f7a4d;font-weight:700}
+.sdchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sdchip{padding:4px 12px;border-radius:999px;background:#e7f3e3;color:#1f7a4d;font-weight:700;text-decoration:none;font-size:14px}.sdlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.sdslide{margin:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);scroll-margin-top:70px}.sdslide img{width:100%;display:block}@media(max-width:760px){.sdlist{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -543,7 +544,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
     <div class="brand">
       <div class="eyebrow">實習課・50 分鐘 × 3 節</div>
       <h1>種子創作：種子小精靈</h1>
-      <p class="sub">基本知識 → 製作過程 → 常見問題 → 報告與繳交 → 掃 QR 小測驗</p><!--RPT--><a class="planbtn" href="../agri-plan/">🧭 農業資源應用實習・開場</a><button type="button" class="matbtn" id="matBtn"><span aria-hidden="true">🎒</span> 種子小精靈材料準備</button><button type="button" class="fsbtn" id="fsBtn" style="display:inline-flex;align-items:center;gap:6px;margin:4px 0 6px 8px;padding:6px 16px;min-height:40px;border:2px solid var(--muted);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer"><span aria-hidden="true">⛶</span><span class="fslab">全螢幕</span></button><script>(function(){var b=document.getElementById("fsBtn");if(!b)return;var d=document,e=d.documentElement;var req=e.requestFullscreen||e.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen;if(!req){b.style.display="none";return;}function on(){return d.fullscreenElement||d.webkitFullscreenElement;}function upd(){b.querySelector(".fslab").textContent=on()?"結束全螢幕":"全螢幕";}b.onclick=function(){try{on()?ex.call(d):req.call(e);}catch(_){} };d.addEventListener("fullscreenchange",upd);d.addEventListener("webkitfullscreenchange",upd);})();</script><!--/RPT-->
+      <p class="sub">基本知識 → 常見種子材料 → 製作過程 → 常見問題 → 報告與繳交 → 掃 QR 小測驗</p><!--RPT--><a class="planbtn" href="../agri-plan/">🧭 農業資源應用實習・開場</a><button type="button" class="matbtn" id="matBtn"><span aria-hidden="true">🎒</span> 種子小精靈材料準備</button><button type="button" class="fsbtn" id="fsBtn" style="display:inline-flex;align-items:center;gap:6px;margin:4px 0 6px 8px;padding:6px 16px;min-height:40px;border:2px solid var(--muted);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer"><span aria-hidden="true">⛶</span><span class="fslab">全螢幕</span></button><script>(function(){var b=document.getElementById("fsBtn");if(!b)return;var d=document,e=d.documentElement;var req=e.requestFullscreen||e.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen;if(!req){b.style.display="none";return;}function on(){return d.fullscreenElement||d.webkitFullscreenElement;}function upd(){b.querySelector(".fslab").textContent=on()?"結束全螢幕":"全螢幕";}b.onclick=function(){try{on()?ex.call(d):req.call(e);}catch(_){} };d.addEventListener("fullscreenchange",upd);d.addEventListener("webkitfullscreenchange",upd);})();</script><!--/RPT-->
       <nav class="sibs" aria-label="其他實習課">實習課：<a href="../agri-leaf/">葉脈書籤</a><a href="../agri-paper/">再生紙</a><b aria-current="page">種子創作</b><a href="../agri-dye/">植物染</a></nav>
     </div>
     <div class="qr" id="qrBtn" role="button" tabindex="0" aria-label="放大 QR code"><img alt="QR code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAAClUlEQVR42u2cva3cMBCEv7UIXEgBLuBKoTpwTS7JHUilXAdSeACFcUDypBe+wMEay4x3E81g9o+kTHxnbT/43gp84AP/T/GH9bVwGnCaLUfCzBJsM4z/U/DpEj9Jknqg3mZge1akHSivBEVS2wafLvHdnEfCliOhFYD8NluAZvEl+HSIT192U4XjZ7XyMrT92sU2T8Hnf6PvacCEtmdNBobIe/DpXt9bk1RWMEhQ/sxYeaUKWcARfPrEn608BibBkaDsk/oWYDMzszn49IdHt7UDZAmypDVXruq6rTX4dKfvPmxaVKE0kWsTfjiZ3iSFvj7xRZJ+WxqGfT3U5xvP2uRugTv49OrfqXlVawvNPR5TLhPn8K/P/FtH8GXSJffIv3Al5tDXK/4ws+Uj6JrfBsdDLSdvM0iviM8u+99jBnJN4kjVyG8DHjI4Tdu8y4rOxLZMwafT+NzPEkb9fJXOLXqTKz0xB5/u8y90aXdoSbjsk6I/cls/D5GbTT+/NcMCV+EV+jrVd821d0pF9Tbz6EX0MHHo63M+2aaSLQzvl2E/xib6X+f6Dq/2gNzkhvt8Mvzrt75itL5XaXWNrm5JOPR1mX9v/tU4XxiHSLrl5NDX6/w5j6OjonsR3aVV9L++9b1mGa3NHa7tJo7zQd/6jiKr188jHX+2H1zo6/7+xmeIdVP/Y/HQF8fvF3LvlMzmLq3ZDP3qc67BJ67fLxyp3WofNdfbemHNaXF/A/fvFziN8nrI7FkxmydR9rNdneyTyuDT8/2ckX9X4Lof20urmG/g/31KO9UvOpPGc4Z+5l8UfHrFjyFlT7i2HA+NqPy29ogw+PTq39P65pjH+5T8NgEySGh7CrZ5Dz7d4S2+zxD4wLvF/wWMMFbv5zyMvgAAAABJRU5ErkJggg=="><span>掃碼進入課程</span></div>
@@ -551,6 +552,7 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
 
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" id="t1" aria-selected="true">基本知識</button>
+    <button class="tab" role="tab" id="t3" aria-selected="false">常見種子材料</button>
     <button class="tab" role="tab" id="t2" aria-selected="false">製作過程</button>
     <button class="tab" role="tab" id="t4" aria-selected="false">常見問題</button>
     <!--RPT--><button class="tab" role="tab" id="t7" aria-selected="false"><span aria-hidden="true">📝</span> 報告與繳交</button><!--/RPT-->
@@ -641,13 +643,6 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
     </div>
 
     <div class="card">
-      <h2>常見種子材料<span class="sec">認識它們</span></h2>
-      <p>除了自己撿的種子，這些也是常見的種子材料。做之前先認識它們的<b>名字和科別</b>，報告的蒐集紀錄也用得到。</p>
-      <div class="three"><div class="box c1"><b class="t">馬拉巴栗</b><small style="display:block;color:var(--muted)">錦葵科</small>種子烤或炒後味道像花生，有「美國花生」之稱</div><div class="box badb"><b class="t">孔雀豆（大實孔雀豆）</b><small style="display:block;color:var(--muted)">豆科</small>又稱相思豆、海紅豆、紅豆；鮮紅有光澤<br><b style="color:#c2272d">⚠️ 有毒，不可食用</b></div><div class="box badb"><b class="t">蓖麻</b><small style="display:block;color:var(--muted)">大戟科</small>種子含油量約 50%，蓖麻油是重要工業用油<br><b style="color:#c2272d">⚠️ 全株有毒</b></div><div class="box c4"><b class="t">聖誕椰子</b><small style="display:block;color:var(--muted)">棕櫚科</small>又名馬尼拉椰子，成熟果實鮮紅耀眼</div><div class="box c1"><b class="t">日本虎豆</b><small style="display:block;color:var(--muted)">豆科</small>像老虎的斑紋，又叫雀蛋豆、福豆、虎斑豆、珍珠豆</div><div class="box badb"><b class="t">花豆</b><small style="display:block;color:var(--muted)">豆科</small>又稱荷包豆，原產中南美洲，日治時代引進臺灣；豆沙餡原料<br><b style="color:#c2272d">⚠️ 生豆有毒，要完全煮熟才能吃</b></div><div class="box c3"><b class="t">木麻黃</b><small style="display:block;color:var(--muted)">木麻黃科</small>抗旱耐鹽，用在海岸防風林；小毬果像迷你松果</div><div class="box c4"><b class="t">銀葉板根（銀葉樹）</b><small style="display:block;color:var(--muted)">錦葵科</small>種子可以靠海水漂送傳播；墾丁森林遊樂區有樹齡 300 年的老樹</div><div class="box c1"><b class="t">大花紫薇</b><small style="display:block;color:var(--muted)">千屈菜科</small>別名爆炸樹、洋紫薇；果實裂開像小花，庭園或行道樹</div><div class="box c2"><b class="t">桃核</b><small style="display:block;color:var(--muted)">薔薇科</small>桃子的硬核，表面有深深的紋路，很有造型</div></div>
-      <div class="note"><b>此豆非彼豆：紅豆家族</b>　孔雀豆、雞母珠（相思子）、海紅豆都被叫作「紅豆」「相思豆」，但跟煮紅豆湯的紅豆（赤小豆）不一樣。雞母珠是紅色一端帶黑色，<b>有劇毒</b>；煮湯的紅豆是暗紅色、有白色臍。</div>
-    </div>
-
-    <div class="card">
       <h2>蒐集守則<span class="sec">出門前先讀</span></h2>
       <div class="two" style="align-items:start">
         <div class="box okb"><b class="t">✅ 這樣撿</b>
@@ -707,6 +702,17 @@ footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
         <div class="box c2"><svg viewBox="0 0 160 90" id="sWash" aria-hidden="true"></svg><b class="t">洗手</b><small>撿完、做完都要用肥皂洗手；作品不能吃</small></div>
       </div>
     </div>
+  </section>
+
+  <!-- ===== 常見種子材料 ===== -->
+  <section class="panel" id="p3" hidden>
+    <div class="card">
+      <h2>常見種子材料<span class="sec">認識它們</span></h2>
+      <p>除了自己撿的種子，這些也是常見的種子材料。做之前先認識它們的<b>名字和科別</b>，報告的蒐集紀錄也用得到。</p>
+      <div class="sdchips"><a href="#sd-malabar" class="sdchip">馬拉巴栗</a><a href="#sd-adenanthera" class="sdchip">孔雀豆</a><a href="#sd-redbeans" class="sdchip">此豆非彼豆</a><a href="#sd-castor" class="sdchip">蓖麻</a><a href="#sd-christmas-palm" class="sdchip">聖誕椰子</a><a href="#sd-tiger-bean" class="sdchip">日本虎豆</a><a href="#sd-scarlet-runner" class="sdchip">花豆</a><a href="#sd-casuarina" class="sdchip">木麻黃</a><a href="#sd-heritiera" class="sdchip">銀葉板根</a><a href="#sd-lagerstroemia" class="sdchip">大花紫薇</a></div>
+      <div class="note" style="margin-top:10px"><b>⚠️ 安全提醒：</b><b>孔雀豆、雞母珠、蓖麻</b>有毒，拿來做作品可以，但要戴手套、做完洗手，<b>絕對不能放進嘴巴</b>；花豆生豆含植物血凝素，要完全煮熟才能吃。</div>
+    </div>
+    <div class="sdlist"><figure class="sdslide" id="sd-malabar"><img src="photos/seeds/malabar.jpg" alt="馬拉巴栗：錦葵科；種子烤或炒後味道如花生，有「美國花生」之稱" loading="lazy"></figure><figure class="sdslide" id="sd-adenanthera"><img src="photos/seeds/adenanthera.jpg" alt="孔雀豆（大實孔雀豆）：豆科；又稱相思豆、海紅豆、紅豆；有毒，不可食用" loading="lazy"></figure><figure class="sdslide" id="sd-redbeans"><img src="photos/seeds/redbeans.jpg" alt="此豆非彼豆：紅豆家族的祕密：單子紅豆、大實孔雀豆、小實孔雀豆、雞母珠與食用紅豆的比較" loading="lazy"></figure><figure class="sdslide" id="sd-castor"><img src="photos/seeds/castor.jpg" alt="蓖麻：大戟科；種子含油量約 50%，蓖麻油為重要工業用油；全株有毒" loading="lazy"></figure><figure class="sdslide" id="sd-christmas-palm"><img src="photos/seeds/christmas-palm.jpg" alt="聖誕椰子：棕櫚科；又名馬尼拉椰子；成熟果實鮮紅耀眼" loading="lazy"></figure><figure class="sdslide" id="sd-tiger-bean"><img src="photos/seeds/tiger-bean.jpg" alt="日本虎豆：狀似老虎的斑紋；又叫雀蛋豆、福豆、虎斑豆、珍珠豆" loading="lazy"></figure><figure class="sdslide" id="sd-scarlet-runner"><img src="photos/seeds/scarlet-runner.jpg" alt="花豆：又稱荷包豆；原產中南美洲，日治時代引進臺灣；糕餅餡料「豆沙」的原料" loading="lazy"></figure><figure class="sdslide" id="sd-casuarina"><img src="photos/seeds/casuarina.jpg" alt="木麻黃：木麻黃科；抗旱耐鹽，用於海岸防風林" loading="lazy"></figure><figure class="sdslide" id="sd-heritiera"><img src="photos/seeds/heritiera.jpg" alt="銀葉板根（銀葉樹）：錦葵科；種子可藉海水漂送傳播；墾丁森林遊樂區內樹齡高達 300 年" loading="lazy"></figure><figure class="sdslide" id="sd-lagerstroemia"><img src="photos/seeds/lagerstroemia.jpg" alt="大花紫薇：千屈菜科；別名爆炸樹、大果紫薇、洋紫薇、百日紅；庭園栽培或作行道樹用" loading="lazy"></figure></div>
   </section>
 
   <!-- ===== 2 製作過程 ===== -->
@@ -1136,7 +1142,7 @@ const MASTER="種子小精靈";
 
 
 /* ---------- 分頁 ---------- */
-const TABS=[["t1","p1"],["t2","p2"],["t4","p4"],["t7","p7"],["t5","p5"]];
+const TABS=[["t1","p1"],["t3","p3"],["t2","p2"],["t4","p4"],["t7","p7"],["t5","p5"]];
 let quiz=null;
 function show(t){
   TABS.forEach(([a,b])=>{ const on=a===t; $(a).setAttribute("aria-selected",on); $(b).hidden=!on; });
