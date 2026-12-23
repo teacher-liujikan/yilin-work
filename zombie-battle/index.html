@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>園藝殭屍大對決</title>
-<meta name="claude:search" content="兩隊對抗的答題塔防遊戲，給電子白板或教室電視用：畫面左右兩側是兩隊的基地，答對題目就會派出像素殭屍小兵往對方前進，兩邊的小兵碰到會互相抵銷，衝進對方基地會扣血。答對 10 題可以挑戰較難的頭目題，答對就派出大頭目。小兵題考植物科別，頭目題考農業概論模擬考題。早期電子遊樂器風格，有 8-bit 配樂與音效。類似植物大戰殭屍、拔河對戰、塔防遊戲。">
+<meta name="claude:search" content="兩隊對抗的答題塔防遊戲，給電子白板或教室電視用：畫面左右兩側是兩隊的基地，答對題目就會派出像素殭屍小兵往對方前進，兩邊的小兵碰到會互相抵銷，衝進對方基地會扣血。每答對 8 題可以挑戰較難的頭目題，答對就派出大頭目。小兵題考植物科別，頭目題考農業概論模擬考題。早期電子遊樂器風格，有 8-bit 配樂與音效。類似植物大戰殭屍、拔河對戰、塔防遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
@@ -80,7 +80,7 @@ header.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
         <li>紅隊在<b>左邊</b>、藍隊在<b>右邊</b>，各自在自己那半邊的面板答題，兩隊同時進行。</li>
         <li>答對一題 → 從自己的基地派出 <b>1 隻殭屍小兵</b>，往對方基地前進。答錯要<b>冷卻 3 秒</b>才能再作答。</li>
         <li>兩隊殭屍在路上碰到會<b>互相抵銷</b>；衝進對方基地，基地扣血。</li>
-        <li>每派出 <em>10 隻小兵</em>，可以挑戰一題<em>頭目題</em>（比較難）：答對就派出<em>頭目殭屍</em>（血量 5，可以撞掉 5 隻小兵，衝進基地扣 5 血）；答錯就召喚失敗。</li>
+        <li>每答對 <em>8 題</em>（派出 8 隻小兵），可以挑戰一題<em>頭目題</em>（比較難）：答對就派出<em>頭目殭屍</em>（血量 5，可以撞掉 5 隻小兵，衝進基地扣 5 血）；答錯就召喚失敗。</li>
         <li>先把對方基地打爆的隊伍獲勝；時間到則比剩下的基地血量。</li>
       </ol>
     </div>
@@ -335,10 +335,10 @@ function panEl(k){ return $(k==="r"?"panR":"panB"); }
 function drawPan(k){
   const T=G.T[k], q=T.q, p=panEl(k), boss=T.mode==="boss";
   p.classList.toggle("boss",boss);
-  const cb=Array.from({length:10},(_,i)=>`<i class="${i<T.charge?"on":""}"></i>`).join("");
+  const cb=Array.from({length:BOSSN},(_,i)=>`<i class="${i<T.charge?"on":""}"></i>`).join("");
   p.innerHTML=`<div class="ph"><span class="tn">${G.nm[k]}</span><span class="tag">${boss?"BOSS 頭目題":"小兵題"}</span>
-    <span class="charge">BOSS<span class="cb">${cb}</span>${T.charge}/10</span></div>
-    ${T.mode==="chance"?`<div class="qq">已派出 10 隻小兵！要挑戰頭目題嗎？</div><button class="bossbtn" data-act="boss">👑 挑戰頭目題（答對召喚頭目）</button><button class="btn ghost sm" data-act="skipboss">先不要，繼續派小兵</button>`
+    <span class="charge">BOSS<span class="cb">${cb}</span>${T.charge}/${BOSSN}</span></div>
+    ${T.mode==="chance"?`<div class="qq">已答對 ${BOSSN} 題！要挑戰頭目題嗎？</div><button class="bossbtn" data-act="boss">👑 挑戰頭目題（答對召喚頭目）</button><button class="btn ghost sm" data-act="skipboss">先不要，繼續派小兵</button>`
     :`<div class="qq">${boss?`<span style="font-family:var(--pix);font-size:11px;color:var(--gold)">原第 ${q.n} 題</span><br>`:""}${q.q}</div>
     <div class="ans">${q.o.map((o,i)=>`<button class="an" data-i="${i}"><b>${"ABCD"[i]}</b><span>${o}</span></button>`).join("")}</div>`}`;
   p.querySelectorAll(".an").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();answer(k,+b.dataset.i,b);}));
@@ -359,8 +359,8 @@ function answer(k,i,btn){
     return;
   }
   if(ok){ T.correct++; T.minions++; spawn(k,false); sfx("ok"); setTimeout(()=>sfx("spawn"),120);
-    T.charge=Math.min(10,T.charge+1);
-    setTimeout(()=>{ T.busy=false; if(!G) return; if(T.charge>=10){ T.mode="chance"; sfx("chance"); } else T.q=easyQ(); drawPan(k); },350);
+    T.charge=Math.min(BOSSN,T.charge+1);
+    setTimeout(()=>{ T.busy=false; if(!G) return; if(T.charge>=BOSSN){ T.mode="chance"; sfx("chance"); } else T.q=easyQ(); drawPan(k); },350);
   } else { T.wrong++; sfx("bad");
     setTimeout(()=>{ T.busy=false; if(!G) return; T.cool=3; T.coolTip=q.tip; T.q=easyQ(); drawPan(k); coolView(k); },500);
   }
@@ -368,7 +368,7 @@ function answer(k,i,btn){
 }
 function coolView(k){ const T=G.T[k], p=panEl(k); let c=p.querySelector(".cool"); if(!c){ c=document.createElement("div"); c.className="cool"; p.appendChild(c); }
   c.innerHTML=`答錯了！冷卻中<b>${Math.ceil(T.cool)}</b><span class="ca">${T.coolTip||""}</span>`; }
-const LANES=3;
+const LANES=3, BOSSN=8; // 每答對 8 題可挑戰一次頭目題
 function spawn(k,boss){
   const cnt=[0,1,2].map(l=>G.U.filter(u=>u.t===k&&u.l===l).length), m=Math.min(...cnt);
   const l=pick([0,1,2].filter(x=>cnt[x]===m));
