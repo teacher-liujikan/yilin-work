@@ -4,119 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>植物科別翻牌消消樂</title>
-<meta name="claude:search" content="兩隊對抗的翻牌配對遊戲：翻開兩張植物牌，若是不同植物但屬於同一科就消掉得分，猜對可以再翻一次。可選蔬菜、果樹、花卉觀賞或全部植物，以及 6 到 12 組牌，適合在教室電視或平板上玩。綠色葉子牌背，結束後列出每一組同科植物複習。類似記憶翻牌、配對遊戲。">
+<meta name="claude:search" content="早期電子遊樂器風格的兩隊對抗翻牌配對遊戲：翻開兩張植物牌，若是不同植物但屬於同一科就消掉得分，猜對可以再翻一次。有 8-bit 背景音樂、翻牌、答對、答錯與勝利音效，像素邊框、掃描線和閃爍動畫。可選蔬菜、果樹、花卉觀賞或全部植物，以及 6 到 12 組牌，適合在教室電視或平板上玩。類似記憶翻牌、紅白機配對遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
-:root{
-  --bg:#f3f6ee;--paper:#fff;--ink:#22301f;--muted:#64705f;--line:#dbe3d2;
-  --accent:#2f6b3a;--accent-ink:#fff;--accent-soft:#e2efe0;
-  --red:#d6453a;--red-soft:#fde4e1;--blue:#2f6fd1;--blue-soft:#e2ebfc;
-  --back1:#3f8a4c;--back2:#2f6b3a;--gold:#f2b632;
-  --f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#141a13;--paper:#1f271d;--ink:#e9f0e4;--muted:#a8b5a1;--line:#344131;
-  --accent:#7fcf8c;--accent-ink:#10170f;--accent-soft:#213522;
-  --red:#ff7f74;--red-soft:#3d1f1c;--blue:#86aef5;--blue-soft:#1c2740;--back1:#2f6b3a;--back2:#1f4a28}}
-*{box-sizing:border-box}
+:root{color-scheme:dark;
+  --bg:#12122a;--bg2:#1c1c44;--panel:#20204e;--ink:#f4f4ff;--muted:#a9a9d6;--line:#3c3c80;
+  --green:#38d26b;--green2:#1f8a44;--red:#ff4d5e;--blue:#4da3ff;--gold:#ffd23f;--pink:#ff6ec7;
+  --pix:"Press Start 2P",monospace;--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.6;min-height:100vh;
-  background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px);background-size:24px 24px}
-.wrap{max-width:1200px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 24px max(16px,env(safe-area-inset-right))}
-button{font:inherit;cursor:pointer}
-.btn{border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:800;padding:10px 24px;min-height:46px;font-size:17px}
-.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
-.btn.warn{background:var(--red);color:#fff}
-.btn.sm{min-height:40px;padding:6px 16px;font-size:15px}
-header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header h1{margin:0;font-size:clamp(24px,4vw,36px);font-weight:900;letter-spacing:.04em;flex:1}
-header h1 small{display:block;font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.1em}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
-/* 設定 */
-.setup{max-width:760px;margin:18px auto 0;display:grid;gap:14px}
-.setup h2{margin:0 0 6px;font-size:22px}
-.teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.teams label{display:flex;flex-direction:column;gap:4px;font-weight:800;border-radius:12px;padding:10px 12px}
-.teams label.r{background:var(--red-soft);color:var(--red)}.teams label.b{background:var(--blue-soft);color:var(--blue)}
-.teams input{font:inherit;font-size:20px;font-weight:800;border:2px solid currentColor;border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink);width:100%}
-.pick{display:flex;flex-wrap:wrap;gap:8px}
-.pk{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:8px 16px;font-weight:800;min-height:46px}
-.pk small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
-.pk[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
-.rules{margin:0;padding-left:1.3em}
-.rules li{margin:3px 0}
-.rules b{color:var(--accent)}
-/* 計分板 */
-.board{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin:14px 0 12px}
-.team{border-radius:16px;padding:10px 16px;display:flex;align-items:center;gap:12px;border:3px solid transparent;transition:.25s;opacity:.55}
-.team.r{background:var(--red-soft);color:var(--red)}.team.b{background:var(--blue-soft);color:var(--blue);flex-direction:row-reverse;text-align:right}
-.team.now{opacity:1;border-color:currentColor;box-shadow:0 6px 18px rgba(0,0,0,.12);transform:scale(1.02)}
-.team .nm{font-size:clamp(18px,2.4vw,26px);font-weight:900;flex:1;line-height:1.2}
-.team .nm small{display:block;font-size:14px;font-weight:700}
-.team .sc{font-size:clamp(36px,5vw,56px);font-weight:900;line-height:1;min-width:1.4em;text-align:center}
-.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:150px}
-.turn{font-size:15px;font-weight:800;color:var(--muted);text-align:center}
-.left{font-size:14px;color:var(--muted)}
-.msg{min-height:44px;text-align:center;font-size:clamp(18px,2.4vw,24px);font-weight:900;margin:0 0 10px}
-.msg.ok{color:var(--accent)}.msg.bad{color:var(--red)}
-/* 牌 */
-.grid{display:grid;gap:clamp(6px,1vw,12px);grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
-.c{position:relative;aspect-ratio:4/3;perspective:900px;border:0;background:none;padding:0}
-.c .in{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}
-.c.up .in,.c.gone .in{transform:rotateY(180deg)}
-.c .f,.c .k{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px}
-.c .k{background:linear-gradient(135deg,var(--back1),var(--back2));color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.18);border:3px solid rgba(255,255,255,.35)}
-.c .k svg{width:42%;height:auto;opacity:.9}
-.c .k .no{position:absolute;top:6px;left:10px;font-size:13px;font-weight:800;opacity:.75}
-.c .f{transform:rotateY(180deg);background:var(--paper);border:3px solid var(--accent);color:var(--ink);text-align:center}
-.c .f .ic{font-size:clamp(20px,3vw,34px);line-height:1}
-.c .f .pn{font-size:clamp(16px,2.4vw,28px);font-weight:900;line-height:1.25;margin-top:4px;word-break:keep-all}
-.c .f .ct{font-size:12px;color:var(--muted);margin-top:2px}
-.c .f .fm{font-size:clamp(13px,1.6vw,17px);font-weight:900;margin-top:4px;border-radius:999px;padding:1px 10px;background:var(--gold);color:#3a2a00}
-.c.hit .f{border-color:var(--gold);background:#fff8dc;color:#2a2118}
-.c.miss .f{border-color:var(--red);animation:shake .4s}
-.c.gone{animation:vanish .7s .7s forwards;pointer-events:none}
-.c.gone .f{border-color:var(--gold)}
-.c.mine-r .f{box-shadow:0 0 0 4px var(--red)}.c.mine-b .f{box-shadow:0 0 0 4px var(--blue)}
-@keyframes shake{20%,60%{transform:rotateY(180deg) translateX(-6px)}40%,80%{transform:rotateY(180deg) translateX(6px)}}
-@keyframes vanish{to{opacity:.13;transform:scale(.9)}}
-.c:focus-visible{outline:4px solid var(--gold);outline-offset:3px;border-radius:14px}
-.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
-/* 結果 */
-.res{text-align:center}
-.res .big{font-size:clamp(30px,5vw,52px);font-weight:900;margin:6px 0}
-.res .big.r{color:var(--red)}.res .big.b{color:var(--blue)}
-.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:12px;text-align:left}
-.pr{border-radius:12px;padding:8px 12px;background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--muted)}
-.pr.r{border-left-color:var(--red)}.pr.b{border-left-color:var(--blue)}
-.pr b{display:block;font-size:17px}
-.fsbtn{border:2px solid var(--accent);background:var(--paper);color:var(--accent);border-radius:999px;padding:6px 14px;min-height:44px;font-weight:800}
-.fsbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-#yl-sign{text-align:center;font-size:14px;letter-spacing:.12em;color:var(--muted);padding:10px 16px 28px}
-@media (max-width:640px){
-  .board{grid-template-columns:1fr 1fr}.mid{grid-column:1/-1;order:-1;flex-direction:row;min-width:0}
-  .team{padding:8px 10px}.teams{grid-template-columns:1fr}
-  .c .f .ct{display:none}
-  .c{aspect-ratio:1}
-  .c .f .ic{font-size:18px}
-  .c .f .pn{font-size:16px}
-  .c .f .fm{font-size:12px;padding:0 6px}
-}
-@media (min-width:1600px){.wrap{zoom:1.25}}
-@media (min-width:2300px){.wrap{zoom:1.7}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--f);min-height:100vh;overflow-x:clip;
+  background-image:linear-gradient(var(--bg2) 2px,transparent 2px),linear-gradient(90deg,var(--bg2) 2px,transparent 2px);background-size:32px 32px;animation:grid 6s linear infinite}
+@keyframes grid{to{background-position:0 32px,32px 0}}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px)}
+button{font:inherit;cursor:pointer;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<style>
+.wrap{max-width:1200px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left)) 20px max(16px,env(safe-area-inset-right))}
+/* 像素框 */
+.px{background:var(--panel);border:0;box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),0 8px 0 0 rgba(0,0,0,.45),4px 8px 0 0 rgba(0,0,0,.45);margin:4px}
+.btn{font-weight:900;font-size:18px;padding:12px 26px;min-height:48px;background:var(--green);color:#082010;border:0;
+  box-shadow:0 -4px 0 0 #0b3d1d,0 4px 0 0 #0b3d1d,-4px 0 0 0 #0b3d1d,4px 0 0 0 #0b3d1d,inset -4px -4px 0 0 var(--green2),inset 4px 4px 0 0 #8ff0ad;margin:4px}
+.btn:active{transform:translateY(3px);box-shadow:0 -4px 0 0 #0b3d1d,0 4px 0 0 #0b3d1d,-4px 0 0 0 #0b3d1d,4px 0 0 0 #0b3d1d,inset 4px 4px 0 0 var(--green2)}
+.btn.ghost{background:var(--panel);color:var(--ink);box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink)}
+.btn.sm{font-size:15px;padding:8px 16px;min-height:44px}
+.btn.warn{background:var(--red);color:#fff}
+.btn:focus-visible,.pk:focus-visible,.c:focus-visible,.tg:focus-visible{outline:4px dashed var(--gold);outline-offset:6px}
+/* 標題 */
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.logo{flex:1;min-width:260px}
+.logo small{display:block;font-family:var(--pix);font-size:11px;color:var(--gold);letter-spacing:.1em;margin-bottom:8px}
+.logo h1{margin:0;font-size:clamp(26px,4.4vw,44px);font-weight:900;line-height:1.15;letter-spacing:.06em;
+  color:var(--ink);text-shadow:4px 4px 0 var(--pink),8px 8px 0 #000;animation:rgb 3s steps(6) infinite}
+@keyframes rgb{0%,100%{text-shadow:4px 4px 0 var(--pink),8px 8px 0 #000}33%{text-shadow:4px 4px 0 var(--blue),8px 8px 0 #000}66%{text-shadow:4px 4px 0 var(--green),8px 8px 0 #000}}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tg{font-family:var(--f);font-weight:800;font-size:14px;background:var(--panel);border:0;padding:8px 12px;min-height:44px;
+  box-shadow:0 -3px 0 0 var(--muted),0 3px 0 0 var(--muted),-3px 0 0 0 var(--muted),3px 0 0 0 var(--muted);margin:3px}
+.tg[aria-pressed="false"]{opacity:.5;text-decoration:line-through}
+</style>
 <div class="wrap">
   <header class="top">
-    <h1><small>園藝作物科別・兩隊對抗</small>植物科別翻牌消消樂</h1>
-    <button class="fsbtn" id="fsBtn" type="button" hidden>⛶ 全螢幕</button>
+    <div class="logo"><small>PLANT FAMILY ★ 2P BATTLE</small><h1>植物科別翻牌消消樂</h1></div>
+    <div class="tools">
+      <button class="tg" id="bgmBtn" type="button" aria-pressed="true">♪ 音樂</button>
+      <button class="tg" id="sfxBtn" type="button" aria-pressed="true">♫ 音效</button>
+      <button class="tg" id="fsBtn" type="button" hidden>⛶ 全螢幕</button>
+    </div>
   </header>
 
-  <!-- 設定 -->
+<style>
+.setup{max-width:780px;margin:22px auto 0;display:grid;gap:22px}
+.setup .px{padding:16px 20px}
+.setup h2{margin:0 0 8px;font-size:21px;color:var(--gold)}
+.setup h2::before{content:"▶ ";font-size:14px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.rules{margin:0;padding-left:1.3em}.rules li{margin:4px 0}.rules b{color:var(--green)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.teams label{display:flex;flex-direction:column;gap:6px;font-weight:900;font-family:var(--pix);font-size:12px}
+.teams label.r{color:var(--red)}.teams label.b{color:var(--blue)}
+.teams input{font:900 20px var(--f);border:0;padding:8px 10px;background:#0c0c22;color:var(--ink);width:100%;box-shadow:0 0 0 4px currentColor}
+.pick{display:flex;flex-wrap:wrap;gap:12px}
+.pk{background:#0c0c22;border:0;padding:8px 16px;font-weight:900;min-height:48px;box-shadow:0 0 0 3px var(--line)}
+.pk small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.pk[aria-pressed="true"]{background:var(--gold);color:#2a1f00;box-shadow:0 0 0 3px var(--ink)}
+.pk[aria-pressed="true"] small{color:#5a4600}
+.start{text-align:center}
+.start .btn{font-size:22px;padding:14px 40px}
+.press{display:block;font-family:var(--pix);font-size:12px;color:var(--gold);margin-top:14px;animation:blink 1s steps(1) infinite}
+@media (max-width:640px){.teams{grid-template-columns:1fr}}
+</style>
   <section id="vSetup" class="setup">
-    <div class="card">
+    <div class="px">
       <h2>遊戲規則</h2>
       <ol class="rules">
         <li>兩隊輪流，每次翻開 <b>2 張</b>牌。</li>
@@ -125,28 +89,82 @@ header h1 small{display:block;font-size:14px;font-weight:700;color:var(--muted);
         <li>全部消完，分數高的隊伍獲勝。</li>
       </ol>
     </div>
-    <div class="card">
+    <div class="px">
       <h2>隊伍名稱</h2>
       <div class="teams">
-        <label class="r">紅隊<input id="nameR" value="紅隊" maxlength="10"></label>
-        <label class="b">藍隊<input id="nameB" value="藍隊" maxlength="10"></label>
+        <label class="r">1P RED<input id="nameR" value="紅隊" maxlength="10"></label>
+        <label class="b">2P BLUE<input id="nameB" value="藍隊" maxlength="10"></label>
       </div>
     </div>
-    <div class="card">
+    <div class="px">
       <h2>植物範圍</h2>
       <div class="pick" id="pickCat"></div>
-      <h2 style="margin-top:14px">牌數</h2>
+      <h2 style="margin-top:16px">牌數</h2>
       <div class="pick" id="pickN"></div>
     </div>
-    <div style="text-align:center"><button class="btn" id="go" style="font-size:20px;padding:12px 40px">開始對戰 →</button></div>
+    <div class="start"><button class="btn" id="go">開始對戰</button><span class="press">PRESS START</span></div>
   </section>
 
-  <!-- 遊戲 -->
+<style>
+.board{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch;margin:16px 4px 10px}
+.team{padding:10px 16px;display:flex;align-items:center;gap:12px;background:#0c0c22;opacity:.5;transition:opacity .2s;box-shadow:0 0 0 4px var(--line)}
+.team.r{color:var(--red)}.team.b{color:var(--blue);flex-direction:row-reverse;text-align:right}
+.team.now{opacity:1;box-shadow:0 0 0 4px currentColor,0 0 22px currentColor;animation:pulse 1s steps(2) infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px currentColor,0 0 6px currentColor}}
+.team .nm{flex:1;font-size:clamp(18px,2.4vw,26px);font-weight:900;line-height:1.2}
+.team .nm small{display:block;font-family:var(--pix);font-size:10px;margin-bottom:4px}
+.team .sc{font-family:var(--pix);font-size:clamp(28px,4vw,46px);line-height:1;min-width:1.5em;text-align:center;color:var(--ink);text-shadow:3px 3px 0 currentColor}
+.team .sc.bump{animation:bump .5s steps(4)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.6)}100%{transform:scale(1)}}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:150px;text-align:center}
+.turn{font-weight:900;font-size:17px}
+.left{font-family:var(--pix);font-size:10px;color:var(--muted)}
+.msg{min-height:46px;text-align:center;font-size:clamp(18px,2.4vw,24px);font-weight:900;margin:4px 0 10px;color:var(--ink)}
+.msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
+.banner{position:fixed;left:0;right:0;top:40%;z-index:60;text-align:center;pointer-events:none;font-weight:900;font-size:clamp(28px,6vw,64px);
+  padding:14px 0;background:rgba(10,10,30,.88);border-top:6px solid currentColor;border-bottom:6px solid currentColor;animation:slide 1.2s steps(12) forwards}
+@keyframes slide{0%{transform:translateX(-100%)}25%,75%{transform:translateX(0)}100%{transform:translateX(100%)}}
+@media (max-width:640px){.board{grid-template-columns:1fr 1fr}.mid{grid-column:1/-1;order:-1;flex-direction:row;gap:14px;min-width:0}.team{padding:8px 10px}}
+/* 牌 */
+.grid{display:grid;gap:clamp(10px,1.4vw,18px);grid-template-columns:repeat(var(--cols),minmax(0,1fr));padding:6px}
+.grid.shake{animation:shake .4s steps(6)}
+@keyframes shake{25%{transform:translate(-8px,2px)}50%{transform:translate(8px,-2px)}75%{transform:translate(-4px,0)}}
+.c{position:relative;aspect-ratio:4/3;perspective:900px;border:0;background:none;padding:0;animation:deal .5s steps(5) backwards;animation-delay:calc(var(--d)*40ms)}
+@keyframes deal{from{transform:translateY(-60px) scale(.4);opacity:0}}
+.c .in{position:absolute;inset:0;transition:transform .35s steps(5);transform-style:preserve-3d}
+.c.up .in,.c.gone .in{transform:rotateY(180deg)}
+.c .f,.c .k{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px}
+.c .k{background:var(--green2);color:#fff;
+  background-image:linear-gradient(45deg,rgba(255,255,255,.08) 25%,transparent 25% 75%,rgba(255,255,255,.08) 75%),linear-gradient(45deg,rgba(255,255,255,.08) 25%,transparent 25% 75%,rgba(255,255,255,.08) 75%);background-size:16px 16px;background-position:0 0,8px 8px;
+  box-shadow:0 0 0 4px #0b3d1d,inset 0 0 0 4px var(--green),inset 8px 8px 0 0 rgba(255,255,255,.12)}
+.c:hover:not(.up):not(.gone) .k{filter:brightness(1.25)}
+.c .k svg{width:38%;height:auto;image-rendering:pixelated;animation:bob 1.6s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.c .k .no{position:absolute;top:8px;left:10px;font-family:var(--pix);font-size:10px;color:#c8ffd8}
+.c .f{transform:rotateY(180deg);background:#f4f4ff;color:#14142e;text-align:center;box-shadow:0 0 0 4px var(--ink),inset 0 0 0 4px #c9c9ee}
+.c .f{overflow:hidden;gap:2px}
+.c .f .ic{font-size:clamp(16px,2.2vw,26px);line-height:1}
+.c .f .pn{font-size:clamp(15px,2.1vw,25px);font-weight:900;line-height:1.2;word-break:keep-all}
+.c .f .ct{font-size:11px;color:#55557a}
+.c.hit .f .ct{display:none}
+.c .f .fm{font-size:clamp(12px,1.4vw,16px);font-weight:900;padding:0 8px;background:var(--gold);color:#2a1f00}
+.c.hit .f{background:#fff6c8;box-shadow:0 0 0 4px var(--gold),0 0 24px var(--gold)}
+.c.miss .f{box-shadow:0 0 0 4px var(--red),0 0 20px var(--red)}
+.c.gone{animation:vanish .6s 1s steps(6) forwards;pointer-events:none}
+@keyframes vanish{to{opacity:.15;filter:grayscale(1)}}
+.c.mine-r .f{outline:4px solid var(--red);outline-offset:4px}.c.mine-b .f{outline:4px solid var(--blue);outline-offset:4px}
+.spark{position:fixed;width:10px;height:10px;z-index:70;pointer-events:none;animation:spk .8s steps(8) forwards}
+@keyframes spk{to{transform:translate(var(--x),var(--y));opacity:0}}
+.plus{position:fixed;z-index:71;pointer-events:none;font-family:var(--pix);font-size:22px;color:var(--gold);text-shadow:3px 3px 0 #000;animation:up 1s steps(10) forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.bar{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+@media (max-width:640px){.c{aspect-ratio:1}.c .f .ct{display:none}.c .f .ic{font-size:18px}.c .f .pn{font-size:16px}.c .f .fm{font-size:12px;padding:0 6px}}
+</style>
   <section id="vGame" hidden>
     <div class="board">
-      <div class="team r" id="tR"><div class="nm"><span id="lR">紅隊</span><small>配對 <span id="pR">0</span> 組</small></div><div class="sc" id="sR">0</div></div>
-      <div class="mid"><div class="turn" id="turn">輪到紅隊</div><div class="left">剩下 <b id="left">0</b> 組</div></div>
-      <div class="team b" id="tB"><div class="nm"><span id="lB">藍隊</span><small>配對 <span id="pB">0</span> 組</small></div><div class="sc" id="sB">0</div></div>
+      <div class="team r" id="tR"><div class="nm"><small>1P</small><span id="lR">紅隊</span></div><div class="sc" id="sR">0</div></div>
+      <div class="mid"><div class="turn" id="turn">輪到紅隊</div><div class="left">LEFT <b id="left">0</b></div></div>
+      <div class="team b" id="tB"><div class="nm"><small>2P</small><span id="lB">藍隊</span></div><div class="sc" id="sB">0</div></div>
     </div>
     <p class="msg" id="msg" aria-live="polite">翻兩張牌，找出同一科的植物！</p>
     <div class="grid" id="grid"></div>
@@ -156,15 +174,34 @@ header h1 small{display:block;font-size:14px;font-weight:700;color:var(--muted);
     </div>
   </section>
 
-  <!-- 結果 -->
+<style>
+.res{text-align:center;padding:20px;margin-top:20px}
+.res .go{font-family:var(--pix);font-size:clamp(14px,2.4vw,22px);color:var(--gold);animation:blink 1s steps(1) infinite}
+.res .big{font-size:clamp(32px,6vw,60px);font-weight:900;margin:12px 0;animation:winb .6s steps(3) infinite alternate}
+@keyframes winb{to{transform:scale(1.08)}}
+.res .big.r{color:var(--red);text-shadow:4px 4px 0 #000}.res .big.b{color:var(--blue);text-shadow:4px 4px 0 #000}
+.res .final{font-size:22px;font-weight:900}
+.trophy{width:96px;height:96px;margin:0 auto;display:block;image-rendering:pixelated;animation:bob 1s steps(2) infinite}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:14px;text-align:left}
+.pr{padding:8px 12px;background:#0c0c22;box-shadow:0 0 0 3px var(--line);border-left:8px solid var(--muted)}
+.pr.r{border-left-color:var(--red)}.pr.b{border-left-color:var(--blue)}
+.pr b{display:block;font-size:17px;color:var(--gold)}
+.pr small{color:var(--muted)}
+.conf{position:fixed;top:-12px;width:10px;height:10px;z-index:80;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#yl-sign{text-align:center;font-size:14px;letter-spacing:.12em;color:var(--muted);padding:10px 16px 28px}
+@media (min-width:1600px){.wrap{zoom:1.25}}
+@media (min-width:2300px){.wrap{zoom:1.7}}
+</style>
   <section id="vEnd" hidden>
-    <div class="card res">
-      <div style="font-size:20px;font-weight:800;color:var(--muted)">比賽結束</div>
+    <div class="px res">
+      <div class="go">GAME CLEAR!</div>
+      <svg class="trophy" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ffd23f" d="M4 2h8v1h2v3h-1v1h-1v1h-1v1H9v2h2v1h1v2H4v-2h1v-1h2V9H5V8H4V7H3V6H2V3h2zM3 4v1h1V4zm9 0v1h1V4z"/><path fill="#b8860b" d="M5 13h6v1H5z"/></svg>
       <div class="big" id="winner"></div>
-      <div style="font-size:22px;font-weight:800" id="final"></div>
-      <h3 style="margin:18px 0 0;text-align:left">這一局的同科植物</h3>
+      <div class="final" id="final"></div>
+      <h3 style="margin:22px 0 0;text-align:left;color:var(--gold)">▶ 這一局的同科植物</h3>
       <div class="pairs" id="pairs"></div>
-      <div class="bar" style="margin-top:18px">
+      <div class="bar" style="margin-top:20px">
         <button class="btn" id="again">再玩一局（換新的牌）</button>
         <button class="btn ghost" id="toSetup">回到設定</button>
       </div>
@@ -174,7 +211,7 @@ header h1 small{display:block;font-size:14px;font-weight:700;color:var(--muted);
 <div id="yl-sign">園藝與休閒學程　蔡易霖</div>
 
 <script>
-(function(){
+{
 const $=id=>document.getElementById(id);
 // 科別資料：參考教甄／技藝競賽筆記的「作物科別」，再補常見果樹、花卉。v＝蔬菜 f＝果樹 h＝花卉觀賞 c＝農藝作物
 const FAM={
@@ -214,91 +251,144 @@ const FAM={
 };
 const CAT={v:["🥬","蔬菜"],f:["🍎","果樹"],h:["🌸","花卉觀賞"],c:["🌾","農藝作物"]};
 const DATA=Object.entries(FAM).map(([fam,s])=>({fam,plants:s.split(" ").map(x=>({n:x.slice(0,-1),c:x.slice(-1)}))}));
-const RANGES=[["all","全部植物","不限"],["v","蔬菜",""],["f","果樹",""],["h","花卉觀賞",""]];
+const RANGES=[["all","全部植物"],["v","蔬菜"],["f","果樹"],["h","花卉觀賞"]];
 const NS=[6,8,10,12];
 let cat="all", nPairs=8;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-function pool(){ return DATA.map(d=>({fam:d.fam,plants:d.plants.filter(p=>cat==="all"||p.c===cat)})).filter(d=>d.plants.length>=2); }
-function maxPairs(){ return pool().length; }
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v==="1";}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,v?"1":"0");}catch(e){}}};
+
+/* ========== 8-bit 音效與配樂（Web Audio 即時合成） ========== */
+const A={ctx:null,master:null,bgm:store.get("pff-bgm",true),sfx:store.get("pff-sfx",true),timer:null,step:0,next:0};
+function ac(){ if(!A.ctx){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; A.ctx=new C(); A.master=A.ctx.createGain(); A.master.gain.value=.5; A.master.connect(A.ctx.destination);} if(A.ctx.state==="suspended") A.ctx.resume(); return A.ctx; }
+function tone(f,t,d,type="square",v=.16,f2){ const c=A.ctx; if(!c||!f) return; const o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(v,t); g.gain.setValueAtTime(v,t+d*.7); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g); g.connect(A.master); o.start(t); o.stop(t+d+.02); }
+function noise(t,d,v=.08){ const c=A.ctx; const b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),x=b.getChannelData(0); for(let i=0;i<x.length;i++) x[i]=Math.random()*2-1;
+  const s=c.createBufferSource(),g=c.createGain(),h=c.createBiquadFilter(); h.type="highpass"; h.frequency.value=6000; s.buffer=b; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); s.connect(h); h.connect(g); g.connect(A.master); s.start(t); }
+const N=n=>n?440*Math.pow(2,(n-69)/12):0; // MIDI → 頻率
+const SFX={
+  flip(){ const t=A.ctx.currentTime; tone(660,t,.05,"square",.12,1320); },
+  ok(){ const t=A.ctx.currentTime; [72,76,79,84].forEach((m,i)=>tone(N(m),t+i*.07,.09,"square",.14)); tone(N(88),t+.28,.25,"square",.12); },
+  bad(){ const t=A.ctx.currentTime; tone(330,t,.16,"sawtooth",.12,220); tone(220,t+.17,.28,"sawtooth",.12,110); },
+  win(){ const t=A.ctx.currentTime; const m=[67,67,67,72,0,76,74,72,79,0,84], d=[.12,.12,.12,.36,.06,.12,.12,.12,.5,.06,.7]; let s=t;
+    m.forEach((n,i)=>{ if(n){ tone(N(n),s,d[i],"square",.15); tone(N(n-12),s,d[i],"triangle",.2); } s+=d[i]; }); },
+  turn(){ const t=A.ctx.currentTime; tone(N(76),t,.06,"square",.08); tone(N(81),t+.07,.08,"square",.08); },
+  click(){ const t=A.ctx.currentTime; tone(1200,t,.03,"square",.06); }
+};
+function sfx(k){ if(!A.sfx||!ac()) return; SFX[k](); }
+// 原創 8 小節循環旋律：主旋律（方波）＋低音（三角波）＋小鼓（雜訊）
+const MEL=[72,0,76,79, 76,0,72,0, 74,0,77,81, 79,0,77,76, 72,0,76,79, 84,0,81,79, 77,76,74,72, 74,0,0,0,
+           69,0,72,76, 74,72,71,0, 72,0,74,76, 77,0,76,74, 76,0,79,84, 81,0,79,77, 76,74,72,71, 72,0,0,0];
+const BAS=[48,48,55,55, 45,45,52,52, 41,41,48,48, 43,43,50,50, 48,48,55,55, 45,45,52,52, 41,41,43,43, 43,43,47,47,
+           45,45,52,52, 43,43,50,50, 41,41,48,48, 43,43,50,50, 48,48,55,55, 41,41,48,48, 43,43,50,50, 48,48,48,48];
+const STEP=60/150/2; // 150 BPM 八分音符
+function sched(){ const c=A.ctx; while(A.next<c.currentTime+.15){ const i=A.step%MEL.length;
+    if(MEL[i]) tone(N(MEL[i]),A.next,STEP*.9,"square",.05);
+    if(i%2===0) tone(N(BAS[i]),A.next,STEP*1.8,"triangle",.11);
+    if(i%4===2) noise(A.next,.05,.035);
+    A.next+=STEP; A.step++; } }
+function bgmStart(){ if(!A.bgm||A.timer||!ac()) return; A.step=0; A.next=A.ctx.currentTime+.1; A.timer=setInterval(sched,40); }
+function bgmStop(){ clearInterval(A.timer); A.timer=null; }
+function syncToggles(){ $("bgmBtn").setAttribute("aria-pressed",A.bgm); $("sfxBtn").setAttribute("aria-pressed",A.sfx); }
+$("bgmBtn").onclick=()=>{ A.bgm=!A.bgm; store.set("pff-bgm",A.bgm); syncToggles(); if(A.bgm&&!$("vGame").hidden) bgmStart(); else bgmStop(); };
+$("sfxBtn").onclick=()=>{ A.sfx=!A.sfx; store.set("pff-sfx",A.sfx); syncToggles(); if(A.sfx) sfx("click"); };
+syncToggles();
+
+/* ========== 動畫小工具 ========== */
+const COLORS=["#ffd23f","#38d26b","#ff6ec7","#4da3ff","#ffffff","#ff4d5e"];
+function sparks(elm,n=18){ const r=elm.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(let i=0;i<n;i++){ const s=document.createElement("i"); s.className="spark"; const a=Math.random()*Math.PI*2,d=50+Math.random()*90;
+    s.style.cssText=`left:${cx}px;top:${cy}px;background:${COLORS[i%COLORS.length]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px`; document.body.appendChild(s); setTimeout(()=>s.remove(),900); } }
+function plus(elm){ const r=elm.getBoundingClientRect(),p=document.createElement("i"); p.className="plus"; p.textContent="+1"; p.style.left=(r.left+r.width/2-20)+"px"; p.style.top=(r.top)+"px"; document.body.appendChild(p); setTimeout(()=>p.remove(),1100); }
+function banner(text,color){ const b=document.createElement("div"); b.className="banner"; b.style.color=color; b.textContent=text; document.body.appendChild(b); setTimeout(()=>b.remove(),1300); }
+function confetti(){ for(let i=0;i<90;i++){ const c=document.createElement("i"); c.className="conf"; c.style.cssText=`left:${Math.random()*100}vw;background:${COLORS[i%COLORS.length]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s`; document.body.appendChild(c); setTimeout(()=>c.remove(),5000); } }
+
+/* ========== 設定畫面 ========== */
+function pool(k=cat){ return DATA.map(d=>({fam:d.fam,plants:d.plants.filter(p=>k==="all"||p.c===k)})).filter(d=>d.plants.length>=2); }
 function drawPick(){
-  $("pickCat").innerHTML=RANGES.map(([k,a])=>{const save=cat;cat=k;const m=maxPairs();cat=save;return `<button class="pk" data-c="${k}" aria-pressed="${k===cat}">${a}<small>${m} 個科可以出題</small></button>`;}).join("");
-  const m=maxPairs(); if(nPairs>m) nPairs=NS.filter(n=>n<=m).pop()||m;
-  $("pickN").innerHTML=NS.map(n=>`<button class="pk" data-n="${n}" aria-pressed="${n===nPairs}" ${n>m?"disabled style='opacity:.4'":""}>${n} 組<small>${n*2} 張牌</small></button>`).join("");
-  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;drawPick();});
-  document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{if(+b.dataset.n<=maxPairs()){nPairs=+b.dataset.n;drawPick();}});
+  $("pickCat").innerHTML=RANGES.map(([k,a])=>`<button class="pk" data-c="${k}" aria-pressed="${k===cat}">${a}<small>${pool(k).length} 個科可以出題</small></button>`).join("");
+  const m=pool().length; if(nPairs>m) nPairs=NS.filter(n=>n<=m).pop()||m;
+  $("pickN").innerHTML=NS.map(n=>`<button class="pk" data-n="${n}" aria-pressed="${n===nPairs}" ${n>m?"disabled style='opacity:.35'":""}>${n} 組<small>${n*2} 張牌</small></button>`).join("");
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;sfx("click");drawPick();});
+  document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{if(+b.dataset.n<=pool().length){nPairs=+b.dataset.n;sfx("click");drawPick();}});
 }
-// 遊戲狀態
+
+/* ========== 遊戲 ========== */
 let G=null;
-const TEAM={r:"r",b:"b"};
+const COL={r:"var(--red)",b:"var(--blue)"};
 function names(){ return {r:($("nameR").value.trim()||"紅隊"),b:($("nameB").value.trim()||"藍隊")}; }
 function show(v){ ["vSetup","vGame","vEnd"].forEach(x=>$(x).hidden=x!==v); window.scrollTo({top:0}); }
+const LEAF='<svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="#c8ffd8" d="M7 8h2v7H7z"/><path fill="#8ff0ad" d="M2 2h3v1h1v1h1v4H5V7H4V6H3V5H2z"/><path fill="#5be38a" d="M10 4h4v2h-1v2h-1v1h-1v1H9V6h1z"/></svg>';
+function setCols(){ if(!G) return; const n=G.cards.length, w=window.innerWidth;
+  $("grid").style.setProperty("--cols",w<640?4:w<1000?(n<=12?4:6):(n<=12?6:8)); }
+addEventListener("resize",setCols);
 function newGame(){
-  const fams=shuffle(pool()).slice(0,nPairs);
-  let cards=[];
-  fams.forEach((d,i)=>{ shuffle(d.plants).slice(0,2).forEach(p=>cards.push({fam:d.fam,n:p.n,c:p.c,pair:i})); });
+  ac();
+  const fams=shuffle(pool()).slice(0,nPairs); let cards=[];
+  fams.forEach((d,i)=>shuffle(d.plants).slice(0,2).forEach(p=>cards.push({fam:d.fam,n:p.n,c:p.c})));
   cards=shuffle(cards);
   G={cards,up:[],lock:false,turn:Math.random()<.5?"r":"b",score:{r:0,b:0},done:[],nm:names()};
   setCols();
-  $("grid").innerHTML=cards.map((c,i)=>`<button class="c" data-i="${i}" aria-label="第 ${i+1} 張牌"><span class="in"><span class="k"><span class="no">${i+1}</span>${LEAF}</span><span class="f"><span class="ic">${CAT[c.c][0]}</span><span class="pn">${c.n}</span><span class="ct">${CAT[c.c][1]}</span></span></span></button>`).join("");
+  $("grid").innerHTML=cards.map((c,i)=>`<button class="c" data-i="${i}" style="--d:${i}" aria-label="第 ${i+1} 張牌"><span class="in"><span class="k"><span class="no">${String(i+1).padStart(2,"0")}</span>${LEAF}</span><span class="f"><span class="ic">${CAT[c.c][0]}</span><span class="pn">${c.n}</span><span class="ct">${CAT[c.c][1]}</span></span></span></button>`).join("");
   document.querySelectorAll("#grid .c").forEach(b=>b.onclick=()=>flip(+b.dataset.i));
   $("lR").textContent=G.nm.r; $("lB").textContent=G.nm.b;
+  show("vGame"); upd();
   say(`${G.nm[G.turn]}先開始！翻兩張牌，找出同一科的植物。`,"");
-  upd(); show("vGame");
+  banner(`${G.nm[G.turn]} 先攻！`,COL[G.turn]); sfx("turn"); bgmStart();
 }
-function setCols(){ if(!G) return; const n=G.cards.length, w=window.innerWidth;
-  const cols=w<640?4:w<1000?(n<=12?4:6):(n<=12?6:8);
-  $("grid").style.setProperty("--cols",cols); }
-window.addEventListener("resize",setCols);
-const LEAF='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58 V30" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M32 34 C14 32 8 18 10 6 C24 8 34 18 32 34Z" fill="#c9eab0"/><path d="M32 40 C48 40 56 28 56 16 C42 16 32 26 32 40Z" fill="#9fd77e"/></svg>';
 function say(t,k){ const m=$("msg"); m.innerHTML=t; m.className="msg "+(k||""); }
 function upd(){
   $("sR").textContent=G.score.r; $("sB").textContent=G.score.b;
-  $("pR").textContent=G.score.r; $("pB").textContent=G.score.b;
   $("tR").classList.toggle("now",G.turn==="r"); $("tB").classList.toggle("now",G.turn==="b");
-  $("turn").innerHTML=`輪到 <b style="color:var(--${G.turn==='r'?'red':'blue'})">${G.nm[G.turn]}</b>`;
+  $("turn").innerHTML=`輪到 <span style="color:${COL[G.turn]}">${G.nm[G.turn]}</span>`;
   $("left").textContent=nPairs-G.done.length;
 }
-function el(i){ return document.querySelector(`#grid .c[data-i="${i}"]`); }
+const el=i=>document.querySelector(`#grid .c[data-i="${i}"]`);
+function switchTurn(){ G.turn=G.turn==="r"?"b":"r"; upd(); banner(`換 ${G.nm[G.turn]}！`,COL[G.turn]); sfx("turn"); say(`輪到 ${G.nm[G.turn]}，翻兩張牌！`,""); }
 function flip(i){
   if(!G||G.lock) return; const c=G.cards[i]; if(c.gone||G.up.includes(i)) return;
-  G.up.push(i); el(i).classList.add("up");
+  G.up.push(i); el(i).classList.add("up"); sfx("flip");
   if(G.up.length<2){ say(`${CAT[c.c][0]} <b>${c.n}</b>……再翻一張，找同一科的植物！`,""); return; }
   G.lock=true;
   const [a,b]=G.up.map(k=>G.cards[k]);
   if(a.fam===b.fam){
     setTimeout(()=>{
-      G.up.forEach(k=>{ G.cards[k].gone=true; const e=el(k); e.classList.add("hit","gone","mine-"+G.turn); e.querySelector(".f").insertAdjacentHTML("beforeend",`<span class="fm">${a.fam}</span>`); });
+      G.up.forEach(k=>{ G.cards[k].gone=true; const e=el(k); e.classList.add("hit","gone","mine-"+G.turn); e.querySelector(".f").insertAdjacentHTML("beforeend",`<span class="fm">${a.fam}</span>`); sparks(e); });
+      plus(el(G.up[0])); sfx("ok");
       G.score[G.turn]++; G.done.push({fam:a.fam,a:a.n,b:b.n,t:G.turn});
+      const sc=$(G.turn==="r"?"sR":"sB"); sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump");
       say(`✓ 答對了！${a.n}和${b.n}都是 <b>${a.fam}</b>，${G.nm[G.turn]}加 1 分，再翻一次！`,"ok");
       G.up=[]; upd();
-      if(G.done.length===nPairs){ setTimeout(end,1600); } else G.lock=false;
-    },450);
+      if(G.done.length===nPairs) setTimeout(end,1700); else G.lock=false;
+    },380);
   } else {
-    setTimeout(()=>{ G.up.forEach(k=>el(k).classList.add("miss")); say(`✕ 不同科！${a.n}和${b.n}不是同一科，換對手。`,"bad"); },450);
-    setTimeout(()=>{
-      G.up.forEach(k=>{ const e=el(k); e.classList.remove("up","miss"); });
-      G.up=[]; G.turn=G.turn==="r"?"b":"r"; G.lock=false; upd();
-      say(`輪到 ${G.nm[G.turn]}，翻兩張牌！`,"");
-    },2200);
+    setTimeout(()=>{ G.up.forEach(k=>el(k).classList.add("miss")); const g=$("grid"); g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake"); sfx("bad");
+      say(`✕ 不同科！${a.n}和${b.n}不是同一科，換對手。`,"bad"); },380);
+    setTimeout(()=>{ G.up.forEach(k=>el(k).classList.remove("up","miss")); G.up=[]; G.lock=false; switchTurn(); },2200);
   }
 }
 function end(){
+  bgmStop();
   const {r,b}=G.score, nm=G.nm;
   $("winner").className="big "+(r>b?"r":b>r?"b":"");
-  $("winner").textContent=r===b?"平手！兩隊都很厲害":`🏆 ${r>b?nm.r:nm.b} 獲勝！`;
-  $("final").innerHTML=`<span style="color:var(--red)">${nm.r} ${r} 分</span>　：　<span style="color:var(--blue)">${nm.b} ${b} 分</span>`;
-  $("pairs").innerHTML=G.done.map(d=>`<div class="pr ${d.t}"><b>${d.fam}</b>${d.a}、${d.b}<br><small style="color:var(--muted)">${nm[d.t]}配對</small></div>`).join("");
-  show("vEnd");
+  $("winner").textContent=r===b?"平手！兩隊都很厲害":`${r>b?nm.r:nm.b} 獲勝！`;
+  $("final").innerHTML=`<span style="color:var(--red)">${nm.r} ${r} 分</span>　VS　<span style="color:var(--blue)">${nm.b} ${b} 分</span>`;
+  $("pairs").innerHTML=G.done.map(d=>`<div class="pr ${d.t}"><b>${d.fam}</b>${d.a}、${d.b}<br><small>${nm[d.t]}配對</small></div>`).join("");
+  show("vEnd"); sfx("win"); confetti();
 }
-$("go").onclick=newGame; $("again").onclick=newGame; $("toSetup").onclick=()=>{G=null;drawPick();show("vSetup");};
-$("skip").onclick=()=>{ if(!G||G.lock) return; G.up.forEach(k=>el(k).classList.remove("up")); G.up=[]; G.turn=G.turn==="r"?"b":"r"; upd(); say(`換 ${G.nm[G.turn]}！`,""); };
-$("reset").onclick=function(){ const r=this; if(r.dataset.arm){ delete r.dataset.arm; r.textContent="↺ 重新開始"; r.classList.remove("warn"); G=null; drawPick(); show("vSetup"); } else { r.dataset.arm="1"; r.textContent="確定重新開始？再按一次"; r.classList.add("warn"); setTimeout(()=>{ if(r.dataset.arm){ delete r.dataset.arm; r.textContent="↺ 重新開始"; r.classList.remove("warn"); } },3000); } };
+$("go").onclick=()=>{ sfx("click"); newGame(); };
+$("again").onclick=()=>{ sfx("click"); newGame(); };
+$("toSetup").onclick=()=>{ sfx("click"); bgmStop(); G=null; drawPick(); show("vSetup"); };
+$("skip").onclick=()=>{ if(!G||G.lock) return; G.up.forEach(k=>el(k).classList.remove("up")); G.up=[]; switchTurn(); };
+$("reset").onclick=function(){ const r=this; sfx("click");
+  if(r.dataset.arm){ delete r.dataset.arm; r.textContent="↺ 重新開始"; r.classList.remove("warn"); bgmStop(); G=null; drawPick(); show("vSetup"); }
+  else { r.dataset.arm="1"; r.textContent="確定重新開始？再按一次"; r.classList.add("warn"); setTimeout(()=>{ if(r.dataset.arm){ delete r.dataset.arm; r.textContent="↺ 重新開始"; r.classList.remove("warn"); } },3000); } };
 // 全螢幕
-(function(){ const d=document,e=d.documentElement,req=e.requestFullscreen||e.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen,b=$("fsBtn"); if(!req) return; b.hidden=false;
-  const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement), u=()=>{b.setAttribute("aria-pressed",on());b.textContent=on()?"⤡ 退出全螢幕":"⛶ 全螢幕";};
+(()=>{ const d=document,e=d.documentElement,req=e.requestFullscreen||e.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen,b=$("fsBtn"); if(!req) return; b.hidden=false;
+  const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement), u=()=>{b.textContent=on()?"⤡ 退出全螢幕":"⛶ 全螢幕";};
   b.onclick=()=>{try{on()?ex.call(d):req.call(e);}catch(_){}}; d.addEventListener("fullscreenchange",u); d.addEventListener("webkitfullscreenchange",u); u(); })();
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) bgmStop(); else if(G&&!$("vGame").hidden) bgmStart(); });
 drawPick();
-})();
+}
 </script>
 </body>
 </html>
