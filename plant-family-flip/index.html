@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>植物科別翻牌消消樂</title>
+<style>
+:root{
+  --bg:#f3f6ee;--paper:#fff;--ink:#22301f;--muted:#64705f;--line:#dbe3d2;
+  --accent:#2f6b3a;--accent-ink:#fff;--accent-soft:#e2efe0;
+  --red:#d6453a;--red-soft:#fde4e1;--blue:#2f6fd1;--blue-soft:#e2ebfc;
+  --back1:#3f8a4c;--back2:#2f6b3a;--gold:#f2b632;
+  --f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141a13;--paper:#1f271d;--ink:#e9f0e4;--muted:#a8b5a1;--line:#344131;
+  --accent:#7fcf8c;--accent-ink:#10170f;--accent-soft:#213522;
+  --red:#ff7f74;--red-soft:#3d1f1c;--blue:#86aef5;--blue-soft:#1c2740;--back1:#2f6b3a;--back2:#1f4a28}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.6;min-height:100vh;
+  background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px);background-size:24px 24px}
+.wrap{max-width:1200px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 24px max(16px,env(safe-area-inset-right))}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:800;padding:10px 24px;min-height:46px;font-size:17px}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.btn.warn{background:var(--red);color:#fff}
+.btn.sm{min-height:40px;padding:6px 16px;font-size:15px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(24px,4vw,36px);font-weight:900;letter-spacing:.04em;flex:1}
+header h1 small{display:block;font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.1em}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+/* 設定 */
+.setup{max-width:760px;margin:18px auto 0;display:grid;gap:14px}
+.setup h2{margin:0 0 6px;font-size:22px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.teams label{display:flex;flex-direction:column;gap:4px;font-weight:800;border-radius:12px;padding:10px 12px}
+.teams label.r{background:var(--red-soft);color:var(--red)}.teams label.b{background:var(--blue-soft);color:var(--blue)}
+.teams input{font:inherit;font-size:20px;font-weight:800;border:2px solid currentColor;border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink);width:100%}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pk{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:8px 16px;font-weight:800;min-height:46px}
+.pk small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.pk[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.rules{margin:0;padding-left:1.3em}
+.rules li{margin:3px 0}
+.rules b{color:var(--accent)}
+/* 計分板 */
+.board{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin:14px 0 12px}
+.team{border-radius:16px;padding:10px 16px;display:flex;align-items:center;gap:12px;border:3px solid transparent;transition:.25s;opacity:.55}
+.team.r{background:var(--red-soft);color:var(--red)}.team.b{background:var(--blue-soft);color:var(--blue);flex-direction:row-reverse;text-align:right}
+.team.now{opacity:1;border-color:currentColor;box-shadow:0 6px 18px rgba(0,0,0,.12);transform:scale(1.02)}
+.team .nm{font-size:clamp(18px,2.4vw,26px);font-weight:900;flex:1;line-height:1.2}
+.team .nm small{display:block;font-size:14px;font-weight:700}
+.team .sc{font-size:clamp(36px,5vw,56px);font-weight:900;line-height:1;min-width:1.4em;text-align:center}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:150px}
+.turn{font-size:15px;font-weight:800;color:var(--muted);text-align:center}
+.left{font-size:14px;color:var(--muted)}
+.msg{min-height:44px;text-align:center;font-size:clamp(18px,2.4vw,24px);font-weight:900;margin:0 0 10px}
+.msg.ok{color:var(--accent)}.msg.bad{color:var(--red)}
+/* 牌 */
+.grid{display:grid;gap:clamp(6px,1vw,12px);grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.c{position:relative;aspect-ratio:4/3;perspective:900px;border:0;background:none;padding:0}
+.c .in{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}
+.c.up .in,.c.gone .in{transform:rotateY(180deg)}
+.c .f,.c .k{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px}
+.c .k{background:linear-gradient(135deg,var(--back1),var(--back2));color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.18);border:3px solid rgba(255,255,255,.35)}
+.c .k svg{width:42%;height:auto;opacity:.9}
+.c .k .no{position:absolute;top:6px;left:10px;font-size:13px;font-weight:800;opacity:.75}
+.c .f{transform:rotateY(180deg);background:var(--paper);border:3px solid var(--accent);color:var(--ink);text-align:center}
+.c .f .ic{font-size:clamp(20px,3vw,34px);line-height:1}
+.c .f .pn{font-size:clamp(16px,2.4vw,28px);font-weight:900;line-height:1.25;margin-top:4px;word-break:keep-all}
+.c .f .ct{font-size:12px;color:var(--muted);margin-top:2px}
+.c .f .fm{font-size:clamp(13px,1.6vw,17px);font-weight:900;margin-top:4px;border-radius:999px;padding:1px 10px;background:var(--gold);color:#3a2a00}
+.c.hit .f{border-color:var(--gold);background:#fff8dc;color:#2a2118}
+.c.miss .f{border-color:var(--red);animation:shake .4s}
+.c.gone{animation:vanish .7s .7s forwards;pointer-events:none}
+.c.gone .f{border-color:var(--gold)}
+.c.mine-r .f{box-shadow:0 0 0 4px var(--red)}.c.mine-b .f{box-shadow:0 0 0 4px var(--blue)}
+@keyframes shake{20%,60%{transform:rotateY(180deg) translateX(-6px)}40%,80%{transform:rotateY(180deg) translateX(6px)}}
+@keyframes vanish{to{opacity:.13;transform:scale(.9)}}
+.c:focus-visible{outline:4px solid var(--gold);outline-offset:3px;border-radius:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+/* 結果 */
+.res{text-align:center}
+.res .big{font-size:clamp(30px,5vw,52px);font-weight:900;margin:6px 0}
+.res .big.r{color:var(--red)}.res .big.b{color:var(--blue)}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:12px;text-align:left}
+.pr{border-radius:12px;padding:8px 12px;background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--muted)}
+.pr.r{border-left-color:var(--red)}.pr.b{border-left-color:var(--blue)}
+.pr b{display:block;font-size:17px}
+.fsbtn{border:2px solid var(--accent);background:var(--paper);color:var(--accent);border-radius:999px;padding:6px 14px;min-height:44px;font-weight:800}
+.fsbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#yl-sign{text-align:center;font-size:14px;letter-spacing:.12em;color:var(--muted);padding:10px 16px 28px}
+@media (max-width:640px){
+  .board{grid-template-columns:1fr 1fr}.mid{grid-column:1/-1;order:-1;flex-direction:row;min-width:0}
+  .team{padding:8px 10px}.teams{grid-template-columns:1fr}
+  .c .f .ct{display:none}
+  .c{aspect-ratio:1}
+  .c .f .ic{font-size:18px}
+  .c .f .pn{font-size:16px}
+  .c .f .fm{font-size:12px;padding:0 6px}
+}
+@media (min-width:1600px){.wrap{zoom:1.25}}
+@media (min-width:2300px){.wrap{zoom:1.7}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1><small>園藝作物科別・兩隊對抗</small>植物科別翻牌消消樂</h1>
+    <button class="fsbtn" id="fsBtn" type="button" hidden>⛶ 全螢幕</button>
+  </header>
+
+  <!-- 設定 -->
+  <section id="vSetup" class="setup">
+    <div class="card">
+      <h2>遊戲規則</h2>
+      <ol class="rules">
+        <li>兩隊輪流，每次翻開 <b>2 張</b>牌。</li>
+        <li>兩張是<b>不同植物、但同一科</b> → 消掉，得 1 分，<b>同一隊再翻一次</b>。</li>
+        <li>不同科 → 蓋回去，換另一隊。記住翻過的牌很重要！</li>
+        <li>全部消完，分數高的隊伍獲勝。</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>隊伍名稱</h2>
+      <div class="teams">
+        <label class="r">紅隊<input id="nameR" value="紅隊" maxlength="10"></label>
+        <label class="b">藍隊<input id="nameB" value="藍隊" maxlength="10"></label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>植物範圍</h2>
+      <div class="pick" id="pickCat"></div>
+      <h2 style="margin-top:14px">牌數</h2>
+      <div class="pick" id="pickN"></div>
+    </div>
+    <div style="text-align:center"><button class="btn" id="go" style="font-size:20px;padding:12px 40px">開始對戰 →</button></div>
+  </section>
+
+  <!-- 遊戲 -->
+  <section id="vGame" hidden>
+    <div class="board">
+      <div class="team r" id="tR"><div class="nm"><span id="lR">紅隊</span><small>配對 <span id="pR">0</span> 組</small></div><div class="sc" id="sR">0</div></div>
+      <div class="mid"><div class="turn" id="turn">輪到紅隊</div><div class="left">剩下 <b id="left">0</b> 組</div></div>
+      <div class="team b" id="tB"><div class="nm"><span id="lB">藍隊</span><small>配對 <span id="pB">0</span> 組</small></div><div class="sc" id="sB">0</div></div>
+    </div>
+    <p class="msg" id="msg" aria-live="polite">翻兩張牌，找出同一科的植物！</p>
+    <div class="grid" id="grid"></div>
+    <div class="bar">
+      <button class="btn ghost sm" id="skip">換另一隊</button>
+      <button class="btn ghost sm" id="reset">↺ 重新開始</button>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="vEnd" hidden>
+    <div class="card res">
+      <div style="font-size:20px;font-weight:800;color:var(--muted)">比賽結束</div>
+      <div class="big" id="winner"></div>
+      <div style="font-size:22px;font-weight:800" id="final"></div>
+      <h3 style="margin:18px 0 0;text-align:left">這一局的同科植物</h3>
+      <div class="pairs" id="pairs"></div>
+      <div class="bar" style="margin-top:18px">
+        <button class="btn" id="again">再玩一局（換新的牌）</button>
+        <button class="btn ghost" id="toSetup">回到設定</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="yl-sign">園藝與休閒學程　蔡易霖</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+// 科別資料：參考教甄／技藝競賽筆記的「作物科別」，再補常見果樹、花卉。v＝蔬菜 f＝果樹 h＝花卉觀賞 c＝農藝作物
+const FAM={
+ "十字花科":"甘藍v 蘿蔔v 花椰菜v 青花菜v 小白菜v 芥藍v 山葵v 葉牡丹h",
+ "菊科":"萵苣v 茼蒿v 牛蒡v 紅鳳菜v 大波斯菊h 萬壽菊h 向日葵h 菊花h 瑪格麗特h",
+ "豆科":"豌豆v 菜豆v 毛豆v 豇豆v 豆薯v 落花生c 大豆c",
+ "葫蘆科":"西瓜v 南瓜v 絲瓜v 胡瓜v 苦瓜v 冬瓜v 甜瓜v 扁蒲v",
+ "茄科":"番茄v 茄子v 辣椒v 甜椒v 馬鈴薯v 矮牽牛h",
+ "繖形花科":"胡蘿蔔v 芹菜v 芫荽v 茴香v",
+ "禾本科":"水稻c 玉米c 小麥c 甘蔗c 高粱c 竹筍v 茭白筍v",
+ "旋花科":"甘藷c 蕹菜v 牽牛花h 蔦蘿h",
+ "蔥科":"蔥v 洋蔥v 大蒜v 韭菜v",
+ "石蒜科":"水仙h 孤挺花h 文殊蘭h 蜘蛛百合h",
+ "百合科":"百合h 鬱金香h 金針菜v 吊蘭h",
+ "薔薇科":"蘋果f 梨f 枇杷f 桃f 梅f 李f 草莓f 玫瑰h",
+ "芸香科":"柑橘f 檸檬f 柚子f 金柑f 柳橙f",
+ "無患子科":"荔枝f 龍眼f 紅毛丹f",
+ "桃金孃科":"蓮霧f 番石榴f 白千層h 尤加利h",
+ "漆樹科":"芒果f 腰果f 開心果f",
+ "蘭科":"蝴蝶蘭h 文心蘭h 石斛蘭h 嘉德麗雅蘭h 拖鞋蘭h",
+ "天南星科":"芋v 黛粉葉h 黃金葛h 白鶴芋h 海芋h 粗肋草h",
+ "大戟科":"聖誕紅h 變葉木h 麒麟花h 木薯c",
+ "莧科":"莧菜v 雞冠花h 千日紅h",
+ "錦葵科":"朱槿h 木槿h 黃秋葵v 棉花c",
+ "桑科":"桑f 無花果f 麵包樹f 榕樹h",
+ "唇形科":"薄荷v 九層塔v 紫蘇v 迷迭香v",
+ "石竹科":"康乃馨h 滿天星h 石竹h",
+ "苦苣苔科":"非洲堇h 大岩桐h",
+ "鳶尾科":"唐菖蒲h 鳶尾h 小蒼蘭h 番紅花h",
+ "山茶科":"茶c 山茶花h 茶梅h",
+ "芭蕉科":"香蕉f 芭蕉f",
+ "藜科":"菠菜v 甜菜v 紅藜c",
+ "薑科":"薑v 薑黃c 月桃h",
+ "杜鵑花科":"杜鵑h 藍莓f",
+ "葡萄科":"葡萄f 地錦h",
+ "鳳梨科":"鳳梨f 空氣鳳梨h"
+};
+const CAT={v:["🥬","蔬菜"],f:["🍎","果樹"],h:["🌸","花卉觀賞"],c:["🌾","農藝作物"]};
+const DATA=Object.entries(FAM).map(([fam,s])=>({fam,plants:s.split(" ").map(x=>({n:x.slice(0,-1),c:x.slice(-1)}))}));
+const RANGES=[["all","全部植物","不限"],["v","蔬菜",""],["f","果樹",""],["h","花卉觀賞",""]];
+const NS=[6,8,10,12];
+let cat="all", nPairs=8;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function pool(){ return DATA.map(d=>({fam:d.fam,plants:d.plants.filter(p=>cat==="all"||p.c===cat)})).filter(d=>d.plants.length>=2); }
+function maxPairs(){ return pool().length; }
+function drawPick(){
+  $("pickCat").innerHTML=RANGES.map(([k,a])=>{const save=cat;cat=k;const m=maxPairs();cat=save;return `<button class="pk" data-c="${k}" aria-pressed="${k===cat}">${a}<small>${m} 個科可以出題</small></button>`;}).join("");
+  const m=maxPairs(); if(nPairs>m) nPairs=NS.filter(n=>n<=m).pop()||m;
+  $("pickN").innerHTML=NS.map(n=>`<button class="pk" data-n="${n}" aria-pressed="${n===nPairs}" ${n>m?"disabled style='opacity:.4'":""}>${n} 組<small>${n*2} 張牌</small></button>`).join("");
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;drawPick();});
+  document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{if(+b.dataset.n<=maxPairs()){nPairs=+b.dataset.n;drawPick();}});
+}
+// 遊戲狀態
+let G=null;
+const TEAM={r:"r",b:"b"};
+function names(){ return {r:($("nameR").value.trim()||"紅隊"),b:($("nameB").value.trim()||"藍隊")}; }
+function show(v){ ["vSetup","vGame","vEnd"].forEach(x=>$(x).hidden=x!==v); window.scrollTo({top:0}); }
+function newGame(){
+  const fams=shuffle(pool()).slice(0,nPairs);
+  let cards=[];
+  fams.forEach((d,i)=>{ shuffle(d.plants).slice(0,2).forEach(p=>cards.push({fam:d.fam,n:p.n,c:p.c,pair:i})); });
+  cards=shuffle(cards);
+  G={cards,up:[],lock:false,turn:Math.random()<.5?"r":"b",score:{r:0,b:0},done:[],nm:names()};
+  setCols();
+  $("grid").innerHTML=cards.map((c,i)=>`<button class="c" data-i="${i}" aria-label="第 ${i+1} 張牌"><span class="in"><span class="k"><span class="no">${i+1}</span>${LEAF}</span><span class="f"><span class="ic">${CAT[c.c][0]}</span><span class="pn">${c.n}</span><span class="ct">${CAT[c.c][1]}</span></span></span></button>`).join("");
+  document.querySelectorAll("#grid .c").forEach(b=>b.onclick=()=>flip(+b.dataset.i));
+  $("lR").textContent=G.nm.r; $("lB").textContent=G.nm.b;
+  say(`${G.nm[G.turn]}先開始！翻兩張牌，找出同一科的植物。`,"");
+  upd(); show("vGame");
+}
+function setCols(){ if(!G) return; const n=G.cards.length, w=window.innerWidth;
+  const cols=w<640?4:w<1000?(n<=12?4:6):(n<=12?6:8);
+  $("grid").style.setProperty("--cols",cols); }
+window.addEventListener("resize",setCols);
+const LEAF='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58 V30" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M32 34 C14 32 8 18 10 6 C24 8 34 18 32 34Z" fill="#c9eab0"/><path d="M32 40 C48 40 56 28 56 16 C42 16 32 26 32 40Z" fill="#9fd77e"/></svg>';
+function say(t,k){ const m=$("msg"); m.innerHTML=t; m.className="msg "+(k||""); }
+function upd(){
+  $("sR").textContent=G.score.r; $("sB").textContent=G.score.b;
+  $("pR").textContent=G.score.r; $("pB").textContent=G.score.b;
+  $("tR").classList.toggle("now",G.turn==="r"); $("tB").classList.toggle("now",G.turn==="b");
+  $("turn").innerHTML=`輪到 <b style="color:var(--${G.turn==='r'?'red':'blue'})">${G.nm[G.turn]}</b>`;
+  $("left").textContent=nPairs-G.done.length;
+}
+function el(i){ return document.querySelector(`#grid .c[data-i="${i}"]`); }
+function flip(i){
+  if(!G||G.lock) return; const c=G.cards[i]; if(c.gone||G.up.includes(i)) return;
+  G.up.push(i); el(i).classList.add("up");
+  if(G.up.length<2){ say(`${CAT[c.c][0]} <b>${c.n}</b>……再翻一張，找同一科的植物！`,""); return; }
+  G.lock=true;
+  const [a,b]=G.up.map(k=>G.cards[k]);
+  if(a.fam===b.fam){
+    setTimeout(()=>{
+      G.up.forEach(k=>{ G.cards[k].gone=true; const e=el(k); e.classList.add("hit","gone","mine-"+G.turn); e.querySelector(".f").insertAdjacentHTML("beforeend",`<span class="fm">${a.fam}</span>`); });
+      G.score[G.turn]++; G.done.push({fam:a.fam,a:a.n,b:b.n,t:G.turn});
+      say(`✓ 答對了！${a.n}和${b.n}都是 <b>${a.fam}</b>，${G.nm[G.turn]}加 1 分，再翻一次！`,"ok");
+      G.up=[]; upd();
+      if(G.done.length===nPairs){ setTimeout(end,1600); } else G.lock=false;
+    },450);
+  } else {
+    setTimeout(()=>{ G.up.forEach(k=>el(k).classList.add("miss")); say(`✕ 不同科！${a.n}和${b.n}不是同一科，換對手。`,"bad"); },450);
+    setTimeout(()=>{
+      G.up.forEach(k=>{ const e=el(k); e.classList.remove("up","miss"); });
+      G.up=[]; G.turn=G.turn==="r"?"b":"r"; G.lock=false; upd();
+      say(`輪到 ${G.nm[G.turn]}，翻兩張牌！`,"");
+    },2200);
+  }
+}
+function end(){
+  const {r,b}=G.score, nm=G.nm;
+  $("winner").className="big "+(r>b?"r":b>r?"b":"");
+  $("winner").textContent=r===b?"平手！兩隊都很厲害":`🏆 ${r>b?nm.r:nm.b} 獲勝！`;
+  $("final").innerHTML=`<span style="color:var(--red)">${nm.r} ${r} 分</span>　：　<span style="color:var(--blue)">${nm.b} ${b} 分</span>`;
+  $("pairs").innerHTML=G.done.map(d=>`<div class="pr ${d.t}"><b>${d.fam}</b>${d.a}、${d.b}<br><small style="color:var(--muted)">${nm[d.t]}配對</small></div>`).join("");
+  show("vEnd");
+}
+$("go").onclick=newGame; $("again").onclick=newGame; $("toSetup").onclick=()=>{G=null;drawPick();show("vSetup");};
+$("skip").onclick=()=>{ if(!G||G.lock) return; G.up.forEach(k=>el(k).classList.remove("up")); G.up=[]; G.turn=G.turn==="r"?"b":"r"; upd(); say(`換 ${G.nm[G.turn]}！`,""); };
+$("reset").onclick=function(){ const r=this; if(r.dataset.arm){ delete r.dataset.arm; r.textContent="↺ 重新開始"; r.classList.remove("warn"); G=null; drawPick(); show("vSetup"); } else { r.dataset.arm="1"; r.textContent="確定重新開始？再按一次"; r.classList.add("warn"); setTimeout(()=>{ if(r.dataset.arm){ delete r.dataset.arm; r.textContent="↺ 重新開始"; r.classList.remove("warn"); } },3000); } };
+// 全螢幕
+(function(){ const d=document,e=d.documentElement,req=e.requestFullscreen||e.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen,b=$("fsBtn"); if(!req) return; b.hidden=false;
+  const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement), u=()=>{b.setAttribute("aria-pressed",on());b.textContent=on()?"⤡ 退出全螢幕":"⛶ 全螢幕";};
+  b.onclick=()=>{try{on()?ex.call(d):req.call(e);}catch(_){}}; d.addEventListener("fullscreenchange",u); d.addEventListener("webkitfullscreenchange",u); u(); })();
+drawPick();
+})();
+</script>
+</body>
+</html>
