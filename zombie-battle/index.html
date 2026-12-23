@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>園藝殭屍大對決</title>
+<meta name="claude:search" content="兩隊對抗的答題塔防遊戲，給電子白板或教室電視用：畫面左右兩側是兩隊的基地，答對題目就會派出像素殭屍小兵往對方前進，兩邊的小兵碰到會互相抵銷，衝進對方基地會扣血。答對 10 題可以挑戰較難的頭目題，答對就派出大頭目。小兵題考植物科別，頭目題考農業概論模擬考題。早期電子遊樂器風格，有 8-bit 配樂與音效。類似植物大戰殭屍、拔河對戰、塔防遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#12122a;--bg2:#1c1c44;--panel:#20204e;--ink:#f4f4ff;--muted:#a9a9d6;--line:#3c3c80;
+  --green:#38d26b;--green2:#1f8a44;--red:#ff4d5e;--red2:#8a1f2a;--blue:#4da3ff;--blue2:#1d4f8a;--gold:#ffd23f;--pink:#ff6ec7;
+  --pix:"Press Start 2P",monospace;--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--f);overflow-x:clip;
+  background-image:linear-gradient(var(--bg2) 2px,transparent 2px),linear-gradient(90deg,var(--bg2) 2px,transparent 2px);background-size:32px 32px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1800px;margin:0 auto;padding:10px max(14px,env(safe-area-inset-left)) 10px max(14px,env(safe-area-inset-right));min-height:100vh;display:flex;flex-direction:column}
+.btn{font-weight:900;font-size:18px;padding:12px 26px;min-height:48px;background:var(--green);color:#082010;border:0;margin:4px;
+  box-shadow:0 -4px 0 #0b3d1d,0 4px 0 #0b3d1d,-4px 0 0 #0b3d1d,4px 0 0 #0b3d1d,inset -4px -4px 0 var(--green2),inset 4px 4px 0 #8ff0ad}
+.btn:active{transform:translateY(3px)}
+.btn.ghost{background:var(--panel);color:var(--ink);box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink)}
+.btn.sm{font-size:15px;padding:6px 14px;min-height:44px}
+.btn.warn{background:var(--red);color:#fff}
+.tg{font-weight:800;font-size:14px;background:var(--panel);border:0;padding:6px 12px;min-height:44px;margin:3px;box-shadow:0 0 0 3px var(--muted)}
+.tg[aria-pressed="false"]{opacity:.5;text-decoration:line-through}
+:focus-visible{outline:4px dashed var(--gold);outline-offset:4px}
+.px{background:var(--panel);margin:4px;box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),4px 8px 0 rgba(0,0,0,.45)}
+header.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{flex:1;min-width:240px}
+.logo small{display:block;font-family:var(--pix);font-size:10px;color:var(--gold);letter-spacing:.1em;margin-bottom:6px}
+.logo h1{margin:0;font-size:clamp(22px,3vw,36px);font-weight:900;letter-spacing:.06em;line-height:1.15;text-shadow:3px 3px 0 var(--red),6px 6px 0 #000}
+.clock{font-family:var(--pix);font-size:clamp(14px,1.6vw,22px);color:var(--gold);padding:6px 12px;background:#0c0c22;box-shadow:0 0 0 3px var(--gold)}
+.clock.low{color:var(--red);box-shadow:0 0 0 3px var(--red);animation:blink 1s steps(1) infinite}
+</style>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><small>ZOMBIE ★ QUIZ BATTLE</small><h1>園藝殭屍大對決</h1></div>
+    <span class="clock" id="clock" hidden>05:00</span>
+    <button class="tg" id="pauseBtn" type="button" hidden>⏸ 暫停</button>
+    <button class="tg" id="bgmBtn" type="button" aria-pressed="true">♪ 音樂</button>
+    <button class="tg" id="sfxBtn" type="button" aria-pressed="true">♫ 音效</button>
+    <button class="tg" id="fsBtn" type="button" hidden>⛶ 全螢幕</button>
+  </header>
+
+<style>
+.setup{max-width:900px;width:100%;margin:18px auto 0;display:grid;gap:20px}
+.setup .px{padding:14px 20px}
+.setup h2{margin:0 0 8px;font-size:21px;color:var(--gold)}
+.setup h2::before{content:"▶ ";font-size:14px;animation:blink 1s steps(1) infinite}
+.rules{margin:0;padding-left:1.3em}.rules li{margin:4px 0}.rules b{color:var(--green)}.rules em{font-style:normal;color:var(--gold);font-weight:900}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.teams label{display:flex;flex-direction:column;gap:6px;font-family:var(--pix);font-size:11px}
+.teams label.r{color:var(--red)}.teams label.b{color:var(--blue)}
+.teams input{font:900 20px var(--f);border:0;padding:8px 10px;background:#0c0c22;color:var(--ink);width:100%;box-shadow:0 0 0 4px currentColor}
+.opt{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}
+.opt>span{font-weight:900;min-width:6.5em}
+.pk{background:#0c0c22;border:0;padding:6px 14px;font-weight:900;min-height:46px;box-shadow:0 0 0 3px var(--line)}
+.pk small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.pk[aria-pressed="true"]{background:var(--gold);color:#2a1f00;box-shadow:0 0 0 3px var(--ink)}
+.pk[aria-pressed="true"] small{color:#5a4600}
+.start{text-align:center}.start .btn{font-size:22px;padding:14px 40px}
+.press{display:block;font-family:var(--pix);font-size:12px;color:var(--gold);margin-top:12px;animation:blink 1s steps(1) infinite}
+@media (max-width:640px){.teams{grid-template-columns:1fr}}
+</style>
+  <section id="vSetup" class="setup">
+    <div class="px">
+      <h2>遊戲規則</h2>
+      <ol class="rules">
+        <li>紅隊在<b>左邊</b>、藍隊在<b>右邊</b>，各自在自己那半邊的面板答題，兩隊同時進行。</li>
+        <li>答對一題 → 從自己的基地派出 <b>1 隻殭屍小兵</b>，往對方基地前進。答錯要<b>冷卻 3 秒</b>才能再作答。</li>
+        <li>兩隊殭屍在路上碰到會<b>互相抵銷</b>；衝進對方基地，基地扣血。</li>
+        <li>每派出 <em>10 隻小兵</em>，可以挑戰一題<em>頭目題</em>（比較難）：答對就派出<em>頭目殭屍</em>（血量 5，可以撞掉 5 隻小兵，衝進基地扣 5 血）；答錯就召喚失敗。</li>
+        <li>先把對方基地打爆的隊伍獲勝；時間到則比剩下的基地血量。</li>
+      </ol>
+    </div>
+    <div class="px">
+      <h2>隊伍名稱</h2>
+      <div class="teams">
+        <label class="r">1P 左邊 RED<input id="nameR" value="紅隊" maxlength="10"></label>
+        <label class="b">2P 右邊 BLUE<input id="nameB" value="藍隊" maxlength="10"></label>
+      </div>
+    </div>
+    <div class="px">
+      <h2>對戰設定</h2>
+      <div class="opt"><span>比賽時間</span><div id="pkTime" style="display:contents"></div></div>
+      <div class="opt"><span>基地血量</span><div id="pkHp" style="display:contents"></div></div>
+      <div class="opt"><span>小兵題目</span><div id="pkCat" style="display:contents"></div></div>
+      <p style="margin:6px 0 0;color:var(--muted);font-size:15px">頭目題：第二次聯合模擬考 農業概論 50 題（隨機出題）。</p>
+    </div>
+    <div class="start"><button class="btn" id="go">開始對戰</button><span class="press">PRESS START</span></div>
+  </section>
+
+<style>
+#vGame{flex:1;display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.field{position:relative;background:#0c0c22;box-shadow:0 0 0 4px var(--ink);margin:4px}
+.field canvas{display:block;width:100%;height:clamp(220px,38vh,460px);image-rendering:pixelated}
+.hp{position:absolute;top:8px;display:flex;align-items:center;gap:8px;font-family:var(--pix);font-size:11px}
+.hp.r{left:10px;color:var(--red)}.hp.b{right:10px;color:var(--blue);flex-direction:row-reverse}
+.hp .bar{width:clamp(110px,16vw,240px);height:16px;background:#000;box-shadow:0 0 0 3px currentColor}
+.hp .bar i{display:block;height:100%;background:currentColor;transition:width .3s steps(4)}
+.hp .nm{font-family:var(--f);font-weight:900;font-size:16px}
+.count{position:absolute;bottom:8px;font-family:var(--pix);font-size:10px;color:var(--muted)}
+.count.r{left:12px}.count.b{right:12px}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1}
+.pan{position:relative;padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;background:#0c0c22}
+.pan.r{box-shadow:0 0 0 4px var(--red)}.pan.b{box-shadow:0 0 0 4px var(--blue)}
+.pan.boss{background:#2a0c1c;animation:bossbg 1s steps(2) infinite}
+@keyframes bossbg{50%{background:#1c0c2a}}
+.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ph .tn{font-weight:900;font-size:20px}
+.pan.r .tn{color:var(--red)}.pan.b .tn{color:var(--blue)}
+.ph .tag{font-family:var(--pix);font-size:10px;padding:4px 8px;background:var(--green);color:#082010}
+.pan.boss .ph .tag{background:var(--gold);color:#2a1f00}
+.charge{margin-left:auto;display:flex;align-items:center;gap:6px;font-family:var(--pix);font-size:10px;color:var(--gold)}
+.charge .cb{display:flex;gap:3px}
+.charge .cb i{width:10px;height:14px;background:#333366}
+.charge .cb i.on{background:var(--gold)}
+.qq{font-size:clamp(19px,1.9vw,28px);font-weight:900;line-height:1.4;min-height:2.8em}
+.pan.boss .qq{font-size:clamp(16px,1.45vw,22px);min-height:0}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pan.boss .ans{grid-template-columns:1fr}
+.an{background:var(--panel);border:0;text-align:left;font-weight:800;font-size:clamp(17px,1.7vw,24px);padding:10px 14px;min-height:58px;box-shadow:0 0 0 3px var(--line);display:flex;gap:10px;align-items:center}
+.pan.boss .an{font-size:clamp(15px,1.3vw,19px);min-height:46px;padding:6px 12px}
+.an b{font-family:var(--pix);font-size:12px;color:var(--gold);flex:none}
+.an:active{transform:translateY(2px)}
+.an.ok{background:var(--green);color:#082010;box-shadow:0 0 0 3px #fff}
+.an.no{background:var(--red);color:#fff;box-shadow:0 0 0 3px #fff;animation:sh .3s steps(4)}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bossbtn{font-weight:900;font-size:18px;background:var(--gold);color:#2a1f00;border:0;padding:10px;min-height:52px;box-shadow:0 0 0 4px #fff;animation:glow .8s steps(2) infinite}
+@keyframes glow{50%{box-shadow:0 0 0 4px #fff,0 0 22px var(--gold)}}
+.cool{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(8,8,24,.82);font-weight:900;font-size:22px;z-index:5;text-align:center;padding:10px}
+.cool b{font-family:var(--pix);font-size:44px;color:var(--red);margin-top:8px}
+.cool .ca{font-size:17px;color:var(--green);margin-top:8px;max-width:90%}
+.toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:6;font-weight:900;font-size:clamp(22px,2.6vw,36px);padding:8px 18px;background:#000;pointer-events:none;animation:pop 1s steps(6) forwards;white-space:nowrap}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.4)}30%{transform:translate(-50%,-50%) scale(1.15)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
+.gbar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+@media (max-width:760px){.panels{grid-template-columns:1fr}.ans{grid-template-columns:1fr}}
+</style>
+  <section id="vGame" hidden>
+    <div class="field" id="field">
+      <canvas id="cv" aria-label="戰場：左邊紅隊基地，右邊藍隊基地，殭屍在三條路上前進"></canvas>
+      <div class="hp r"><span class="nm" id="hnR">紅隊</span><span class="bar"><i id="hpR"></i></span><span id="hvR">20</span></div>
+      <div class="hp b"><span class="nm" id="hnB">藍隊</span><span class="bar"><i id="hpB"></i></span><span id="hvB">20</span></div>
+      <div class="count r" id="cR">小兵 0｜頭目 0</div>
+      <div class="count b" id="cB">小兵 0｜頭目 0</div>
+    </div>
+    <div class="panels">
+      <div class="pan r" id="panR"></div>
+      <div class="pan b" id="panB"></div>
+    </div>
+    <div class="gbar"><button class="btn ghost sm" id="reset">↺ 結束並回到設定</button></div>
+  </section>
+
+<style>
+.res{text-align:center;padding:20px;margin:22px auto 0;max-width:900px;width:100%}
+.res .go{font-family:var(--pix);font-size:clamp(14px,2.4vw,22px);color:var(--gold);animation:blink 1s steps(1) infinite}
+.res .big{font-size:clamp(32px,6vw,60px);font-weight:900;margin:12px 0;text-shadow:4px 4px 0 #000}
+.res .big.r{color:var(--red)}.res .big.b{color:var(--blue)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px;text-align:left}
+.st{padding:12px 16px;background:#0c0c22}
+.st.r{box-shadow:0 0 0 3px var(--red)}.st.b{box-shadow:0 0 0 3px var(--blue)}
+.st b{display:block;font-size:20px}
+.st.r b{color:var(--red)}.st.b b{color:var(--blue)}
+.conf{position:fixed;top:-12px;width:10px;height:10px;z-index:80;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.trophy{width:96px;height:96px;display:block;margin:0 auto;image-rendering:pixelated}
+#yl-sign{text-align:center;font-size:14px;letter-spacing:.12em;color:var(--muted);padding:8px 16px 18px}
+@media (max-width:640px){.stat{grid-template-columns:1fr}}
+</style>
+  <section id="vEnd" hidden>
+    <div class="px res">
+      <div class="go" id="endTag">GAME OVER</div>
+      <svg class="trophy" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ffd23f" d="M4 2h8v1h2v3h-1v1h-1v1h-1v1H9v2h2v1h1v2H4v-2h1v-1h2V9H5V8H4V7H3V6H2V3h2z"/><path fill="#12122a" d="M3 4h1v1H3zm9 0h1v1h-1z"/><path fill="#b8860b" d="M5 13h6v1H5z"/></svg>
+      <div class="big" id="winner"></div>
+      <div id="why" style="font-size:19px;font-weight:800"></div>
+      <div class="stat" id="stat"></div>
+      <div class="gbar" style="margin-top:20px"><button class="btn" id="again">再戰一場</button><button class="btn ghost" id="toSetup">回到設定</button></div>
+    </div>
+  </section>
+</div>
+<div id="yl-sign">園藝與休閒學程　蔡易霖</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// ===== 題庫 =====
+// 小兵題：植物科別（取自教甄／技藝競賽筆記的作物科別，補常見果樹、花卉）。v＝蔬菜 f＝果樹 h＝花卉觀賞 c＝農藝作物
+const FAM={
+ "十字花科":"甘藍v 蘿蔔v 花椰菜v 青花菜v 小白菜v 芥藍v 山葵v 葉牡丹h",
+ "菊科":"萵苣v 茼蒿v 牛蒡v 紅鳳菜v 大波斯菊h 萬壽菊h 向日葵h 菊花h 瑪格麗特h",
+ "豆科":"豌豆v 菜豆v 毛豆v 豇豆v 豆薯v 落花生c 大豆c",
+ "葫蘆科":"西瓜v 南瓜v 絲瓜v 胡瓜v 苦瓜v 冬瓜v 甜瓜v 扁蒲v",
+ "茄科":"番茄v 茄子v 辣椒v 甜椒v 馬鈴薯v 矮牽牛h",
+ "繖形花科":"胡蘿蔔v 芹菜v 芫荽v 茴香v",
+ "禾本科":"水稻c 玉米c 小麥c 甘蔗c 高粱c 竹筍v 茭白筍v",
+ "旋花科":"甘藷c 蕹菜v 牽牛花h 蔦蘿h",
+ "蔥科":"蔥v 洋蔥v 大蒜v 韭菜v",
+ "石蒜科":"水仙h 孤挺花h 文殊蘭h 蜘蛛百合h",
+ "百合科":"百合h 鬱金香h 金針菜v 吊蘭h",
+ "薔薇科":"蘋果f 梨f 枇杷f 桃f 梅f 李f 草莓f 玫瑰h",
+ "芸香科":"柑橘f 檸檬f 柚子f 金柑f 柳橙f",
+ "無患子科":"荔枝f 龍眼f 紅毛丹f",
+ "桃金孃科":"蓮霧f 番石榴f 白千層h 尤加利h",
+ "漆樹科":"芒果f 腰果f 開心果f",
+ "蘭科":"蝴蝶蘭h 文心蘭h 石斛蘭h 嘉德麗雅蘭h 拖鞋蘭h",
+ "天南星科":"芋v 黛粉葉h 黃金葛h 白鶴芋h 海芋h 粗肋草h",
+ "大戟科":"聖誕紅h 變葉木h 麒麟花h 木薯c",
+ "莧科":"莧菜v 雞冠花h 千日紅h",
+ "錦葵科":"朱槿h 木槿h 黃秋葵v 棉花c",
+ "桑科":"桑f 無花果f 麵包樹f 榕樹h",
+ "唇形科":"薄荷v 九層塔v 紫蘇v 迷迭香v",
+ "石竹科":"康乃馨h 滿天星h 石竹h",
+ "苦苣苔科":"非洲堇h 大岩桐h",
+ "鳶尾科":"唐菖蒲h 鳶尾h 小蒼蘭h 番紅花h",
+ "山茶科":"茶c 山茶花h 茶梅h",
+ "芭蕉科":"香蕉f 芭蕉f",
+ "藜科":"菠菜v 甜菜v 紅藜c",
+ "薑科":"薑v 薑黃c 月桃h",
+ "杜鵑花科":"杜鵑h 藍莓f",
+ "葡萄科":"葡萄f 地錦h",
+ "鳳梨科":"鳳梨f 空氣鳳梨h"
+};
+// 頭目題：第二次聯合模擬考 農業群專業科目（二）農業概論 50 題
+const BOSS=[{"q": "以農業經營的角度探討農林漁牧的集約程度，下列敘述何者正確？", "o": ["聖誕紅栽培＞樟樹林栽培＞小麥栽培", "聖誕紅栽培＞小麥栽培＞樟樹林栽培", "樟樹林栽培＞聖誕紅栽培＞小麥栽培", "小麥栽培＞樟樹林栽培＞聖誕紅栽培"], "a": 1, "n": 1}, {"q": "農業演進至哪一個階段才逐步發展出「私有財產」的觀念？", "o": ["漁獵時期", "採集時期", "游牧時期", "農耕時期"], "a": 2, "n": 2}, {"q": "有關農業經濟演變的時期，下列哪一階段是以「農業」為中心？", "o": ["村落經濟時期", "耕牧經濟時期", "都會經濟時期", "採集經濟時期"], "a": 0, "n": 3}, {"q": "有關農業經濟演變的時期，何者起源於春秋戰國，盛行於秦漢，早期以粟交易，後來轉變為以錢帛交易？", "o": ["國家經濟時期", "村落經濟時期", "都會經濟時期", "城市經濟時期"], "a": 3, "n": 4}, {"q": "有關農業的特質敘述，下列何者正確？", "o": ["古有云：「春耕、夏耘、秋收、冬藏」此為農業的生物性特質", "農產品的價格變動不大，供給和需求很彈性，可依市場狀況隨時調整", "生產要素的投入能夠增加產量，但達到某程度之後，生產要素雖持續增加，但增產效果反而逐次遞減", "傳統農業勞動力是以雇工為主，家族勞力為輔"], "a": 2, "n": 5}, {"q": "臺灣各地雨量分布不均，降雨的多寡與季節差異會影響農作物的分布及耕作制度。根據上述概念，下列敘述何者正確？", "o": ["年雨量介於 150～250 毫米是屬於半乾旱地區，為半農半牧的經營型態", "年雨量介於 250～500 毫米是屬於乾旱地區，僅適合種植牧草", "年雨量介於 500～750 毫米以上是屬於半潮濕區，可種植耐旱作物", "年雨量介於 750 毫米以上是屬於濕潤區，適合種植水稻"], "a": 2, "n": 6}, {"q": "小華農校畢業後，打算承租一塊農地種植短期蔬菜，到現場觀察土壤狀況時，若發現下列哪一個現象須審慎評估是否承租？", "o": ["拾起田間含水分的土團，破壞土團時，呈現黏結大塊的樣態", "土壤顏色偏向深褐黑色", "用隨身型土壤 pH 值檢測器，呈現指數為 6.5", "此塊土地之前種植大豆多年且定期進行休耕養護"], "a": 0, "n": 7}, {"q": "有關植物病害與病原菌的配對，下列何者正確？", "o": ["落花生白絹病—細菌", "水稻稻熱病—細菌", "甘蔗白葉病—真菌", "胡瓜嵌紋病—病毒"], "a": 3, "n": 8}, {"q": "在特用作物中，若山葵屬於香辛料作物，下列的分類配對何者錯誤？", "o": ["瓊麻—纖維類作物", "蓖麻—油蠟料類作物", "可可椰子—糖料類作物", "茉莉—藥用類作物"], "a": 3, "n": 9}, {"q": "所謂的「世界性糧食」是指食用人數最多、產量最多、分布最廣的作物，下列何者不屬於世界三大禾穀類糧食？", "o": ["大豆", "玉米", "小麥", "稻米"], "a": 0, "n": 10}, {"q": "有關作物構造的敘述，下列何者正確？", "o": ["軸根有分主根和支根，其中主根主要是由種子發芽的初生根發育而來，如椰子", "玫瑰針狀莖屬於地上莖的變形，芋頭的球莖、蓮藕的根莖屬於地下莖的變形", "蓬萊蕉和香蕉的花序是屬於佛焰花序，石竹屬於聚繖花序", "果實可分為真果和假果，假果的果實發育包含了子房、花萼和花托，如薔薇科的桃、李"], "a": 1, "n": 11}, {"q": "老師剛結束果實構造的課程，下周實習課預計進行果實構造觀察，小華需要準備複果類的果實材料，則小華到水果攤應該選購下列何者？", "o": ["無花果", "草莓", "番荔枝", "奇異果"], "a": 0, "n": 12}, {"q": "有關植物無性繁殖的方法，下列敘述何者正確？", "o": ["珠芽是石蒜科植物特有的營養繁殖體", "吸芽繁殖屬於分割繁殖法的一種", "唐菖蒲的繁殖體又稱木子，屬於塊莖類", "芽接法是單一莖節帶一個芽，直接接合在砧木上的繁殖方法"], "a": 1, "n": 13}, {"q": "阿明是坪林區種植茶樹的青農，茶樹最重要的栽培管理技術就是剪枝，目前有 10 棵的茶樹呈現極度衰弱，則他可使用下列哪一種茶樹剪枝法來恢復樹勢？", "o": ["淺剪枝法", "定型剪枝法", "台刈剪枝法", "深剪枝"], "a": 2, "n": 14}, {"q": "青農阿佑決定在臺灣投入鳳梨種植產業。他查閱文獻，希望透過科學化管理種出高品質的鳳梨。有關阿佑擬定的栽培計畫與認知，下列何者正確？", "o": ["為了大量擴展種植面積，阿佑應優先採購大量鳳梨「種子」來進行繁殖，這是一般最普遍的做法", "阿佑看準市場需求，選擇栽培目前數量最多的「臺農 17 號」，此品種在分類上屬於傳統的「開英種」", "為了避免產季過度集中，阿佑決定調節產期，他可以利用 0.5～1.0% 濃度的「檸檬酸」溶液來為鳳梨進行催花處理", "到了果實發育的中後期，為避免烈日直接照射導致果實灼傷（日燒），阿佑可以將果實周圍的葉片綁縛（結紮）在果實上方進行遮蔽"], "a": 3, "n": 15}, {"q": "下列何者是冷涼氣候最適合播種的草花種類？", "o": ["千日紅", "長春花", "大波斯菊", "向日葵"], "a": 2, "n": 16}, {"q": "小美在家裡陽臺種了一些短期蔬菜，去買肥料時，他應該要選擇哪一種追肥性肥料，才可以讓蔬菜的葉子長得肥壯健康？", "o": ["草木灰", "尿素", "氯化鉀", "湯瑪（馬）斯磷肥"], "a": 1, "n": 17}, {"q": "有關昆蟲變態程序的敘述，下列何者正確？", "o": ["完全變態：卵→稚蟲→蛹→成蟲", "漸進變態：卵→幼蟲→蛹→成蟲", "過變態：卵→幼蟲→擬蛹→蛹→成蟲", "半變態：卵→若蟲→成蟲"], "a": 2, "n": 18}, {"q": "扦插繁殖可分為根插、莖插及葉插，下列哪一種植物最適合葉插？", "o": ["非洲鳳仙花", "玫瑰", "菊花", "大岩桐"], "a": 3, "n": 19}, {"q": "有關土壤水分的分類，下列何者是可以被植物吸收利用的種類？", "o": ["吸著水", "毛管水", "重力水", "結晶水"], "a": 1, "n": 20}, {"q": "有關各元素與植物生長關係的敘述，下列何者錯誤？", "o": ["鐵為合成葉綠素的觸媒，缺乏時老葉黃萎，葉脈仍保持綠色", "鉬與根瘤菌的固氮作用有關", "鈣是構成細胞壁的成分，缺乏時生長點死亡，葉呈暗綠色", "銅可促進植物體內氧化及還原作用"], "a": 0, "n": 21}, {"q": "小華家中有一株花色特別的杜鵑，花季剛過，想要透過壓條堆土法，繁殖種苗，下列步驟何者最適當？", "o": ["將母株於地表上 5～10 公分處剪斷，使其萌發數枝條，隔年於萌枝環狀剝皮，再堆土使其生根即可取穗", "將母株枝條於地表上 5～10 公分處先行環狀剝皮，下壓於土中，再堆土使其生根即可取穗", "將母株於地表上 30～40 公分處先行環狀剝皮，使其萌發根系後再堆土穩固植株生長勢，隔年再移除土堆剪下枝條，即可移入盆內種植", "將母株於地表上 30～40 公分處剪斷，堆土使其生根萌發枝條，隔年於萌枝環狀剝皮，使其生根即可取穗"], "a": 0, "n": 22}, {"q": "某農民連續種植番茄 2 年後，番茄生長勢轉弱，產量越來越少，老農建議他可改種其他作物來改善，則他應該選下列哪一種作物才有機會改善？", "o": ["馬鈴薯", "菸草", "辣椒", "葉用甘藷"], "a": 3, "n": 23}, {"q": "有關土壤反應的敘述，下列何者正確？", "o": ["pH 值 5.0 以下土壤易使鈣、鎂元素溶解過多產生毒害", "pH 值 5.0 以下土壤易使磷、鉀、鉬缺乏", "pH 值 7.5 以上土壤易使鐵、錳元素溶解過多產生毒害", "pH 值 7.5 以上土壤易使鎂、鈉元素缺乏"], "a": 1, "n": 24}, {"q": "耕種前須先施用基肥改善土壤肥力，若想要達到土壤中 N-P-K 肥力的平衡，除了施用苦茶籽油粕和過磷酸鈣外，還須搭配下列哪一種肥料？", "o": ["骨粉", "魚肥", "草木灰", "鹼性熔渣"], "a": 2, "n": 25}, {"q": "台肥 1 號複合肥料 N-P-K＝20-5-10，共有 300 公斤，則 N、P、K 各為多少公斤？", "o": ["N：0.6 公斤、P：0.15 公斤、K：3 公斤", "N：6 公斤、P：15 公斤、K：3 公斤", "N：60 公斤、P：15 公斤、K：30 公斤", "N：60 公斤、P：150 公斤、K：30 公斤"], "a": 2, "n": 26}, {"q": "昆蟲的食性可分為單食性、多食性與寡食性，下列哪一種昆蟲的食性不屬於寡食性？", "o": ["菜螟", "紋白蝶", "猿葉蟲", "松毛蟲"], "a": 3, "n": 27}, {"q": "再生稻的栽培是前期水稻收穫後，由遺留之稻樁繼續萌芽產生新分蘗，故無須再次整地、育苗及插秧，則最適合的留樁高度是幾公分？", "o": ["15", "20", "25", "30"], "a": 0, "n": 28}, {"q": "有關機械插秧及人工插秧的比較，下列何者錯誤？", "o": ["人工插秧的秧苗高為 12 公分", "人工插秧苗需本葉 5～6 葉才是插植適期", "機械插秧的秧苗高為 12 公分", "機械插秧苗需本葉 2～3 葉才是插植適期"], "a": 0, "n": 29}, {"q": "下列何者不屬於細菌性的植物性病害？", "o": ["甘藷軟腐病", "柑橘潰瘍病", "番茄青枯病", "甘藷簇葉病"], "a": 3, "n": 30}, {"q": "番石榴果實即將成熟時大量落果，果皮有針孔狀產卵孔，果肉發黑軟爛，內有無腳白色幼蟲。果農在果園四周懸掛誘蟲盒，主要防治機制最可能是下列何者？", "o": ["利用性費洛蒙氣味干擾果肉內幼蟲的生長發育，使其無法順利長大化蛹", "利用性費洛蒙（或誘引劑）吸引果實蠅雄蟲進入盒內誘殺，藉此降低田間交配率", "利用化學氣味誘引果實內的幼蟲爬出果外，使其掉落並暴露於陽光下乾死", "利用揮發性氣體產生毒素，直接燻殺果園內的成蟲以及果實內的幼蟲"], "a": 1, "n": 31}, {"q": "甘藷栽培方法分為植藷法與植苗法，一般農民常選用優良藷苗以植苗法進行栽培，有關優良甘藷苗的敘述，下列何者正確？", "o": ["節間長，節數多", "次段苗優於先端苗", "苗長度約 30 公分", "已發根的苗"], "a": 2, "n": 32}, {"q": "有關鳳梨繁殖芽體的敘述，下列何者正確？", "o": ["由地上莖基部長出的稱為吸芽", "果實頂端的芽稱為塊莖芽", "果實基部與果梗間著生的芽稱為裔芽", "葉腋長出的芽稱為冠芽"], "a": 2, "n": 33}, {"q": "有關西瓜栽培、管理與育種的敘述，下列何者正確？", "o": ["性喜溫暖乾燥且日照充足的氣候，土壤以保肥、保水力強的黏質壤土最為適宜", "無子西瓜的培育，一般是以四倍體西瓜為母本，與二倍體西瓜為父本雜交，產生三倍體的種子", "培育無子西瓜所需的四倍體植株，是將二倍體西瓜的種子或幼苗利用激勃素（GA）處理誘導而成", "栽培大果型西瓜為求提高總產量，通常會在主蔓上保留 4～5 顆果實任其同時發育"], "a": 1, "n": 34}, {"q": "有關球根花卉的分類敘述，下列何者錯誤？", "o": ["塊莖類：大岩桐、大理花", "球莖類：小蒼蘭、番紅花", "鱗莖類：百合、鬱金香", "根莖類：美人蕉、鳶尾"], "a": 0, "n": 35}, {"q": "下列哪一種殺草劑僅對闊葉草有效？", "o": ["馬上除", "2,4-D", "嘉磷賽", "克無蹤"], "a": 1, "n": 36}, {"q": "依除蟲機能差異，殺蟲劑可區分很多種類，下列何種殺蟲劑不是利用特殊氣味驅除害蟲以保護作物？", "o": ["苦楝油", "甲基丁香油", "樟腦丸", "香茅油"], "a": 1, "n": 37}, {"q": "下列哪一種水果會利用電石催花，進行產期調節？", "o": ["西瓜", "香蕉", "番石榴", "鳳梨"], "a": 3, "n": 38}, {"q": "有關玉米栽培的敘述，下列何者正確？", "o": ["苗株 15～20 公分時須進行間苗", "開花結實期氣候需濕潤", "喜好砂土", "對磷肥的需求量高"], "a": 0, "n": 39}, {"q": "有關雜草科別的敘述，下列何者錯誤？", "o": ["薺菜—十字花科", "鵝兒腸—石竹科", "紫花藿香薊—蓼科", "香附子—莎草科"], "a": 2, "n": 40}, {"q": "有關生物防治的敘述，下列何者正確？", "o": ["捕植蟎防治介殼蟲", "十三星大瓢蟲防治甘蔗綿芽蟲", "澳洲瓢蟲防治玉米螟", "蘇力菌防治天牛"], "a": 1, "n": 41}, {"q": "有關茶葉發酵程度敘述，下列何者正確？", "o": ["煎茶屬於不發酵茶", "龍井茶屬於半發酵茶", "臺灣紅茶屬於半發酵茶", "包種茶屬於不發酵茶"], "a": 0, "n": 42}, {"q": "有關甘藷適合的栽培環境敘述，下列何者錯誤？", "o": ["塊根形成的日照為 12～13 小時", "喜好砂質壤土或排水良好的土", "30°C 是塊根形成的最佳溫度", "土壤 pH 值 5.2～6.7"], "a": 2, "n": 43}, {"q": "有關柑橘栽培與管理的敘述，下列何者正確？", "o": ["果實外觀若出現俗稱「火燒柑」的象皮病徵，這是由於果實被東方果實蠅叮咬所導致", "為了促進柑橘的果實發育，在結果前應大量施用氮肥，並盡量減少磷肥與鉀肥的施用量", "柑橘最嚴重的病害為「黃龍病」，其與綠黴病相同，是由真菌感染所引起", "栽培柑橘的土壤以深厚且排水良好的砂質壤土最適宜，繁殖多採用嫁接法，並常以酸桔或枳殼作為砧木"], "a": 3, "n": 44}, {"q": "阿華預計在冷涼的冬季（約 15～20°C）種蔬菜。農會指導員提醒：「其中有一種蔬菜屬於『高溫作物』，生長性喜炎熱，冬季種植會發育不良，建議留到夏季再種。」指導員指的是下列哪一種蔬菜？", "o": ["甘藍", "莧菜", "蘿蔔", "菠菜"], "a": 1, "n": 45}, {"q": "臺灣戰後政府推動了一些農業政策的推廣與改革，有關農業轉型的推動政策，下列敘述何者正確？", "o": ["1949 年實施耕者有其田，地主釋出耕地，政府貸款給農民購買農地，自耕農戶數大為提高", "1951 年實施公地放領，政府讓出公有地，供農民認領，最多可認領水田 2 甲或旱田 4 甲", "1953 年實施三七五減租，佃農保留 625/1000，地主分 375/1000，稅賦由佃農負擔", "1975 年制定《農業發展條例》，在臺灣農業中扮演農業政策基本大法的角色"], "a": 1, "n": 46}, {"q": "木瓜輪點病的病原菌是下列哪一種病原菌？", "o": ["菌質體", "真菌", "病毒", "細菌"], "a": 2, "n": 47}, {"q": "2024 年臺灣畜牧業產值約 2,073 億元，在農業生產結構中位居第二。若「一定發農企業社」考慮優先投入資源發展畜牧業中經濟貢獻最高的項目，下列哪一項最適合？", "o": ["蛋品", "牛乳", "家禽", "毛豬"], "a": 3, "n": 48}, {"q": "花農所種的花卉到了採收的階段，每一種花卉採收適期都不同。有關採收適期，下列處理方式何者最適當？", "o": ["多花種菊花採收適期為中央花朵含苞，周圍花蕾全開", "切花百合的採收適期是低處第一朵花苞全開", "玫瑰採收適期是花苞包覆第一片花瓣", "唐菖蒲切花須待花穗下端第 1 朵花著色才是採收適期"], "a": 3, "n": 49}, {"q": "臺灣加入 WTO 後，國內農業面臨進口產品的強烈競爭。WTO《農業協定》針對「市場開放」、「國內支持」與「出口補貼」訂定規範，下列敘述何者正確？", "o": ["針對市場開放：考量已開發國家的農業體質較強，協定要求其必須在較短的調適期內（6 年），完成較高幅度（36%）的關稅削減", "針對市場開放：為保護國內弱勢農業，開發中國家（如越南）得依法拒絕「關稅化」，無限期保留對特定農林漁牧產品的禁止進口管制", "針對國內支持：為減緩對農村經濟的衝擊，已開發國家在削減農業補貼時，享有比開發中國家更長的緩衝期與較低的削減標準", "針對出口補貼：為協助會員國拓展國際貿易，WTO 允許各國視自身的市場競爭狀況，自由增加對外銷農產品的補貼預算"], "a": 0, "n": 50}];
+const DATA=Object.entries(FAM).map(([fam,s])=>({fam,plants:s.split(" ").map(x=>({n:x.slice(0,-1),c:x.slice(-1)}))}));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v==="1";}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,v?"1":"0");}catch(e){}}};
+
+let S={time:300,hp:20,cat:"all"};
+const TIMES=[[180,"3 分鐘"],[300,"5 分鐘"],[480,"8 分鐘"],[0,"不限時"]];
+const HPS=[[10,"10 血","快速"],[20,"20 血","標準"],[30,"30 血","長期戰"]];
+const CATS=[["all","全部植物"],["v","蔬菜"],["f","果樹"],["h","花卉觀賞"]];
+function pool(){ return DATA.map(d=>({fam:d.fam,plants:d.plants.filter(p=>S.cat==="all"||p.c===S.cat)})).filter(d=>d.plants.length>=1); }
+function easyQ(){
+  const P=pool(), d=pick(P.filter(x=>x.plants.length>=1)), p=pick(d.plants);
+  const others=shuffle(P.filter(x=>x.fam!==d.fam));
+  if(Math.random()<.55){ // 〇〇是哪一科？
+    const o=shuffle([d.fam,...others.slice(0,3).map(x=>x.fam)]);
+    return {q:`「${p.n}」是哪一科？`,o,a:o.indexOf(d.fam),tip:`${p.n}是${d.fam}`};
+  } else { // 哪一個是〇〇科？
+    const o=shuffle([p.n,...others.slice(0,3).map(x=>pick(x.plants).n)]);
+    return {q:`下列哪一個是「${d.fam}」？`,o,a:o.indexOf(p.n),tip:`${p.n}是${d.fam}`};
+  }
+}
+function bossQ(T){ if(!T.bossBag.length) T.bossBag=shuffle(BOSS.map((_,i)=>i)); const b=BOSS[T.bossBag.pop()]; return {q:b.q,o:b.o,a:b.a,tip:`正確答案：${"ABCD"[b.a]}. ${b.o[b.a]}`,boss:true,n:b.n}; }
+
+// ===== 8-bit 音效（Web Audio 即時合成） =====
+const A={ctx:null,m:null,bgm:store.get("zb-bgm",true),sfx:store.get("zb-sfx",true),timer:null,step:0,next:0,boss:false};
+function ac(){ if(!A.ctx){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; A.ctx=new C(); A.m=A.ctx.createGain(); A.m.gain.value=.5; A.m.connect(A.ctx.destination);} if(A.ctx.state==="suspended") A.ctx.resume(); return A.ctx; }
+function tone(f,t,d,type="square",v=.15,f2){ const c=A.ctx; if(!c||!f) return; const o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(v,t); g.gain.setValueAtTime(v,t+d*.7); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g); g.connect(A.m); o.start(t); o.stop(t+d+.02); }
+function noise(t,d,v=.08,hp=6000){ const c=A.ctx,b=c.createBuffer(1,Math.max(1,c.sampleRate*d|0),c.sampleRate),x=b.getChannelData(0); for(let i=0;i<x.length;i++) x[i]=Math.random()*2-1;
+  const s=c.createBufferSource(),g=c.createGain(),h=c.createBiquadFilter(); h.type="highpass"; h.frequency.value=hp; s.buffer=b; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); s.connect(h); h.connect(g); g.connect(A.m); s.start(t); }
+const N=n=>n?440*Math.pow(2,(n-69)/12):0;
+const SFX={
+  ok(){const t=A.ctx.currentTime;[72,76,79].forEach((m,i)=>tone(N(m),t+i*.06,.08,"square",.13));},
+  bad(){const t=A.ctx.currentTime;tone(300,t,.15,"sawtooth",.12,200);tone(200,t+.16,.25,"sawtooth",.12,100);},
+  spawn(){const t=A.ctx.currentTime;tone(200,t,.12,"square",.1,500);},
+  pop(){const t=A.ctx.currentTime;noise(t,.12,.12,1500);tone(160,t,.08,"square",.08,60);},
+  hit(){const t=A.ctx.currentTime;noise(t,.3,.2,300);tone(110,t,.25,"square",.15,40);},
+  chance(){const t=A.ctx.currentTime;[76,79,84,88].forEach((m,i)=>tone(N(m),t+i*.08,.1,"square",.12));},
+  boss(){const t=A.ctx.currentTime;[48,48,55,60].forEach((m,i)=>{tone(N(m),t+i*.14,.13,"square",.16);tone(N(m-12),t+i*.14,.13,"triangle",.22);});noise(t+.56,.4,.12,800);},
+  fail(){const t=A.ctx.currentTime;[67,63,60,55].forEach((m,i)=>tone(N(m),t+i*.12,.12,"square",.13));},
+  win(){const t=A.ctx.currentTime;const m=[67,67,67,72,0,76,74,72,79,0,84],d=[.12,.12,.12,.36,.06,.12,.12,.12,.5,.06,.7];let s=t;m.forEach((n,i)=>{if(n){tone(N(n),s,d[i],"square",.15);tone(N(n-12),s,d[i],"triangle",.2);}s+=d[i];});},
+  click(){const t=A.ctx.currentTime;tone(1200,t,.03,"square",.06);}
+};
+const sfx=k=>{ if(A.sfx&&ac()) SFX[k](); };
+// 原創戰鬥進行曲（小調、160 BPM）：方波主旋律＋三角波低音＋雜訊鼓
+const MEL=[69,0,72,69, 76,0,74,72, 71,0,74,71, 77,76,74,0, 69,0,72,69, 76,0,79,81, 77,76,74,72, 71,0,69,0];
+const BAS=[45,45,57,45, 45,45,57,45, 43,43,55,43, 43,43,55,43, 41,41,53,41, 41,41,53,41, 40,40,52,40, 40,40,52,40];
+const STEP=60/160/2;
+function sched(){ const c=A.ctx; while(A.next<c.currentTime+.15){ const i=A.step%MEL.length;
+  if(MEL[i]) tone(N(MEL[i]+(A.boss?12:0)),A.next,STEP*.85,"square",.045);
+  tone(N(BAS[i]),A.next,STEP*.9,"triangle",.1);
+  if(i%4===0) noise(A.next,.06,.07,200); if(i%4===2) noise(A.next,.04,.035,6000);
+  A.next+=STEP; A.step++; } }
+function bgmStart(){ if(!A.bgm||A.timer||!ac()) return; A.step=0; A.next=A.ctx.currentTime+.1; A.timer=setInterval(sched,40); }
+function bgmStop(){ clearInterval(A.timer); A.timer=null; }
+function syncT(){ $("bgmBtn").setAttribute("aria-pressed",A.bgm); $("sfxBtn").setAttribute("aria-pressed",A.sfx); }
+$("bgmBtn").onclick=()=>{ A.bgm=!A.bgm; store.set("zb-bgm",A.bgm); syncT(); if(A.bgm&&G&&G.run) bgmStart(); else bgmStop(); };
+$("sfxBtn").onclick=()=>{ A.sfx=!A.sfx; store.set("zb-sfx",A.sfx); syncT(); sfx("click"); };
+syncT();
+
+// ===== 設定畫面 =====
+function drawSetup(){
+  const mk=(id,list,key)=>{ $(id).innerHTML=list.map(([v,a,b])=>`<button class="pk" data-k="${key}" data-v="${v}" aria-pressed="${S[key]==v}">${a}${b?`<small>${b}</small>`:""}</button>`).join(""); };
+  mk("pkTime",TIMES,"time"); mk("pkHp",HPS,"hp"); mk("pkCat",CATS,"cat");
+  document.querySelectorAll("#vSetup .pk").forEach(b=>b.onclick=()=>{ const k=b.dataset.k; S[k]=k==="cat"?b.dataset.v:+b.dataset.v; sfx("click"); drawSetup(); });
+}
+
+// ===== 像素圖 =====
+const ZOMBIE=[ // 面向右；s＝隊伍色上衣 S＝深色 p＝褲子
+"...gggg.....","..gggggg....","..gwkggwk...","..gggggg....","..gGwwGgg...","...gggg.....",
+"..ssssssgggg","..sSsssSs...","..ssssssgggg","..ssssss....","..pppppp....","..pp..pp....","..pp..pp....",".kk...kk...."];
+const ZOMBIE2=ZOMBIE.slice(0,11).concat(["..pp..pp....","...pppp.....","..kk.kk....."]);
+const CROWN=["..y.y.y.....","..yyyyy....."];
+const PAL={g:"#7fc96a",G:"#3f7a2a",w:"#ffffff",k:"#14142e",p:"#4a3a6a",y:"#ffd23f"};
+const TEAMC={r:{s:"#ff4d5e",S:"#8a1f2a"},b:{s:"#4da3ff",S:"#1d4f8a"}};
+function sprite(ctx,rows,x,y,px,team,flip){ for(let r=0;r<rows.length;r++){ const row=rows[r]; for(let c=0;c<row.length;c++){ const ch=row[c]; if(ch===".") continue;
+  const col=ch==="s"?TEAMC[team].s:ch==="S"?TEAMC[team].S:PAL[ch]; ctx.fillStyle=col; const cx=flip?(row.length-1-c):c; ctx.fillRect(Math.round(x+cx*px),Math.round(y+r*px),Math.ceil(px),Math.ceil(px)); } } }
+function castle(ctx,x,y,w,h,team,flash){ const c=TEAMC[team]; ctx.fillStyle=flash?"#fff":"#55557a"; ctx.fillRect(x,y+h*.25,w,h*.75);
+  ctx.fillStyle=flash?"#fff":"#3c3c60"; for(let i=0;i<4;i++) ctx.fillRect(x+i*w/4+w/16,y+h*.12,w/8,h*.14);
+  ctx.fillStyle="#14142e"; ctx.fillRect(x+w*.35,y+h*.6,w*.3,h*.4);
+  ctx.fillStyle=c.s; ctx.fillRect(x+w*.47,y-h*.12,w*.06,h*.3); ctx.fillRect(x+w*.53,y-h*.12,w*.28,h*.13);
+  ctx.fillStyle=c.S; ctx.fillRect(x,y+h*.25,w,h*.06); }
+
+// ===== 遊戲 =====
+let G=null;
+const cv=$("cv"), ctx=cv.getContext("2d");
+function names(){ return {r:$("nameR").value.trim()||"紅隊",b:$("nameB").value.trim()||"藍隊"}; }
+function show(v){ ["vSetup","vGame","vEnd"].forEach(x=>$(x).hidden=x!==v); window.scrollTo({top:0}); }
+function newTeam(k){ return {k,hp:S.hp,minions:0,bosses:0,correct:0,wrong:0,charge:0,q:null,cool:0,mode:"easy",bossBag:[],lastAns:""}; }
+function start(){
+  ac(); const nm=names();
+  G={nm,T:{r:newTeam("r"),b:newTeam("b")},U:[],fx:[],t:S.time,run:true,paused:false,last:performance.now(),flash:{r:0,b:0},shake:0};
+  $("hnR").textContent=nm.r; $("hnB").textContent=nm.b;
+  ["r","b"].forEach(k=>{ G.T[k].q=easyQ(); drawPan(k); });
+  $("clock").hidden=!S.time; $("pauseBtn").hidden=false; $("pauseBtn").textContent="⏸ 暫停";
+  show("vGame"); resize(); updHud(); bgmStart(); sfx("spawn");
+  requestAnimationFrame(loop);
+}
+function panEl(k){ return $(k==="r"?"panR":"panB"); }
+function drawPan(k){
+  const T=G.T[k], q=T.q, p=panEl(k), boss=T.mode==="boss";
+  p.classList.toggle("boss",boss);
+  const cb=Array.from({length:10},(_,i)=>`<i class="${i<T.charge?"on":""}"></i>`).join("");
+  p.innerHTML=`<div class="ph"><span class="tn">${G.nm[k]}</span><span class="tag">${boss?"BOSS 頭目題":"小兵題"}</span>
+    <span class="charge">BOSS<span class="cb">${cb}</span>${T.charge}/10</span></div>
+    ${T.mode==="chance"?`<div class="qq">已派出 10 隻小兵！要挑戰頭目題嗎？</div><button class="bossbtn" data-act="boss">👑 挑戰頭目題（答對召喚頭目）</button><button class="btn ghost sm" data-act="skipboss">先不要，繼續派小兵</button>`
+    :`<div class="qq">${boss?`<span style="font-family:var(--pix);font-size:11px;color:var(--gold)">原第 ${q.n} 題</span><br>`:""}${q.q}</div>
+    <div class="ans">${q.o.map((o,i)=>`<button class="an" data-i="${i}"><b>${"ABCD"[i]}</b><span>${o}</span></button>`).join("")}</div>`}`;
+  p.querySelectorAll(".an").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();answer(k,+b.dataset.i,b);}));
+  p.querySelectorAll(".an").forEach(b=>b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();answer(k,+b.dataset.i,b);}}));
+  const bb=p.querySelector('[data-act="boss"]'); if(bb) bb.onclick=()=>{ T.mode="boss"; T.q=bossQ(T); A.boss=true; sfx("chance"); drawPan(k); };
+  const sb=p.querySelector('[data-act="skipboss"]'); if(sb) sb.onclick=()=>{ T.mode="easy"; T.charge=0; T.q=easyQ(); sfx("click"); drawPan(k); };
+}
+function toast(k,text,color){ const t=document.createElement("div"); t.className="toast"; t.style.color=color; t.style.boxShadow=`0 0 0 4px ${color}`; t.textContent=text; panEl(k).appendChild(t); setTimeout(()=>t.remove(),1000); }
+function answer(k,i,btn){
+  if(!G||!G.run||G.paused) return; const T=G.T[k]; if(T.cool>0||T.busy) return;
+  const q=T.q, ok=i===q.a; T.busy=true;
+  btn.classList.add(ok?"ok":"no"); if(!ok) panEl(k).querySelectorAll(".an")[q.a].classList.add("ok");
+  if(q.boss){
+    if(ok){ spawn(k,true); T.bosses++; T.correct++; sfx("boss"); toast(k,"👑 頭目出擊！","#ffd23f"); }
+    else { T.wrong++; sfx("fail"); toast(k,"召喚失敗…","#ff4d5e"); }
+    T.charge=0; T.mode="easy"; A.boss=G.T.r.mode==="boss"||G.T.b.mode==="boss";
+    setTimeout(()=>{ T.busy=false; if(!G) return; T.q=easyQ(); if(!ok){ T.cool=2; T.coolTip=q.tip; } drawPan(k); if(!ok) coolView(k); },ok?700:1600);
+    return;
+  }
+  if(ok){ T.correct++; T.minions++; spawn(k,false); sfx("ok"); setTimeout(()=>sfx("spawn"),120);
+    T.charge=Math.min(10,T.charge+1);
+    setTimeout(()=>{ T.busy=false; if(!G) return; if(T.charge>=10){ T.mode="chance"; sfx("chance"); } else T.q=easyQ(); drawPan(k); },350);
+  } else { T.wrong++; sfx("bad");
+    setTimeout(()=>{ T.busy=false; if(!G) return; T.cool=3; T.coolTip=q.tip; T.q=easyQ(); drawPan(k); coolView(k); },500);
+  }
+  updHud();
+}
+function coolView(k){ const T=G.T[k], p=panEl(k); let c=p.querySelector(".cool"); if(!c){ c=document.createElement("div"); c.className="cool"; p.appendChild(c); }
+  c.innerHTML=`答錯了！冷卻中<b>${Math.ceil(T.cool)}</b><span class="ca">${T.coolTip||""}</span>`; }
+const LANES=3;
+function spawn(k,boss){
+  const cnt=[0,1,2].map(l=>G.U.filter(u=>u.t===k&&u.l===l).length), m=Math.min(...cnt);
+  const l=pick([0,1,2].filter(x=>cnt[x]===m));
+  const W=cv.width, base=W*.09;
+  G.U.push({t:k,l,boss,hp:boss?5:1,x:k==="r"?base:W-base,f:Math.random()*10,born:performance.now()});
+}
+function updHud(){
+  ["r","b"].forEach(k=>{ const T=G.T[k], K=k==="r"?"R":"B"; $("hp"+K).style.width=Math.max(0,T.hp/S.hp*100)+"%"; $("hv"+K).textContent=Math.max(0,T.hp);
+    $("c"+K).textContent=`小兵 ${T.minions}｜頭目 ${T.bosses}`; });
+  if(S.time){ const s=Math.max(0,Math.ceil(G.t)); $("clock").textContent=`${String(s/60|0).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; $("clock").classList.toggle("low",s<=30); }
+}
+function resize(){ const r=cv.getBoundingClientRect(), d=Math.min(2,window.devicePixelRatio||1); const ow=cv.width||1;
+  cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d);
+  if(G) G.U.forEach(u=>u.x=u.x/ow*cv.width); }
+addEventListener("resize",()=>{ if(G&&!$("vGame").hidden) resize(); });
+function boom(x,y,col,n=14){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2,s=60+Math.random()*160; G.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:.6,col}); } }
+function loop(now){
+  if(!G||!G.run) return;
+  const dt=Math.min(.05,(now-G.last)/1000); G.last=now;
+  if(!G.paused) step(dt,now);
+  draw(now);
+  requestAnimationFrame(loop);
+}
+function step(dt,now){
+  const W=cv.width,H=cv.height, base=W*.09, speedM=(W-2*base)/14, speedB=(W-2*base)/20;
+  if(S.time){ G.t-=dt; if(G.t<=0){ G.t=0; updHud(); return end("time"); } }
+  ["r","b"].forEach(k=>{ const T=G.T[k]; if(T.cool>0){ T.cool-=dt; if(T.cool<=0){ T.cool=0; const c=panEl(k).querySelector(".cool"); if(c) c.remove(); } else coolView(k); } });
+  for(const u of G.U){ u.x+=(u.t==="r"?1:-1)*(u.boss?speedB:speedM)*dt; u.f+=dt*(u.boss?4:6); }
+  // 碰撞：同一條路上的敵對殭屍互相抵銷
+  const unitW=u=>(u.boss?H*.2:H*.11);
+  for(let l=0;l<LANES;l++){
+    const R=G.U.filter(u=>u.t==="r"&&u.l===l&&u.hp>0).sort((a,b)=>b.x-a.x), B=G.U.filter(u=>u.t==="b"&&u.l===l&&u.hp>0).sort((a,b)=>a.x-b.x);
+    let i=0,j=0;
+    while(i<R.length&&j<B.length){ const a=R[i],b=B[j]; if(b.x-a.x>(unitW(a)+unitW(b))*.45) break;
+      const m=Math.min(a.hp,b.hp); a.hp-=m; b.hp-=m; const ly=laneY(l,H); boom((a.x+b.x)/2,ly,"#ffd23f",a.boss||b.boss?22:12); sfx("pop");
+      if(a.hp<=0) i++; if(b.hp<=0) j++; }
+  }
+  // 抵達基地
+  for(const u of G.U){ if(u.hp<=0) continue;
+    if(u.t==="r"&&u.x>=W-base){ G.T.b.hp-=u.hp; u.hp=0; G.flash.b=.4; G.shake=.3; boom(W-base,laneY(u.l,H),"#ff4d5e",20); sfx("hit"); }
+    if(u.t==="b"&&u.x<=base){ G.T.r.hp-=u.hp; u.hp=0; G.flash.r=.4; G.shake=.3; boom(base,laneY(u.l,H),"#4da3ff",20); sfx("hit"); } }
+  G.U=G.U.filter(u=>u.hp>0);
+  for(const f of G.fx){ f.x+=f.vx*dt; f.y+=f.vy*dt; f.vy+=400*dt; f.life-=dt; } G.fx=G.fx.filter(f=>f.life>0);
+  G.flash.r=Math.max(0,G.flash.r-dt); G.flash.b=Math.max(0,G.flash.b-dt); G.shake=Math.max(0,G.shake-dt);
+  updHud();
+  if(G.T.r.hp<=0||G.T.b.hp<=0) end("base");
+}
+const laneY=(l,H)=>H*(.36+l*.24);
+function draw(now){
+  const W=cv.width,H=cv.height; ctx.imageSmoothingEnabled=false;
+  ctx.save(); if(G.shake>0) ctx.translate((Math.random()-.5)*12,(Math.random()-.5)*8);
+  ctx.fillStyle="#0e1a12"; ctx.fillRect(-20,-20,W+40,H+40);
+  for(let l=0;l<LANES;l++){ const y=laneY(l,H); ctx.fillStyle=l%2?"#1d3b22":"#22452a"; ctx.fillRect(0,y-H*.12,W,H*.24);
+    ctx.fillStyle="rgba(255,255,255,.05)"; for(let x=0;x<W;x+=W/24) ctx.fillRect(x,y+H*.1,W/48,H*.02); }
+  ctx.fillStyle="rgba(255,255,255,.16)"; for(let y=H*.22;y<H*.98;y+=H*.06) ctx.fillRect(W/2-2,y,4,H*.03);
+  const cw=W*.08, ch=H*.5; castle(ctx,W*.005,H*.3,cw,ch,"r",G.flash.r>0&&(now/80|0)%2); castle(ctx,W-W*.005-cw,H*.3,cw,ch,"b",G.flash.b>0&&(now/80|0)%2);
+  const us=[...G.U].sort((a,b)=>a.l-b.l);
+  for(const u of us){ const px=(u.boss?H*.2:H*.11)/12, rows=(u.f|0)%2?ZOMBIE2:ZOMBIE, y=laneY(u.l,H)+H*.1-14*px-(u.boss?2*px:0);
+    const flip=u.t==="b", x=u.x-6*px;
+    if(u.boss){ sprite(ctx,CROWN,x,y-2*px,px,u.t,flip); for(let i=0;i<u.hp;i++){ ctx.fillStyle="#ff4d5e"; ctx.fillRect(x+i*px*2.2,y-4.5*px,px*1.6,px*1.2);} }
+    sprite(ctx,rows,x,y+(u.boss?0:0),px,u.t,flip); }
+  for(const f of G.fx){ ctx.fillStyle=f.col; const s=Math.max(3,H*.018); ctx.fillRect(f.x,f.y,s,s); }
+  ctx.restore();
+  if(G.paused){ ctx.fillStyle="rgba(0,0,0,.6)"; ctx.fillRect(0,0,W,H); ctx.fillStyle="#ffd23f"; ctx.font=`${Math.round(H*.1)}px "Press Start 2P",monospace`; ctx.textAlign="center"; ctx.fillText("PAUSE",W/2,H/2); }
+}
+function end(why){
+  if(!G||!G.run) return; G.run=false; bgmStop(); A.boss=false;
+  const {r,b}=G.T, nm=G.nm; let w=r.hp>b.hp?"r":b.hp>r.hp?"b":"";
+  $("winner").className="big "+w; $("winner").textContent=w?`${nm[w]} 獲勝！`:"平手！";
+  $("endTag").textContent=w?"YOU WIN!":"DRAW";
+  $("why").textContent=why==="base"?`${nm[w==="r"?"b":"r"]}的基地被攻破了！`:`時間到！比較剩下的基地血量。`;
+  $("stat").innerHTML=["r","b"].map(k=>{ const T=G.T[k], tot=T.correct+T.wrong; return `<div class="st ${k}"><b>${nm[k]}</b>基地剩下 ${Math.max(0,T.hp)} 血<br>派出小兵 ${T.minions} 隻、頭目 ${T.bosses} 隻<br>答對 ${T.correct} 題、答錯 ${T.wrong} 題${tot?`（答對率 ${Math.round(T.correct/tot*100)}%）`:""}</div>`; }).join("");
+  show("vEnd"); sfx("win");
+  if(w){ const COLS=["#ffd23f","#38d26b","#ff6ec7","#4da3ff","#fff","#ff4d5e"]; for(let i=0;i<90;i++){ const c=document.createElement("i"); c.className="conf"; c.style.cssText=`left:${Math.random()*100}vw;background:${COLS[i%6]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s`; document.body.appendChild(c); setTimeout(()=>c.remove(),5000);} }
+}
+$("go").onclick=()=>{ sfx("click"); start(); };
+$("again").onclick=()=>{ sfx("click"); start(); };
+$("toSetup").onclick=()=>{ sfx("click"); G=null; $("clock").hidden=true; $("pauseBtn").hidden=true; drawSetup(); show("vSetup"); };
+$("pauseBtn").onclick=()=>{ if(!G||!G.run) return; G.paused=!G.paused; $("pauseBtn").textContent=G.paused?"▶ 繼續":"⏸ 暫停"; if(G.paused) bgmStop(); else { G.last=performance.now(); bgmStart(); } };
+$("reset").onclick=function(){ const r=this; sfx("click");
+  if(r.dataset.arm){ delete r.dataset.arm; r.textContent="↺ 結束並回到設定"; r.classList.remove("warn"); if(G) G.run=false; bgmStop(); G=null; $("clock").hidden=true; $("pauseBtn").hidden=true; drawSetup(); show("vSetup"); }
+  else { r.dataset.arm="1"; r.textContent="確定結束？再按一次"; r.classList.add("warn"); setTimeout(()=>{ if(r.dataset.arm){ delete r.dataset.arm; r.textContent="↺ 結束並回到設定"; r.classList.remove("warn"); } },3000); } };
+(()=>{ const d=document,e=d.documentElement,req=e.requestFullscreen||e.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen,b=$("fsBtn"); if(!req) return; b.hidden=false;
+  const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement), u=()=>{b.textContent=on()?"⤡ 退出全螢幕":"⛶ 全螢幕"; if(G&&!$("vGame").hidden) setTimeout(resize,200);};
+  b.onclick=()=>{try{on()?ex.call(d):req.call(e);}catch(_){}}; d.addEventListener("fullscreenchange",u); d.addEventListener("webkitfullscreenchange",u); u(); })();
+document.addEventListener("visibilitychange",()=>{ if(document.hidden&&G&&G.run&&!G.paused) $("pauseBtn").click(); });
+window.__zb=()=>G;
+drawSetup();
+}
+</script>
+</body>
+</html>
