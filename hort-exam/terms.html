@@ -40,6 +40,7 @@ button:focus-visible,.opt:focus-visible{outline:3px solid var(--leaf);outline-of
 .choice label:has(input:checked){border-color:var(--leaf);background:var(--leaf-soft)}
 .choice label:has(input:focus-visible){outline:3px solid var(--leaf);outline-offset:2px}
 .choice b{font-size:1rem}
+.src{display:inline-block;margin-top:6px;font-size:.78rem;font-weight:700;color:#8a5a12;background:#fbecc9;border-radius:999px;padding:2px 10px}
 .choice span{font-size:.85rem;color:var(--muted)}
 .facts{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.9rem;color:var(--muted)}
 .facts strong{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -204,7 +205,7 @@ button,.choice label{touch-action:manipulation;-webkit-tap-highlight-color:trans
 <div class="wrap">
   <header>
     <a href="index.html" style="display:inline-block;margin-bottom:8px;color:var(--leaf);font-weight:700;text-decoration:none;font-size:.95rem">← 回首頁</a>
-    <div class="eyebrow">Horticulture Terms · 437</div>
+    <div class="eyebrow">Horticulture Terms · 474</div>
     <h1>園藝術語單字測驗</h1>
   </header>
   <nav class="nav" id="nav">
@@ -218,9 +219,14 @@ button,.choice label{touch-action:manipulation;-webkit-tap-highlight-color:trans
   <section id="start" class="wrap" style="gap:16px">
     <div class="panel" style="display:flex;flex-direction:column;gap:14px">
       <div class="facts">
-        <span>題庫 <strong>437</strong> 詞</span>
+        <span>題庫 <strong>474</strong> 詞（考古題 <strong>60</strong> 詞）</span>
         <span>每回 <strong>20</strong> 題</span>
         <span>題型：看英文，選中文</span>
+      </div>
+      <div style="font-weight:700">出題範圍</div>
+      <div class="choice" role="radiogroup">
+        <label><input type="radio" name="scope" id="scope-all" value="all" checked><b>全部題庫</b><span>474 詞，含術語對照表與考古題名詞</span></label>
+        <label><input type="radio" name="scope" id="scope-exam" value="exam"><b>只考考古題單字</b><span>60 詞，教甄、技藝競賽、阿摩筆記出現過的名詞</span></label>
       </div>
       <div style="font-weight:700">答題後要顯示名詞解釋嗎？</div>
       <div class="choice" role="radiogroup">
@@ -237,7 +243,7 @@ button,.choice label{touch-action:manipulation;-webkit-tap-highlight-color:trans
   <section id="prog" class="wrap" style="gap:14px" hidden>
     <div class="panel" style="display:flex;flex-direction:column;gap:12px">
       <div class="stat-row">
-        <span><span class="big" id="pDone">0</span> <span class="s">/ 437 已考過</span></span>
+        <span><span class="big" id="pDone">0</span> <span class="s">/ 474 已考過</span></span>
         <span class="s">作答 <b id="pAns">0</b> 次</span>
         <span class="s">答對率 <b id="pRate">—</b></span>
         <span class="s">錯題本 <b id="pBook">0</b> 詞</span>
@@ -326,7 +332,7 @@ button,.choice label{touch-action:manipulation;-webkit-tap-highlight-color:trans
     <div class="review" id="review"></div>
   </section>
 
-  <footer>題庫來源：常用園藝科技 437 用語中英文對照表（主編 熊同銓老師）</footer>
+  <footer>題庫來源：常用園藝科技 437 用語中英文對照表（主編 熊同銓老師），另加入教甄、技藝競賽考古題與阿摩筆記中的名詞。</footer>
 <div id="yl-sign" style="text-align:center;font-size:14px;letter-spacing:.12em;color:var(--muted,#8a7a6a);padding:10px 16px 28px">園藝與休閒學程　蔡易霖</div>
 </div>
 
@@ -345,7 +351,7 @@ angiosperm(flowering plant)|被子植物(開花植物；顯花植物)|胚珠包�
 annual plant|一年生植物|在一個生長季內完成發芽、開花、結實到死亡的植物，如萬壽菊、百日草。
 antagonism|拮抗作用|兩種物質或生物的作用相互抵消，如離子吸收互相抑制（鉀與鎂）、拮抗微生物抑制病原。
 anther culture(microspore culture)|花藥培養(小孢子培養)|將未成熟花藥置於培養基，誘導小孢子發育成單倍體植株，加倍後可快速得到純系。
-apical dominance|頂芽優勢(頂端優勢)|頂芽生長抑制側芽萌發的現象，主要由頂芽產生的生長素向下運輸造成；摘心可解除。
+apical dominance|頂芽優勢(頂端優勢)|頂芽生長抑制側芽萌發的現象，主要由頂芽產生的生長素向下運輸造成；摘心可解除。|考古題（花卉）
 apical meristem culture|頂分生組織培養|切取莖頂分生組織培養，因此區病毒含量極少，常用於生產無病毒苗。
 approach grafting(approaching)|靠接|砧木與接穗都保有自己的根系，削面相貼待癒合後再剪離，成功率高，用於難嫁接的種類。
 artificial crossing|人工雜交|以人工去雄、授粉控制親本組合進行雜交，是育種的基本操作。
@@ -355,7 +361,7 @@ artificial seed(synthetic seed)|人工種子(合成種子)|將體胚或芽體包
 asexual propagation(vegetative propagation)|無性繁殖(營養繁殖)|利用根、莖、葉等營養器官或組織繁殖新株，可保持母株遺傳特性，如扦插、嫁接、壓條、分株。
 atavism(reversion；atavismus)|返祖現象(回復變異)|後代重新出現祖先性狀的現象，如斑葉品種長出全綠枝條。
 autotrophy|自營性(自養性)|能利用光能或化學能將無機物合成有機物的營養方式，綠色植物行光合作用即屬之。
-available water|有效水分|介於田間容水量與永久凋萎點之間、植物可吸收利用的土壤水分。
+available water|有效水分|介於田間容水量與永久凋萎點之間、植物可吸收利用的土壤水分。|教甄 105
 backcross|回交|雜交後代再與親本之一交配，常用於把單一優良性狀導入優良品種。
 bearing branch(fruit branch)|結果枝|著生花芽、能開花結果的枝條，修剪時需辨識並保留。
 bending|屈枝(偃枝；曲枝；拉枝)|將枝條拉彎或壓低以抑制營養生長、促進花芽形成，常用於果樹整枝。
@@ -367,7 +373,7 @@ biological control|生物防治|利用天敵、拮抗微生物或其產物防治
 biological nitrogen fixation|生物固氮作用|固氮微生物（如豆科根瘤菌）將空氣中的氮氣轉為氨供植物利用。
 biosynthesis|生合成(生物合成)|生物體內以簡單前驅物經酵素作用合成複雜化合物的過程。
 biotransformation|生物轉殖(生物轉型)|利用生物體或其酵素將一種化合物轉換成另一種化合物的過程。
-blanching culture(bleaching culture)|軟化栽培|遮光使蔬菜不形成葉綠素而變白變嫩，如韭黃、白蘆筍、軟化芹菜。
+blanching culture(bleaching culture)|軟化栽培|遮光使蔬菜不形成葉綠素而變白變嫩，如韭黃、白蘆筍、軟化芹菜。|教甄 104
 block(cubes)|塊盆|以岩綿、泥炭等壓製成方塊狀的育苗介質，可連塊定植、減少傷根。
 bolting|抽苔|花莖迅速伸長抽出的現象，葉菜類抽苔後品質下降，常由低溫或長日誘發。
 botany|植物學|研究植物形態、構造、生理、分類與生態的科學。
@@ -391,7 +397,7 @@ chilling injury|寒害(冷害；低溫障礙)|熱帶、亞熱帶植物或產品�
 chilling resistance|抗冷性|植物忍受 0℃ 以上低溫而不受害的能力。
 chimera(mosaic)|嵌合體(嵌鑲體)|同一植物體由兩種以上遺傳組成不同的組織構成，許多斑葉植物即屬之。
 chromosome|染色體|細胞核內由 DNA 與蛋白質組成、攜帶遺傳訊息的構造。
-climacteric fruit|更年型果實(有呼吸躍變型果實；高峰型果實)|成熟時呼吸率與乙烯生成急遽上升的果實，可採後催熟，如香蕉、芒果、番茄。
+climacteric fruit|更年型果實(有呼吸躍變型果實；高峰型果實)|成熟時呼吸率與乙烯生成急遽上升的果實，可採後催熟，如香蕉、芒果、番茄。|教甄 106
 clonal rootstock|無性砧木|以無性繁殖生產、遺傳一致的砧木，如蘋果矮化砧 M9。
 clonal variation|營養系變異|同一營養系的個體間因突變等原因出現的性狀差異。
 clone|營養系|由單一個體經無性繁殖產生、遺傳組成相同的群體。
@@ -406,13 +412,13 @@ contact herbicide|接觸性殺草劑|只殺死接觸到藥劑部位、不在植�
 container nursery|容器苗圃|以盆、袋等容器培育苗木的苗圃，移植不傷根，可全年出貨。
 continuous cropping|連作|同一田地連續栽培同一或同科作物，容易產生病害累積、養分失衡等連作障礙。
 controlled atmosphere storage(CA storage)|氣調貯藏(人工大氣貯藏；調節氣體貯藏)|精確控制貯藏室 O₂、CO₂ 濃度與溫度，降低呼吸作用以延長貯藏期。
-cooling(precooling)|預冷|採收後迅速移除田間熱、降低產品溫度，以延緩品質劣變。
+cooling(precooling)|預冷|採收後迅速移除田間熱、降低產品溫度，以延緩品質劣變。|教甄 106
 cotyledon|子葉|種子胚的葉狀構造，可貯藏養分或在發芽後行光合作用。
 critical night-length(critical dark-period)|臨界暗期(臨界夜長)|決定光週性植物開花與否的連續黑暗時數界限。
 crop growth rate(CGR)|作物生長速率|單位土地面積在單位時間內作物乾物重的增加量。
 crop rotation|輪作|同一田地依序輪流栽培不同科作物，可減少病蟲害與連作障礙。
 cross compatibility|雜交親和性|不同個體或物種間雜交能正常受精結實的能力。
-cultivar(cultivated variety)|栽培品種(栽培變種)|經人為選育、具可區別且穩定性狀的栽培植物群體。
+cultivar(cultivated variety)|栽培品種(栽培變種)|經人為選育、具可區別且穩定性狀的栽培植物群體。|阿摩
 cultural control|栽培防治|以輪作、清園、調整播期、合理施肥等栽培措施降低病蟲害發生。
 culture medium|栽培介質|供植物根系生長的材料，如土壤、泥炭、椰纖、珍珠石。
 curing|癒傷處理(癒傷；療傷；調理；發汗)|採收後置於較高溫濕環境使傷口癒合、表皮木栓化，如甘藷、洋蔥、馬鈴薯。
@@ -422,7 +428,7 @@ decapitation|去頂作用|去除莖的頂端以解除頂芽優勢、促進側芽
 defoliating|摘葉(去葉；剪葉；除葉)|摘除葉片以改善通風透光、促進果實著色或誘導開花。
 degreening|催色|以乙烯處理使柑橘等果皮葉綠素分解，顯現黃橙色。
 dehiscent fruit|裂果(開裂果)|成熟後果皮自行開裂散出種子的乾果，如豆莢、蒴果。
-determinate inflorescence|有限花序|花序軸頂端的花先開而停止伸長，花由頂端向下或由中央向外開放，如聚繖花序。
+determinate inflorescence|有限花序|花序軸頂端的花先開而停止伸長，花由頂端向下或由中央向外開放，如聚繖花序。|教甄 107
 devernalization|逆春化作用(脫春化作用)|已接受低溫春化的植物再遇高溫，使春化效果消失。
 diagnosis|病害診斷(病害診斷法)|依病徵、病兆及病原鑑定判斷植物病害的種類與原因。
 dichogamy|雌雄異熟|同一朵花的雄蕊與雌蕊成熟時期不同，可促進異花授粉。
@@ -430,7 +436,7 @@ dicotyledon(dicot)|雙子葉植物|胚有兩片子葉的被子植物，多為網
 differentiation|分化|細胞發展出特定構造與功能的過程。
 dioecism|雌雄異株(雌雄異體)|雄花與雌花分別著生在不同植株上，如木瓜、奇異果、銀杏。
 diploid|二倍體|細胞含兩套染色體（2n）的個體。
-disbudding|摘芽(除芽)|摘除多餘的芽或花蕾以集中養分，如標準型菊花、康乃馨。
+disbudding|摘芽(除芽)|摘除多餘的芽或花蕾以集中養分，如標準型菊花、康乃馨。|考古題（花卉）
 disease tolerance(tolerance to disease)|耐病性|植物被病原感染後仍能維持產量與品質的能力。
 dominance|顯性(優勢)|異質結合時表現出來的性狀。
 dormancy|休眠|種子、芽或植株暫時停止生長的狀態。
@@ -462,7 +468,7 @@ etiolation|白化(黃化)|植物在黑暗中生長，莖細長、葉黃白不展
 evergreen plant|常綠植物|全年保有綠葉的植物。
 exocarp(epicarp；ectocarp；peel；skin)|外果皮|果皮的最外層。
 expanded clay|發泡煉石|黏土經高溫燒製膨脹而成的輕質顆粒，透氣排水佳，用於水耕與盆栽。
-explant|培植體|自植物體切取、用於組織培養的組織或器官。
+explant|培植體|自植物體切取、用於組織培養的組織或器官。|教甄 106
 F1 generation(F1 hybrid)|雜交一代(子一代；第一子代)|兩親本雜交所產生的第一代子代。
 F1 hybrid|一代雜交種(F1 雜交種)|以兩純系親本雜交生產的商業種子，生長整齊且具雜種優勢，但下一代會分離。
 F1-weakness|雜交弱勢|雜交一代的生長勢反而不如親本的現象。
@@ -536,7 +542,7 @@ inbreeding depression|近交弱勢|近親交配後代的生長勢與稔性降低
 incompatibility|不親和性(不相容性)|花粉與雌蕊、或砧木與接穗之間無法正常結合的現象。
 incomplete flower|不完全花|缺少花萼、花瓣、雄蕊、雌蕊其中任一部分的花。
 incomplete leaf|不完全葉|缺少葉片、葉柄、托葉其中任一部分的葉。
-indeterminate inflorescence|無限花序|花序軸可持續延長，花由下往上或由外向內開放，如總狀、穗狀花序。
+indeterminate inflorescence|無限花序|花序軸可持續延長，花由下往上或由外向內開放，如總狀、穗狀花序。|教甄 申論
 indicator plant|指示植物(指標植物)|對特定病毒或環境條件反應敏感、可用於檢測的植物。
 induced mutation|誘發突變|以輻射或化學藥劑人為誘發的突變。
 inflorescence|花序|花在花軸上的排列方式。
@@ -549,13 +555,13 @@ interspecific hybridization|種間雜交|不同物種之間的雜交。
 interstock|中間砧|雙重嫁接時位於砧木與接穗之間的枝段。
 intertillage|中耕|作物生育期間在行間鬆土，可除草、通氣、保水。
 irradiation|輻照處理(照射處理)|以 γ 射線等照射，用於誘變育種、殺蟲檢疫或抑制發芽。
-juvenility|幼年性(童年性)|實生植物發芽後一段時間無法開花的階段，果樹實生苗常需數年。
+juvenility|幼年性(童年性)|實生植物發芽後一段時間無法開花的階段，果樹實生苗常需數年。|教甄 114
 land preparation(tillage)|整地(耕耘)|播種或定植前翻土、碎土、作畦等準備工作。
 latent bud(dormant bud)|潛伏芽(休眠芽)|形成後長期不萌發的芽，受強剪等刺激時才萌發。
 layerage(layering)|壓條|讓枝條在未離開母株時誘導發根，再剪離成新株。
 leaf cutting|葉插|以葉片（或帶葉柄）扦插產生新株，如非洲堇、秋海棠、多肉植物。
-light compensation point|光補償點|光合作用與呼吸作用速率相等時的光度；陰性植物較低。
-light saturation point|光飽和點|光度再增加，光合速率也不再提高時的光度。
+light compensation point|光補償點|光合作用與呼吸作用速率相等時的光度；陰性植物較低。|教甄 106、112
+light saturation point|光飽和點|光度再增加，光合速率也不再提高時的光度。|教甄 105、112、114
 liquid culture|液體培養|以不加洋菜的液體培養基培養，通常需振盪通氣。
 long-day plant(LDP)|長日植物(長日性植物；長日照植物)|日長長於臨界日長（暗期短於臨界暗期）才開花的植物，如菠菜、洋桔梗。
 macronutrient(major element)|巨量元素|植物需求量大的必需元素：碳、氫、氧、氮、磷、鉀、鈣、鎂、硫。
@@ -573,7 +579,7 @@ micropropagation(in vitro propagation)|微體繁殖(體外繁殖)|以組織培�
 minor nutrient(micro-element)|微量元素|需求量少的必需元素：鐵、錳、鋅、銅、硼、鉬、氯、鎳。
 mist propagation|噴霧繁殖|扦插時間歇噴霧保持高濕，減少插穗失水以促進發根。
 mixed cropping|混作|同一田地同時混合栽培兩種以上作物，沒有明顯的行列安排。
-modified atmosphere storage(MA storage)|氣變貯藏|利用包裝材料使產品周圍 O₂ 降低、CO₂ 升高以延長貯藏期，控制比氣調貯藏粗略。
+modified atmosphere storage(MA storage)|氣變貯藏|利用包裝材料使產品周圍 O₂ 降低、CO₂ 升高以延長貯藏期，控制比氣調貯藏粗略。|教甄 108
 monocotyledon|單子葉植物|胚只有一片子葉，多為平行脈、鬚根系，花部 3 數，如蘭花、百合。
 monoculture|單作栽培|田地中只栽培單一作物。
 monoecism|雌雄同株異花|雄花與雌花分別著生在同一植株上，如瓜類、玉米。
@@ -582,10 +588,10 @@ morphological dormancy(rudimentary and undeveloped embryo)|形態性休眠|種�
 MS medium(Murashige and Skoog medium)|MS 培養基|Murashige 與 Skoog 於 1962 年發表，是最常用的植物組織培養基，無機鹽濃度較高。
 mulch|地面覆蓋|以稻草、塑膠布等覆蓋土面，可保濕、抑草並調節地溫。
 multiple cropping|多期作(多作)|同一田地一年內栽培多次作物。
-multiple fruit|複果(聚花果)|由整個花序發育而成的果實，如鳳梨、桑椹、波羅蜜。
+multiple fruit|複果(聚花果)|由整個花序發育而成的果實，如鳳梨、桑椹、波羅蜜。|教甄 114
 mutation|突變(突變作用)|遺傳物質發生可遺傳的改變。
 mycoplasma|菌質(菌質體；黴漿菌)|沒有細胞壁的原核生物，可引起叢枝、黃化等病害。
-mycorrhiza|菌根|真菌與植物根系形成的互利共生體，可增加磷與水分的吸收。
+mycorrhiza|菌根|真菌與植物根系形成的互利共生體，可增加磷與水分的吸收。|教甄 114
 natural crossing|自然雜交|在自然條件下藉風或昆蟲傳粉發生的雜交。
 natural enemy|天敵|捕食或寄生害蟲的生物，如瓢蟲、寄生蜂。
 nematocide|殺線蟲劑|防治線蟲的藥劑。
@@ -600,8 +606,8 @@ organ culture|器官培養|培養植物的根、莖、葉、花、果等器官�
 organic agriculture(organic farming；biological farming；renewable farming；renewable agriculture；regenerative agriculture；gardening agriculture；biological agriculture)|有機農業(有機農法；生物農法；再生性農業；庭園農業；生物性農業)|不使用化學肥料與化學農藥，重視土壤健康與生態平衡的農業。
 organic soil|有機質肥料|來自動植物的肥料，如堆肥、油粕、禽畜糞。
 ornamentals(ornamental plants)|觀賞植物|供觀賞與美化環境的植物。
-orthodox seed(medium-lived seed)|中壽命型種子(易貯型種子)|可乾燥至低含水量並在低溫長期貯藏的種子，如多數蔬菜種子。
-osmotic priming(osmoconditioning)|滲調(萌爆)|以高滲溶液讓種子吸水至萌發前階段再乾燥，播種後發芽快又整齊。
+orthodox seed(medium-lived seed)|中壽命型種子(易貯型種子)|可乾燥至低含水量並在低溫長期貯藏的種子，如多數蔬菜種子。|阿摩
+osmotic priming(osmoconditioning)|滲調(萌爆)|以高滲溶液讓種子吸水至萌發前階段再乾燥，播種後發芽快又整齊。|教甄 106
 outcross|異交(異型雜交)|不同個體之間交配授粉。
 ovary culture|子房培養|培養子房以誘導單倍體或救援胚。
 over growth|徒長(過度生長)|莖葉過度生長、組織軟弱，常因氮肥過多、光照不足或高溫高濕。
@@ -617,7 +623,7 @@ perfect flower(bisexual flower；hermaphroditic flower)|兩性花|同一朵花�
 pericarp|果皮|由子房壁發育而成，分為外果皮、中果皮、內果皮。
 perlite|珍珠石|火山岩經高溫膨脹而成的白色輕質顆粒，透氣排水佳，常混入介質。
 permanent planting|定植|將苗木移植到最終生長的位置。
-permanent wilting point|永久凋萎點(永久萎凋點；永久凋萎係數)|植物凋萎後即使置於飽和濕度下也無法恢復時的土壤含水量。
+permanent wilting point|永久凋萎點(永久萎凋點；永久凋萎係數)|植物凋萎後即使置於飽和濕度下也無法恢復時的土壤含水量。|教甄 114
 pesticide residue(residue on edible product)|農藥殘留|施藥後殘留在農產品上的農藥。
 phenotype|表現型|遺傳型與環境交互作用後表現出的可觀察性狀。
 photodormancy|光休眠|種子因照光而無法發芽的休眠。
@@ -632,7 +638,7 @@ physiological age|生理年齡|以發育階段而非時間長短計算的年齡�
 physiological disorder(physiological disease；abiotic disease)|生理障礙(生理障害；生理失調；生理性病害)|非病原引起、由環境或營養失調造成的障礙，如番茄缺鈣造成的尻腐病。
 physiological maturation(physiological maturity；maturation)|生理成熟(成熟；適熟)|果實或種子發育完成、具繁殖能力的階段。
 phytotron|人工氣候室(植物人工氣候室)|可精確控制光、溫、濕度、CO₂ 的植物試驗設施。
-pinching|摘心|摘除枝條頂芽，解除頂芽優勢以促進分枝。
+pinching|摘心|摘除枝條頂芽，解除頂芽優勢以促進分枝。|考古題（花卉）
 plant anatomy|植物解剖學|研究植物內部構造的學科。
 plant disease and insect pest control(control of plant disease and insect pest)|植物病蟲害防治|預防與控制植物病害及蟲害的綜合措施。
 plant growth regulator(plant growth substance)|植物生長調節劑(植物生長調節物質)|人工合成或天然、低濃度即可調節植物生長發育的物質。
@@ -657,7 +663,7 @@ pruning|修剪(剪定)|剪除部分枝葉以調整樹形、生長與結果。
 pure line|純系|經多代自交、遺傳上同質結合的群體。
 quarantine|檢疫|防止危險病蟲害隨植物或產品傳入或擴散的管制措施。
 ratooning|宿根栽培(再生栽培)|收穫後利用殘留根株再萌芽生長並再次收穫，如甘蔗、香蕉、韭菜。
-recalcitrant seed(short-lived seed)|難貯型種子(短命種子)|不耐乾燥與低溫、壽命短的種子，如荔枝、芒果、酪梨。
+recalcitrant seed(short-lived seed)|難貯型種子(短命種子)|不耐乾燥與低溫、壽命短的種子，如荔枝、芒果、酪梨。|教甄 114
 redifferentiation|再分化|已脫分化的癒合組織重新分化出芽、根等器官。
 refrigerated storage|冷藏|以機械冷凍維持低溫來貯藏產品。
 regenerative capacity(regenerative activity)|再生能力|植物組織或細胞再生成器官或完整植株的能力。
@@ -749,11 +755,11 @@ transplant|移植|將苗木從一處移到另一處種植。
 trickle irrigation|滴灌(點滴灌溉)|以管路滴頭將水緩慢滴在根部，省水且可結合施肥。
 trimming|修整(整修)|整理產品或植株外形，如切除老葉、修整花莖。
 tubing|管盆(穴植管)|細長管狀的育苗容器，利於根系向下發育，常用於林木育苗。
-vacuum cooling|真空預冷|降低氣壓使產品表面水分蒸發吸熱而快速降溫，適用於葉菜類。
+vacuum cooling|真空預冷|降低氣壓使產品表面水分蒸發吸熱而快速降溫，適用於葉菜類。|教甄 104
 variety(varietas)|品種(變種)|分類上種以下的單位，或指具一致特性的栽培群體。
 vegetative growth|營養生長|根、莖、葉等營養器官的生長。
 vermiculite|蛭石|雲母類礦物經高溫膨脹而成，保水保肥力強，常用於播種介質。
-vernalization|春化作用|植物需經一段低溫才能開花的現象，如甘藍、蘿蔔、鬱金香。
+vernalization|春化作用|植物需經一段低溫才能開花的現象，如甘藍、蘿蔔、鬱金香。|教甄 106、107、112
 vine(climbing plant；climber；trailing plant)|藤蔓植物(蔓性植物；攀緣植物；藤本植物)|莖細長、需攀附或匍匐生長的植物，如葡萄、百香果。
 virus|病毒(過濾性病毒)|由核酸與蛋白質外殼組成、只能在活細胞內增殖的病原。
 vitrification|玻璃質化(水浸現象)|組培苗組織含水過多、呈半透明水浸狀的生理異常。
@@ -767,11 +773,50 @@ windbreak|防風林(風障)|為降低風速、保護作物而栽植的林帶或�
 winter pruning|冬季剪定(休眠期剪定)|落葉果樹在休眠期進行的修剪，通常是主要的整形修剪。
 woody plant|木本植物|莖木質化堅硬的多年生植物，如喬木、灌木。
 xenia|種子直感|花粉直接影響當代種子（胚乳）性狀的現象，如玉米籽粒顏色。
-xerophyte(xerophyta)|旱生植物(耐旱植物)|能適應乾旱環境的植物，如仙人掌。`;
+xerophyte(xerophyta)|旱生植物(耐旱植物)|能適應乾旱環境的植物，如仙人掌。
+Tora-no-ko watashi|虎渡子法|日本京都龍安寺枯山水石庭的配石法：白砂為海、15 石分 5-2-3-2-3 五組，如母虎帶子渡河。|教甄 104、114
+splice grafting|合接法|砧木與接穗粗細相近，各削同長斜面後對合綁紮的嫁接法。|教甄 104
+cormel|木子|球莖基部產生的小球莖，唐菖蒲以此繁殖。|教甄 104
+totipotency|全能性|植物細胞具有發育成完整個體的能力，是組織培養的理論基礎。|教甄 106
+horticultural therapy|園藝治療|以園藝活動促進身心健康的輔助療法。|教甄 106
+perigynous flower|週位花|花托呈杯狀包圍子房但不與子房合生，花被與雄蕊著生在杯緣，如桃、李。|教甄 106
+creep feed|教槽料|仔豬哺乳期開始給予的易消化補助飼料，有利離乳。|教甄 106 農經
+full-cycle aquaculture|完全養殖|從人工繁殖稚苗到養成親魚再繁殖，生活史全在人為控制下的養殖。|教甄 106 農經
+heterosis|雜種優勢|F1 雜交後代的生長勢、產量優於雙親的現象。|教甄 107
+phytochrome|光敏素|Pr 與 Pfr 兩型可互相轉換的感光色素，控制開花與種子發芽。|教甄 107
+backcross breeding|回交育種法|F1 與輪迴親反覆回交，把一、二種性狀（如抗病）導入優良品種。|教甄 107
+accumulated temperature(growing degree days)|積溫|作物完成某生育階段所需的日平均溫度累加值。|教甄 107
+dedifferentiation|逆分化(脫分化)|已分化的細胞回到分生狀態、形成癒傷組織的過程。|教甄 107
+mad cow disease(BSE)|狂牛病(牛海綿狀腦病)|牛的海綿狀腦病，病原為普利昂蛋白。|教甄 107 農經
+compensatory pruning|補償修剪|移植時剪除部分枝葉，平衡根系損失、減少水分散失。|教甄 108
+pseudobulb|偽鱗莖(假球莖)|蘭科植物莖基部肥厚的貯藏器官，如嘉德麗雅蘭、文心蘭。|教甄 108
+qualitative long-day plant|質的長日植物(絕對長日植物)|不經長日處理就完全不開花的長日植物。|教甄 108
+aggregate fruit|聚合果|一朵花多個離生心皮各自發育、聚生成一個果實，如草莓、番荔枝。|教甄 108
+particle gun(gene gun)|粒子槍(基因槍)|以金或鎢微粒包覆 DNA，高速射入細胞的基因轉殖法。|教甄 108
+stratification|層積處理|將種子與濕潤介質層疊、低溫貯藏以打破休眠。|教甄 108
+scooping|挖底法(去底盤法)|挖去風信子鱗莖基盤，促進切口長出子球的繁殖法。|教甄 114
+enforced dormancy|強迫休眠|因環境條件不適而暫時停止生長的休眠。|教甄 114
+nutriculture|養液栽培|以養液供應植物營養的栽培法，如水耕。|教甄 114
+seed tape|種子帶|把種子依固定間距黏在可分解紙帶上，方便機械或均勻播種。|教甄 114
+law of diminishing returns|報酬遞減律|其他投入固定時，持續增加某一投入，每多一單位所增加的產量會逐漸減少。|教甄 105 農經
+cation exchange capacity(CEC)|陽離子交換能力|土壤膠體能吸附並交換陽離子的總量；黏土、腐植質多則 CEC 高、保肥力好。|教甄 105 農經
+median lethal dose(LD50)|半數致死量|使半數試驗動物死亡的劑量（mg/kg 體重），數值越小毒性越強。|教甄 105 農經
+competent cell|勝任細胞|經氯化鈣等處理後、可接受外來 DNA 進行轉形的細菌細胞。|教甄 105 農經
+capillary water|毛管水|土壤毛細管孔隙中靠毛管力保持的水，是植物主要可利用的水分。|考古題（植物生理）
+thermoperiodicity|感溫週期性|植物對晝夜溫度週期變化產生反應的特性。|技藝競賽
+hydrogen cyanamide|氰胺|葡萄催芽劑「氰滿素」的有效成分，用來打破芽體休眠。|技藝競賽
+ethephon|益收(乙烯利)|在植物體內分解釋放乙烯的生長調節劑，用於鳳梨催花、果實催熟。|技藝競賽
+pure line theory|純系說|丹麥學者約翰森（Johannsen）提出：純系內的變異不遺傳，選拔無效。|教甄 申論
+seed coating|種子披衣處理|在種子表面包覆藥劑、營養或色料的處理，利於播種與保護。|教甄 申論
+cold chain|冷鏈|產品從採收、貯運到銷售全程維持低溫的流通體系。|教甄 申論
+Rubisco|核酮糖雙磷酸羧化酶|卡爾文循環中固定 CO₂ 的關鍵酵素，也是地球上含量最多的蛋白質。|教甄 申論
+cremocarp|雙懸果|繖形花科的果實，成熟時分裂成兩個懸垂的分果，如胡蘿蔔、芹菜。|阿摩`;
 
 function split(s){const i=s.indexOf('(');return i<0?[s.trim(),'']:[s.slice(0,i).trim(),s.slice(i+1,s.lastIndexOf(')')).trim()]}
-const BANK=RAW.split('\n').map((l,i)=>{const [en,zh,def]=l.split('|');const [e1,e2]=split(en);const [z1,z2]=split(zh);
-  return {no:i+1,en:e1,enAlt:e2,zh:z1,zhAlt:z2,def}});
+const BANK=RAW.split('\n').map((l,i)=>{const [en,zh,def,src]=l.split('|');const [e1,e2]=split(en);const [z1,z2]=split(zh);
+  return {no:i+1,en:e1,enAlt:e2,zh:z1,zhAlt:z2,def,src:src||''}});
+const SRC=q=>q.src?`<span class="src">考古題 · ${esc(q.src)}</span>`:'';
+let scope='all';
 const $=id=>document.getElementById(id);
 const BY=Object.fromEntries(BANK.map(q=>[q.no,q]));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -835,10 +880,11 @@ syncText();
 /* ---------- quiz ---------- */
 function pickRound(){
   if(mode==='review'){return shuffle(Object.keys(P.wb).map(Number)).slice(0,N).map(n=>BY[n])}
-  const todo=shuffle(BANK.filter(q=>!P.s[q.no]));
+  const POOL=scope==='exam'?BANK.filter(q=>q.src):BANK;
+  const todo=shuffle(POOL.filter(q=>!P.s[q.no]));
   if(todo.length>=N)return todo.slice(0,N);
   // fewer than 20 untested left: fill with terms asked least often
-  const rest=shuffle(BANK.filter(q=>P.s[q.no])).sort((a,b)=>P.s[a.no][0]-P.s[b.no][0]);
+  const rest=shuffle(POOL.filter(q=>P.s[q.no])).sort((a,b)=>P.s[a.no][0]-P.s[b.no][0]);
   return shuffle(todo.concat(rest.slice(0,N-todo.length)));
 }
 function distractors(q){
@@ -852,7 +898,7 @@ function show(id){view=id;document.body.classList.toggle('inquiz',id==='quiz');i
   const tab=id==='result'?'start':id;
   $('nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===tab?'page':'false'));
   if(id==='prog')drawProg();if(id==='book')drawBook();if(id==='cards')drawCard();window.scrollTo(0,0)}
-function start(m){mode=m||'normal';showExp=$('mode-on').checked;autoSay=canSpeak&&$('autoSay').checked;
+function start(m){mode=m||'normal';scope=($('scope-exam')&&$('scope-exam').checked)?'exam':'all';showExp=$('mode-on').checked;autoSay=canSpeak&&$('autoSay').checked;
   const qs=pickRound();if(!qs.length){show('book');return}
   round=qs.map(q=>({q,opts:shuffle([q.zh,...distractors(q)]),ans:null}));idx=0;right=0;show('quiz');render()}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -866,7 +912,7 @@ function render(){locked=false;const it=round[idx],q=it.q,T=round.length;
   $('opts').querySelector('.opt').focus({preventScroll:true})}
 function expHTML(q,ok){return `<div class="verdict ${ok?'ok':'bad'}">${ok?'答對了':'答錯了'}${!ok?' · 已收進錯題本':(mode==='review'?' · 已移出錯題本':'')}</div>
   <div class="zh">${esc(q.zh)}${q.zhAlt?`<span class="muted" style="font-weight:400;font-size:.9rem">（${esc(q.zhAlt)}）</span>`:''}</div>
-  <div class="wline">${sayBtn(q.en)}<span class="alt">${esc(q.en)}${q.enAlt?' · '+esc(q.enAlt):''}</span></div><p>${esc(q.def)}</p>`}
+  <div class="wline">${sayBtn(q.en)}<span class="alt">${esc(q.en)}${q.enAlt?' · '+esc(q.enAlt):''}</span></div><p>${esc(q.def)}</p>${SRC(q)}`}
 function record(no,ok){const s=P.s[no]||[0,0,0];s[0]++;if(!ok)s[1]++;s[2]=ok?1:0;P.s[no]=s;
   if(!ok)P.wb[no]=Date.now();else if(mode==='review')delete P.wb[no];save(false);updBadge()}
 function answer(i){if(locked)return;locked=true;const it=round[idx];it.ans=it.opts[i];const ok=it.ans===it.q.zh;if(ok)right++;
@@ -890,7 +936,7 @@ function drawReview(){$('tWrong').setAttribute('aria-pressed',reviewMode==='wron
   const list=round.filter(it=>reviewMode==='all'||it.ans!==it.q.zh);
   $('review').innerHTML=list.length?list.map(it=>{const ok=it.ans===it.q.zh;return `<div class="rv ${ok?'ok':'bad'}">
     <div class="wline">${sayBtn(it.q.en)}<span class="en">${esc(it.q.en)}</span></div><div><b>${esc(it.q.zh)}</b>${it.q.zhAlt?`<span class="muted">（${esc(it.q.zhAlt)}）</span>`:''}</div>
-    ${ok?'':`<div class="yours">你選的是：${esc(it.ans||'—')}</div>`}<p>${esc(it.q.def)}</p></div>`}).join('')
+    ${ok?'':`<div class="yours">你選的是：${esc(it.ans||'—')}</div>`}<p>${esc(it.q.def)}</p>${SRC(it.q)}</div>`}).join('')
     :'<div class="rv ok"><p>這一回沒有答錯的題目。</p></div>'}
 
 /* ---------- progress table ---------- */
@@ -915,7 +961,7 @@ $('pq').addEventListener('input',()=>{pLimit=100;drawProg()});
 $('pf').querySelectorAll('button').forEach(b=>b.onclick=()=>{pFilter=b.dataset.f;pLimit=100;
   $('pf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawProg()});
 function resetIdle(){$('resetBox').innerHTML='<button class="btn ghost small" id="reset">清除所有作答與閃卡紀錄</button>';$('reset').onclick=resetAsk}
-function resetAsk(){$('resetBox').innerHTML='<span>確定要清除全部 437 詞的作答紀錄、錯題本和閃卡「還不熟」標記？清除後無法復原。</span><button class="btn danger small" id="rYes">確定清除</button><button class="btn ghost small" id="rNo">取消</button>';
+function resetAsk(){$('resetBox').innerHTML='<span>確定要清除全部 474 詞的作答紀錄、錯題本和閃卡「還不熟」標記？清除後無法復原。</span><button class="btn danger small" id="rYes">確定清除</button><button class="btn ghost small" id="rNo">取消</button>';
   $('rYes').onclick=()=>{P={updated:0,s:{},wb:{},fc:{},ci:0};save(true);updBadge();resetIdle();drawProg()};$('rNo').onclick=resetIdle}
 resetIdle();
 
@@ -930,7 +976,7 @@ function drawBook(){
   $('bList').innerHTML=nos.length?nos.map(n=>{const q=BY[n],s=P.s[n]||[0,0,0];const d=new Date(P.wb[n]);
     return `<div class="rv bad"><div class="meta"><span>No. ${String(n).padStart(3,'0')}</span><span>答錯 ${s[1]} 次 / 作答 ${s[0]} 次</span><span>最近答錯 ${d.getMonth()+1}/${d.getDate()}</span><button class="rm" data-n="${n}">已記熟，移出</button></div>
     <div class="wline">${sayBtn(q.en)}<span class="en">${esc(q.en)}${q.enAlt?`<span class="muted" style="font-size:.85rem"> · ${esc(q.enAlt)}</span>`:''}</span></div>
-    <div><b>${esc(q.zh)}</b>${q.zhAlt?`<span class="muted">（${esc(q.zhAlt)}）</span>`:''}</div><p>${esc(q.def)}</p></div>`}).join('')
+    <div><b>${esc(q.zh)}</b>${q.zhAlt?`<span class="muted">（${esc(q.zhAlt)}）</span>`:''}</div><p>${esc(q.def)}</p>${SRC(q)}</div>`}).join('')
     :'<div class="rv ok"><p>錯題本是空的。測驗中答錯的詞會自動收進這裡。</p></div>';
   $('bList').querySelectorAll('.rm').forEach(b=>b.onclick=()=>{delete P.wb[b.dataset.n];save(true);updBadge();drawBook()});
   clearIdle(nos.length);
@@ -962,7 +1008,7 @@ function drawCard(speakIt){
   // fill the back after the flip-back finishes so the answer never shows mid-turn
   setTimeout(()=>{$('cBack').innerHTML=`<div class="czh">${esc(q.zh)}</div>${q.zhAlt?`<div class="czalt">（${esc(q.zhAlt)}）</div>`:''}
     <div class="wline" style="justify-content:center">${sayBtn(q.en)}<span class="calt">${esc(q.en)}</span></div>
-    <div class="cdef">${esc(q.def)}</div>`},200);
+    <div class="cdef">${esc(q.def)}</div>${SRC(q)}`},200);
   if(speakIt&&cAuto)speak(q.en);
 }
 function cSave(){save(false);clearTimeout(cSave.t);cSave.t=setTimeout(()=>saveDb(),1500)}
