@@ -52,7 +52,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 @keyframes rp{50%{transform:scale(1.06)}}
 .roll:active{transform:translateY(4px)}
 .roll:disabled{filter:grayscale(.7);opacity:.6;cursor:default}
-#msg{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:18;background:#fff8e6ee;border:3px solid #fff;border-radius:40px;padding:6px 22px;font-weight:900;font-size:20px;box-shadow:0 4px 14px #0003;white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
+#msg{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:18;background:#fff8e6ee;border:3px solid #fff;border-radius:40px;padding:6px 22px;font-weight:900;font-size:20px;box-shadow:0 4px 14px #0003;white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
 #msg:empty{display:none}
 #yl-sign{position:fixed;left:50%;bottom:121px;transform:translateX(-50%);z-index:15;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000a}
 @media (max-width:760px){
@@ -206,7 +206,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 <body>
 <div id="scene"></div>
 <div class="hud"><div class="r1" id="rnd">第 1 回合</div><div class="r2" id="who"></div><div class="r3" id="qcnt"></div></div>
-<div class="tools"><button class="pb" id="bTrade">🤝 交易</button><button class="pb" id="bLog">📜 紀錄</button><button class="pb" id="bBgm">♪ 音樂</button><button class="pb" id="bSfx">🔊 音效</button><button class="pb" id="bFs">⛶ 全螢幕</button><button class="pb" id="bEnd">🏁 結算</button><button class="pb" id="bNew">⟲ 新遊戲</button></div>
+<div class="tools"><button class="pb" id="bAuc">🔨 拍賣</button><button class="pb" id="bTrade">🤝 交易</button><button class="pb" id="bLog">📜 紀錄</button><button class="pb" id="bBgm">♪ 音樂</button><button class="pb" id="bSfx">🔊 音效</button><button class="pb" id="bFs">⛶ 全螢幕</button><button class="pb" id="bEnd">🏁 結算</button><button class="pb" id="bNew">⟲ 新遊戲</button></div>
 <div id="logBox"></div>
 <div id="msg"></div>
 <div id="bar"><div id="teams"></div><div id="dicebox"><div class="die" id="die"></div><button class="roll" id="bRoll">🎲 擲骰子</button></div></div>
@@ -223,10 +223,10 @@ button{font:inherit;cursor:pointer;color:inherit}
   <div class="rules">
     <b>遊戲規則</b><br>
     ① 輪到的組按「擲骰子」，前進點數格，經過「起點」領 $200。<br>
-    ② 走到<b>沒人的土地</b>：先答題，答對才能買地；沒買下的土地會開放<b>其他組喊價拍賣</b>。<br>
+    ② 走到<b>沒人的土地</b>：先答題，答對才能買地；答錯這次失去購買資格。<br>
     ③ 走到<b>自己的土地</b>：答對可以升級（農地 → 網室 → 溫室 → 觀光農場），<b>觀光農場要連續答對 2 題</b>。<br>
     ④ 走到<b>別組的土地</b>：也要答題，答對過路費打對折，答錯付全額。<br>
-    ⑤ 題目難度：蔬菜區基礎題、農藝與果樹區進階題、花卉區挑戰題。每組有 <b>3 張求救卡</b>（刪去兩個錯誤選項／問隊友 10 秒）。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡；颱風會把你吹到休耕地。<br>⑧ 組和組可以在「🤝 交易」互相買賣土地。<br>
+    ⑤ 題目難度：蔬菜區基礎題、農藝與果樹區進階題、花卉區挑戰題。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡；颱風會把你吹到休耕地。<br>⑧ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標；也可以在「🤝 交易」直接議價買賣。<br>
     ⑨ 回合數到了，或只剩一組沒破產，就結算：<b>總資產＝現金＋土地與建設價值</b>，最高的組獲勝。
   </div>
   <button class="go" id="bStart">開始遊戲</button>
@@ -282,7 +282,7 @@ const ROLES=[
  {id:'florist',e:'💐',n:'花藝師',d:'花卉區買地、升級打 8 折'},
  {id:'fruit',e:'🍊',n:'果農',d:'收到的過路費多 20%'},
  {id:'doctor',e:'🩺',n:'植物醫生',d:'不受病蟲害、天災等負面事件卡影響'},
- {id:'agent',e:'📢',n:'農業推廣員',d:'求救卡多 2 次（共 5 次）'},
+ {id:'agent',e:'📢',n:'農業推廣員',d:'刪去卡多 2 張（共 5 張）'},
  {id:'breeder',e:'🧬',n:'育種專家',d:'所有土地升級打 8 折'},
 ];
 const roleOf=t=>ROLES.find(r=>r.id===t.role)||ROLES[0];
@@ -477,7 +477,7 @@ function setDie(n){ const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6
 function fit(){ fitFx(); }
 function drawTeams(){
  $('#teams').innerHTML=G.teams.map((t,k)=>{ const lands=G.owner.filter(o=>o===k).length; const rate=t.qn?Math.round(t.qo/t.qn*100)+'%':'—';
-  return `<div class="team${k===G.turn&&!G.over?' act':''}${t.out?' out':''}" id="tm${k}" style="--c:${t.color}"><span class="av">${avatar(t.color,k+1)}</span><span class="tn">${roleOf(t).e} ${esc(t.name)}${t.skip?' 🛌':''}${t.out?'（破產）':''}<span class="inv">${['shield','fert','remote'].map(x=>t.items[x]?`${ITEMS[x].e}${t.items[x]>1?t.items[x]:''}`:'').join('')}<span class="hp" title="求救卡">🆘${t.help}</span></span></span><span class="mo${t.money<0?' neg':''}">$${t.money}</span><span class="st">🏡 ${lands}　✔ ${rate}　💎 $${assets(k)}</span></div>`; }).join('');
+  return `<div class="team${k===G.turn&&!G.over?' act':''}${t.out?' out':''}" id="tm${k}" style="--c:${t.color}"><span class="av">${avatar(t.color,k+1)}</span><span class="tn">${roleOf(t).e} ${esc(t.name)}${t.skip?' 🛌':''}${t.out?'（破產）':''}<span class="inv">${['shield','fert','remote'].map(x=>t.items[x]?`${ITEMS[x].e}${t.items[x]>1?t.items[x]:''}`:'').join('')}<span class="hp" title="刪去卡">✂️${t.help}</span></span></span><span class="mo${t.money<0?' neg':''}">$${t.money}</span><span class="st">🏡 ${lands}　✔ ${rate}　💎 $${assets(k)}</span></div>`; }).join('');
  $('#rnd').textContent=G.maxRound?`第 ${Math.min(G.round,G.maxRound)} / ${G.maxRound} 回合`:`第 ${G.round} 回合`;
  $('#qcnt').textContent=`統測題庫 ${G.pool.length} 題`;
  const t=T(); const w=$('#who'); if(w){ w.innerHTML=G.over?'比賽結束':`輪到 <b style="color:${t.color}">${esc(t.name)}</b>`; }
@@ -510,10 +510,10 @@ function ask(purpose,lv=2){ return new Promise(res=>{
  const t=T(), q=drawQ(lv);
  show(`<span class="purpose">${esc(t.name)}｜${purpose}</span><span class="badge">${esc(q.src)}</span><span class="badge" style="background:#e7f5ff;border-color:#4dabf7;color:#1864ab">${CHN[q.ch]?.split(' ')[0]||''}</span><span class="badge" style="background:#fff0f6;border-color:#f06595;color:#a61e4d">${'★'.repeat(q.d)}${'☆'.repeat(3-q.d)} ${DNAME[q.d]}</span>
   <div class="qt">${esc(q.q)}</div><div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}"><b>${'ABCD'[k]}</b><span>${esc(o)}</span></button>`).join('')}</div>
-  <div class="helps" id="helps"><span>🆘 求救卡剩 <b id="hcnt">${t.help}</b> 次：</span><button class="hb2" id="h50">✂️ 刪去兩個錯誤選項</button><button class="hb2" id="hcall">📞 問隊友 10 秒</button></div><div class="callbox" id="callbox"></div>
+  <div class="helps" id="helps"><span>✂️ 刪去卡剩 <b id="hcnt">${t.help}</b> 張：</span><button class="hb2" id="h50">✂️ 刪去兩個錯誤選項</button></div>
   ${G.time?'<div class="tbar"><i id="tb"></i></div>':''}<div class="fb" id="fb"></div>`,t.color);
  let done=false, tm=null, paused=0, pauseAt=0, used50=false;
- const syncHelp=()=>{ $('#hcnt').textContent=t.help; $('#h50').disabled=done||t.help<=0||used50; $('#hcall').disabled=done||t.help<=0||!!pauseAt; drawTeams(); };
+ const syncHelp=()=>{ $('#hcnt').textContent=t.help; $('#h50').disabled=done||t.help<=0||used50; drawTeams(); };
  const finish=k=>{ if(done||pauseAt) return; done=true; clearInterval(tm); const ok=k===q.a; t.qn++; if(ok) t.qo++;
   md.querySelectorAll('.opt').forEach((b,j)=>{ b.disabled=true; if(j===q.a) b.classList.add('ok'); else if(j===k) b.classList.add('bad'); });
   $('#helps').style.display='none';
@@ -523,11 +523,7 @@ function ask(purpose,lv=2){ return new Promise(res=>{
   drawTeams(); setTimeout(()=>fb.scrollIntoView({block:'nearest',behavior:'smooth'}),100); res(ok); };
  md.querySelectorAll('.opt').forEach(b=>b.onclick=()=>finish(+b.dataset.k));
  $('#h50').onclick=()=>{ if(t.help<=0||done||used50) return; t.help--; used50=true; sfx('card'); const wrong=[0,1,2,3].filter(x=>x!==q.a).sort(()=>Math.random()-.5).slice(0,2);
-  wrong.forEach(x=>{ const b=md.querySelector(`.opt[data-k="${x}"]`); b.disabled=true; b.classList.add('cut'); const r=rect(b); burst(r.x,r.y,14,['#adb5bd','#fff'],5); }); logMsg(`${tname(t)} 使用求救卡：刪去兩個錯誤選項`); syncHelp(); };
- $('#hcall').onclick=()=>{ if(t.help<=0||done||pauseAt) return; t.help--; pauseAt=Date.now(); sfx('chance'); const cb=$('#callbox'); cb.style.display='flex'; let s=10;
-  const tick=()=>{ cb.innerHTML=`<span class="cc">📞</span><span>隊友討論時間</span><b>${s}</b>`; cb.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:250}); if(s<=3) sfx('tick'); };
-  tick(); syncHelp(); logMsg(`${tname(t)} 使用求救卡：問隊友 10 秒`);
-  const iv=setInterval(()=>{ s--; if(s<=0){ clearInterval(iv); cb.style.display='none'; paused+=Date.now()-pauseAt; pauseAt=0; sfx('ok'); syncHelp(); } else tick(); },1000); };
+  wrong.forEach(x=>{ const b=md.querySelector(`.opt[data-k="${x}"]`); b.disabled=true; b.classList.add('cut'); const r=rect(b); burst(r.x,r.y,14,['#adb5bd','#fff'],5); }); logMsg(`${tname(t)} 使用刪去卡：刪去兩個錯誤選項`); syncHelp(); };
  syncHelp();
  if(G.time){ const t0=Date.now(), L=G.time*1000; tm=setInterval(()=>{ if(pauseAt) return; const left=L-(Date.now()-t0-paused); const b=$('#tb'); if(b) b.style.width=Math.max(0,left/L*100)+'%'; if(left<5000&&Math.floor(left/1000)!==Math.floor((left+100)/1000)) sfx('tick'); if(left<=0) finish(-1); },100); }
 }); }
@@ -586,12 +582,10 @@ async function landOn(){
   if(o==null){
    const pr=buyPrice(k,i);
    const ok=await ask(`答對才能購買「${d.e} ${d.n}」（$${pr}${pr<d.p?'，角色折扣':''}）`,lvQ);
-   let bought=false;
    if(ok){ const v=await buttons([{t:`💰 購買 ${d.n}（$${pr}）`,cls:'pri',v:1,dis:t.money<pr},{t:'先不要',v:0}]);
-    if(v){ hide(); await money(k,-pr,tilePt(i)); await gainLand(k,i,'買下了！'); logMsg(`${tname(t)} 答對，買下 ${d.e}${d.n}`); bought=true; }
+    if(v){ hide(); await money(k,-pr,tilePt(i)); await gainLand(k,i,'買下了！'); logMsg(`${tname(t)} 答對，買下 ${d.e}${d.n}`); }
     else { hide(); logMsg(`${tname(t)} 答對，但沒有買 ${d.n}`); } }
    else { await buttons([{t:'失去這次購買資格',v:1}]); hide(); logMsg(`${tname(t)} 答錯，不能買 ${d.n}`); }
-   if(!bought) await auction(i,k);
   } else if(o===k){
    const lv=G.level[i];
    if(lv>=3){ await message('🏰',`${d.n} 已經是觀光農場`,'土地已升到最高級，好好休息一下！','繼續',t.color); hide(); return; }
@@ -658,24 +652,46 @@ async function upgradeAnim(k,i){ const t=G.teams[k]; G.level[i]++; paintTiles();
  e.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.3)',filter:'brightness(1.6)'},{transform:'scale(1)',filter:'brightness(1)'}],{duration:600}); const p=tilePt(i); burst(p.x,p.y,60,['#ffd43b','#fff',t.color],9); sfx('up'); floatAt(p.x,p.y-20,`升級 ${LV[G.level[i]].e}${LV[G.level[i]].n}`,t.color);
  if(G.level[i]===3){ setTimeout(()=>{ for(let n=0;n<4;n++) setTimeout(()=>{ burst(p.x+(Math.random()*160-80),p.y-80-Math.random()*60,40,['#ff6b6b','#ffd43b','#74c0fc','#fff'],7); sfx('coin'); },n*250); },300); }
  await sleep(900); }
-async function auction(i,skip){
- const d=TILES[i], bidders=G.teams.map((t,k)=>k).filter(k=>k!==skip&&!G.teams[k].out); if(!bidders.length) return;
- const start=r10(d.p*.5); let bid=0, who=null, left=10, iv=null, resolve;
+async function auction(i,seller,start){
+ const d=TILES[i], lv=G.level[i], bidders=G.teams.map((t,k)=>k).filter(k=>k!==seller&&!G.teams[k].out); if(!bidders.length) return;
+ const st=G.teams[seller]; let bid=0, who=null, left=10, iv=null, resolve;
  const done=new Promise(r=>resolve=r);
  const draw=()=>{ const next=who==null?start:bid+10;
-  md.innerHTML=`<div class="big"><div class="e">🔨</div><h2>拍賣會：${d.e} ${d.n}</h2><p>沒人買下的土地開放其他組喊價！起標價 <b>$${start}</b>（地價 $${d.p}）</p></div>
+  md.innerHTML=`<div class="big"><div class="e">🔨</div><h2>拍賣會：${d.e} ${d.n}（${LV[lv].n}）</h2><p><b style="color:${st.color}">${esc(st.name)}</b> 提出拍賣，其他組加價競標！起標價 <b>$${start}</b>（參考價值 $${landValue(i,lv)}）</p></div>
    <div class="auc"><div class="ab1">目前最高價</div><div class="ab2">${who==null?'尚無人出價':`$${bid}`}</div><div class="ab3">${who==null?'':`<b style="color:${G.teams[who].color}">${esc(G.teams[who].name)}</b> 領先`}</div><div class="cd"><i style="width:${left*10}%"></i></div><div class="ab4">${who==null?`${left} 秒內沒人出價就流標`:left>6?`倒數 ${left} 秒`:left>3?'一次…':left>0?'兩次…':''}</div></div>
-   <div class="bids">${bidders.map(k=>{ const t=G.teams[k]; return `<div class="bd" style="--c:${t.color}"><span>${roleOf(t).e} ${esc(t.name)}<small>$${t.money}</small></span><button data-k="${k}" data-v="${next}" ${t.money<next||who===k?'disabled':''}>${who==null?`出價 $${start}`:'+$10'}</button><button data-k="${k}" data-v="${who==null?start+50:bid+50}" ${t.money<(who==null?start+50:bid+50)||who===k?'disabled':''}>+$50</button></div>`; }).join('')}</div>
-   <div class="acts"><button class="ab pri" id="aDone" ${who==null?'disabled':''}>🔨 落槌成交</button><button class="ab" id="aCancel">流標</button></div>`;
+   <div class="bids">${bidders.map(k=>{ const t=G.teams[k]; const v50=who==null?start+50:bid+50; return `<div class="bd" style="--c:${t.color}"><span>${roleOf(t).e} ${esc(t.name)}<small>$${t.money}</small></span><button data-k="${k}" data-v="${next}" ${t.money<next||who===k?'disabled':''}>${who==null?`出價 $${start}`:'+$10'}</button><button data-k="${k}" data-v="${v50}" ${t.money<v50||who===k?'disabled':''}>+$50</button></div>`; }).join('')}</div>
+   <div class="acts"><button class="ab pri" id="aDone" ${who==null?'disabled':''}>🔨 落槌成交</button><button class="ab" id="aCancel">取消拍賣</button></div>`;
   md.querySelectorAll('.bd button').forEach(b=>b.onclick=()=>{ bid=+b.dataset.v; who=+b.dataset.k; left=10; sfx('coin'); draw(); const r=rect(b); burst(r.x,r.y,14,[G.teams[who].color,'#ffd43b']); });
   $('#aDone').onclick=()=>finish(); $('#aCancel').onclick=()=>{ who=null; finish(); }; };
  const finish=()=>{ clearInterval(iv); resolve(); };
- show('',T().color); draw(); sfx('card');
+ show('',st.color); draw(); sfx('card');
  iv=setInterval(()=>{ left--; if(left<=3&&left>0) sfx('tick'); if(left<=0){ finish(); return; } draw(); },1000);
  await done;
- if(who==null){ md.innerHTML=`<div class="big"><div class="e">🍂</div><h2>流標</h2><p>${d.n} 這次沒有人買。</p></div>`; await buttons([{t:'繼續',cls:'pri',v:1}]); hide(); logMsg(`${d.n} 拍賣流標`); return; }
- md.innerHTML=`<div class="big"><div class="e">🔨</div><h2>成交！</h2><p><b style="color:${G.teams[who].color}">${esc(G.teams[who].name)}</b> 以 <b>$${bid}</b> 標下 ${d.e}${d.n}</p></div>`; sfx('slam'); md.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:300});
- await buttons([{t:'好！',cls:'pri',v:1}]); hide(); await money(who,-bid,tilePt(i)); await gainLand(who,i,'標下了！'); logMsg(`${tname(G.teams[who])} 以 $${bid} 標下 ${d.n}`); }
+ if(who==null){ md.innerHTML=`<div class="big"><div class="e">🍂</div><h2>流標</h2><p>${d.n} 沒有成交，仍然屬於 ${esc(st.name)}。</p></div>`; await buttons([{t:'繼續',cls:'pri',v:1}]); hide(); logMsg(`${tname(st)} 拍賣 ${d.n} 流標`); return; }
+ const w=G.teams[who];
+ md.innerHTML=`<div class="big"><div class="e">🔨</div><h2>成交！</h2><p><b style="color:${w.color}">${esc(w.name)}</b> 以 <b>$${bid}</b> 標下 ${esc(st.name)} 的 ${d.e}${d.n}</p></div>`; sfx('slam'); md.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:300});
+ await buttons([{t:'好！',cls:'pri',v:1}]); hide(); await transfer(who,seller,bid);
+ const before=groupOwner(d.g); G.owner[i]=who; G.level[i]=lv; paintTiles(); drawTeams();
+ const p=tilePt(i); burst(p.x,p.y,50,[w.color,'#fff','#ffd43b']); sfx('buy'); floatAt(p.x,p.y-20,'標下了！',w.color); await sleep(600);
+ logMsg(`${tname(w)} 以 $${bid} 標下 ${tname(st)} 的 ${d.n}`);
+ if(groupOwner(d.g)===who&&before!==who){ await message('👑',`${esc(w.name)} 買齊整個${GRP[d.g].n}！`,`${GRP[d.g].n}所有土地的過路費變成 2 倍！`,'太強了！',w.color); hide(); } }
+async function sellAuction(){
+ if(!G||G.over||busy) return; busy=true; canRoll(false);
+ const alive=G.teams.map((t,k)=>k).filter(k=>!G.teams[k].out);
+ let seller=alive.find(k=>G.owner.includes(k)); if(seller==null||alive.length<2){ await message('🔨','還沒有土地可以拍賣','等有組買到土地再來拍賣吧！','關閉'); hide(); busy=false; canRoll(true); return; }
+ let land=null, start=0;
+ const draw=()=>{ const lands=G.owner.map((o,i)=>o===seller?i:-1).filter(i=>i>=0); if(!lands.includes(land)){ land=lands[0]; start=r10(landValue(land,G.level[land])*.8); }
+  md.innerHTML=`<div class="big"><div class="e">🔨</div><h2>提出拍賣</h2><p>擁有土地的組可以把土地拿出來拍賣，由其他組加價競標，價高者得。</p></div>
+   <div class="trow"><label>拍賣組</label><div class="seg">${alive.filter(k=>G.owner.includes(k)).map(k=>`<button data-s="${k}" class="${k===seller?'on':''}" style="color:${G.teams[k].color}">${esc(G.teams[k].name)}</button>`).join('')}</div></div>
+   <div class="trow"><label>土地</label><div class="seg">${lands.map(i=>`<button data-l="${i}" class="${i===land?'on':''}">${TILES[i].e} ${TILES[i].n}（${LV[G.level[i]].n}）</button>`).join('')}</div></div>
+   <div class="trow"><label>起標價</label><input id="aStart" type="number" min="10" step="10" value="${start}" style="width:140px;font:inherit;font-size:22px;font-weight:900;padding:6px 10px;border:3px solid #d9c79b;border-radius:10px"><span style="color:#7a5b2e">參考價值 $${landValue(land,G.level[land])}</span></div>`;
+  md.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ seller=+b.dataset.s; land=null; sfx('click'); draw(); });
+  md.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ land=+b.dataset.l; start=r10(landValue(land,G.level[land])*.8); sfx('click'); draw(); });
+  $('#aStart').oninput=e=>{ start=Math.max(10,r10(+e.target.value||10)); };
+  const box=document.createElement('div'); box.className='acts'; box.innerHTML=`<button class="ab pri" id="sGo">🔨 開始拍賣</button><button class="ab" id="sNo">取消</button>`; md.appendChild(box);
+  $('#sGo').onclick=async()=>{ await auction(land,seller,start); save(); busy=false; canRoll(true); };
+  $('#sNo').onclick=()=>{ hide(); busy=false; canRoll(true); }; };
+ show('',G.teams[seller].color); draw(); }
 async function drawItem(){
  const k=G.turn, t=T(), keys=Object.keys(ITEMS), key=keys[Math.floor(Math.random()*keys.length)], it=ITEMS[key];
  show(`<div class="card3d" id="c3"><div class="in"><div class="f" style="--cc:#e64980">🎁 道具卡</div><div class="b"><div class="ce">${it.e}</div>${it.n}<div style="font-size:.8em;color:#7a5b2e;margin-top:6px">${it.d}</div></div></div></div>`,t.color);
@@ -767,6 +783,7 @@ function start(intro){
 let armEnd=0, armNew=0;
 function arm(btn,label,ts,fn){ const b=$(btn); if(Date.now()-ts.v>3000){ ts.v=Date.now(); b.classList.add('warn'); b.textContent='再按一次確認'; setTimeout(()=>{ b.classList.remove('warn'); b.textContent=label; },3000); return; } ts.v=0; b.classList.remove('warn'); b.textContent=label; fn(); }
 const tsE={v:0}, tsN={v:0};
+$('#bAuc').onclick=()=>{ sfx('click'); sellAuction(); };
 $('#bTrade').onclick=()=>{ sfx('click'); trade(); };
 $('#bEnd').onclick=()=>arm('#bEnd','🏁 結算比賽',tsE,()=>{ if(G&&!G.over&&!busy) finishGame(); });
 $('#bNew').onclick=()=>arm('#bNew','⟲ 新遊戲',tsN,newGame);
