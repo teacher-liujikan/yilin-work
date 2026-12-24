@@ -201,6 +201,16 @@ button{font:inherit;cursor:pointer;color:inherit}
 .names .roles button small{font-size:11px;font-weight:900;color:#7a5b2e}
 .names .roles button.on{border-color:#2f9e44;background:#d3f9d8}
 .names .rdesc{width:100%;font-size:14px;color:#2b8a3e;font-weight:700}
+
+.dice{display:flex;gap:6px}
+.mods{display:flex;flex-direction:column;gap:6px}
+.mb{border:3px solid #fff;background:#ffffffd9;border-radius:12px;padding:5px 10px;font-weight:900;font-size:15px;white-space:nowrap;box-shadow:0 3px 0 #0003}
+.mb.on{background:#d3f9d8;color:#1b5e20}
+.mb.boost{background:linear-gradient(90deg,#ff922b,#f03e3e);color:#fff;animation:bz .8s infinite}
+@keyframes bz{50%{box-shadow:0 0 18px #ff922b,0 3px 0 #0003;transform:scale(1.04)}}
+body.boosting #bar{background:linear-gradient(180deg,#ff922b,#e8590c);border-top-color:#ffd8a8}
+body.boosting .hud::after{content:"⚡ 加速中：過路費 ×2";display:block;margin-top:4px;font-weight:900;color:#e8590c}
+@media (max-width:760px){.mods{flex-direction:row}.mb{font-size:12px;padding:4px 6px}}
 </style>
 </head>
 <body>
@@ -209,7 +219,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 <div class="tools"><button class="pb" id="bAuc">🔨 拍賣</button><button class="pb" id="bTrade">🤝 交易</button><button class="pb" id="bLog">📜 紀錄</button><button class="pb" id="bBgm">♪ 音樂</button><button class="pb" id="bSfx">🔊 音效</button><button class="pb" id="bFs">⛶ 全螢幕</button><button class="pb" id="bEnd">🏁 結算</button><button class="pb" id="bNew">⟲ 新遊戲</button></div>
 <div id="logBox"></div>
 <div id="msg"></div>
-<div id="bar"><div id="teams"></div><div id="dicebox"><div class="die" id="die"></div><button class="roll" id="bRoll">🎲 擲骰子</button></div></div>
+<div id="bar"><div id="teams"></div><div id="dicebox"><div class="dice"><div class="die" id="die"></div><div class="die" id="die2" style="display:none"></div></div><button class="roll" id="bRoll">🎲 擲骰子</button><div class="mods"><button class="mb" id="bDice">🎲 1 顆骰子</button><button class="mb" id="bBoost">⚡ 加速</button></div></div></div>
 <div id="yl-sign">園藝與休閒學程　蔡易霖</div>
 <div id="setup"><div class="sp">
   <h1>🌱 園藝科大富翁</h1>
@@ -226,8 +236,8 @@ button{font:inherit;cursor:pointer;color:inherit}
     ② 走到<b>沒人的土地</b>：先答題，答對才能買地；答錯這次失去購買資格。<br>
     ③ 走到<b>自己的土地</b>：答對可以升級（農地 → 網室 → 溫室 → 觀光農場），<b>觀光農場要連續答對 2 題</b>。<br>
     ④ 走到<b>別組的土地</b>：也要答題，答對過路費打對折，答錯付全額。<br>
-    ⑤ 題目難度：蔬菜區基礎題、農藝與果樹區進階題、花卉區挑戰題。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡；颱風會把你吹到休耕地。<br>⑧ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標；也可以在「🤝 交易」直接議價買賣。<br>
-    ⑨ 回合數到了，或只剩一組沒破產，就結算：<b>總資產＝現金＋土地與建設價值</b>，最高的組獲勝。
+    ⑤ 題目難度：蔬菜區基礎題、農藝與果樹區進階題、花卉區挑戰題。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡；颱風會把你吹到休耕地。<br>⑧ 右下角可切換 <b>1 顆／2 顆骰子</b>；按「⚡ 加速」後<b>所有過路費翻倍</b>，讓遊戲更快分出勝負。<br>⑨ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標；也可以在「🤝 交易」直接議價買賣。<br>
+    ⑩ 回合數到了，或只剩一組沒破產，就結算：<b>總資產＝現金＋土地與建設價值</b>，最高的組獲勝。
   </div>
   <button class="go" id="bStart">開始遊戲</button>
 </div></div>
@@ -291,7 +301,7 @@ const HARV=[20,40,70,110];
 const rent=(i,lv)=>Math.round(TILES[i].p*LV[lv].r/10)*10;
 const r10=v=>Math.round(v/10)*10;
 function groupOwner(g){ const L=TILES.map((d,i)=>d.t==='land'&&d.g===g?i:-1).filter(i=>i>=0); const o=G.owner[L[0]]; return o!=null&&L.every(i=>G.owner[i]===o)?o:null; }
-function rentEff(i){ return rent(i,G.level[i])*(groupOwner(TILES[i].g)===G.owner[i]?2:1); }
+function rentEff(i){ return rent(i,G.level[i])*(groupOwner(TILES[i].g)===G.owner[i]?2:1)*(G.boost?2:1); }
 function buyPrice(k,i){ const t=G.teams[k], d=TILES[i]; return r10(d.p*(t.role==='florist'&&d.g===3?.8:1)); }
 function upPrice(k,i,lv){ const t=G.teams[k], d=TILES[i]; let c=upCost(i,lv); if(t.role==='breeder'||(t.role==='florist'&&d.g===3)) c*=.8; if(t.items.fert>0) c*=.5; return r10(c); }
 const upCost=(i,lv)=>Math.round(TILES[i].p*LV[lv].c/10)*10;
@@ -473,7 +483,7 @@ function tileDeco(i){ const d=TILES[i], [r,c]=rc(i), p=P(r,c);
  return s; }
 function paintTiles(){ TILES.forEach((d,i)=>{ const g=tileEls[i]; g.querySelector('.deco').innerHTML=tileDeco(i);
  const top=g.querySelector('.top'); if(d.t==='land'){ const o=G.owner[i]; top.setAttribute('fill',o==null?'#d8f5a2':shade(G.teams[o].color,.72)); top.setAttribute('stroke',o==null?GRP[d.g].c:G.teams[o].color); } }); }
-function setDie(n){ const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]; const d=$('#die'); if(d) d.innerHTML=Array.from({length:9},(_,k)=>`<i class="${P.includes(k)?'on':''}"></i>`).join(''); }
+function setDie(n,id='#die'){ const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]; const d=$(id); if(d) d.innerHTML=Array.from({length:9},(_,k)=>`<i class="${P.includes(k)?'on':''}"></i>`).join(''); }
 function fit(){ fitFx(); }
 function drawTeams(){
  $('#teams').innerHTML=G.teams.map((t,k)=>{ const lands=G.owner.filter(o=>o===k).length; const rate=t.qn?Math.round(t.qo/t.qn*100)+'%':'—';
@@ -490,7 +500,7 @@ function hop(e,a,b,lift,dur,spin){ e.animate([{transform:`translate(${a.x}px,${a
 function placeTokens(){ if(!G||!gTok) return; G.teams.forEach((t,k)=>{ const e=tokEl(k); e.style.display=t.out?'none':''; setTok(e,tilePos(t.pos,k)); e.classList.toggle('act',k===G.turn); });
  // 依深度排序棋子
  [...gTok.children].sort((a,b)=>(a._p?.y||0)-(b._p?.y||0)).forEach(e=>gTok.appendChild(e)); }
-function refresh(){ paintTiles(); drawTeams(); placeTokens(); drawLog(); }
+function refresh(){ paintTiles(); drawTeams(); placeTokens(); drawLog(); syncMods(); }
 function introAnim(){ tileEls.forEach((g,k)=>g.animate([{transform:'translateY(-300px)',opacity:0},{transform:'translateY(12px)',opacity:1,offset:.8},{transform:'none',opacity:1}],{duration:600,delay:k*45,easing:'ease-in',fill:'backwards'}));
  G.teams.forEach((t,k)=>{ const e=tokEl(k), p=e._p; e.animate([{transform:`translate(${p.x}px,${p.y-500}px)`,opacity:0},{transform:`translate(${p.x}px,${p.y}px)`,opacity:1,offset:.75},{transform:`translate(${p.x}px,${p.y-30}px)`,offset:.88},{transform:`translate(${p.x}px,${p.y}px)`,opacity:1}],{duration:800,delay:1300+k*200,easing:'ease-in',fill:'backwards'}); setTimeout(()=>sfx('land'),1900+k*200); }); }
 /* ---------- 對話框 ---------- */
@@ -551,14 +561,19 @@ async function roll(){
  if(busy||G.over) return; busy=true; canRoll(false); ac(); bgmStart();
  const tt=T(); let pick=0;
  if(tt.items.remote>0){ show(`<div class="big"><div class="e">🎮</div><h2>要使用遙控骰子嗎？</h2><p>選一個點數，就會直接走那麼多格。</p></div>`,tt.color);
-  pick=await buttons([1,2,3,4,5,6].map(n=>({t:`${n} 點`,cls:'pri',v:n})).concat([{t:'不用，正常擲骰',v:0}])); hide();
+  pick=await buttons(Array.from({length:6*(G.dice||1)},(_,i)=>i+1).filter(n=>n>=(G.dice||1)).map(n=>({t:`${n} 點`,cls:'pri',v:n})).concat([{t:'不用，正常擲骰',v:0}])); hide();
   if(pick){ tt.items.remote--; logMsg(`${tname(tt)} 使用遙控骰子，選了 ${pick} 點`); drawTeams(); } }
  sfx('dice');
- const die=$('#die'); const an=die.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(200deg) scale(1.25) translateY(-20px)'},{transform:'rotate(400deg) scale(1.1)'},{transform:'rotate(720deg) scale(1)'}],{duration:900,easing:'ease-out'});
- const iv=setInterval(()=>setDie(1+Math.floor(Math.random()*6)),70); await sleep(900); clearInterval(iv);
- const n=pick||1+Math.floor(Math.random()*6); setDie(n); die.animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'}); sfx('land');
+ const nd=G.dice||1, dies=nd===2?['#die','#die2']:['#die'];
+ dies.forEach((id,j)=>$(id).animate([{transform:'rotate(0) scale(1)'},{transform:`rotate(${j?-200:200}deg) scale(1.25) translateY(-20px)`},{transform:`rotate(${j?-400:400}deg) scale(1.1)`},{transform:`rotate(${j?-720:720}deg) scale(1)`}],{duration:900,easing:'ease-out'}));
+ const iv=setInterval(()=>dies.forEach(id=>setDie(1+Math.floor(Math.random()*6),id)),70); await sleep(900); clearInterval(iv);
+ let vals;
+ if(pick){ if(nd===2){ const lo=Math.max(1,pick-6), hi=Math.min(6,pick-1), x=lo+Math.floor(Math.random()*(hi-lo+1)); vals=[x,pick-x]; } else vals=[pick]; }
+ else vals=dies.map(()=>1+Math.floor(Math.random()*6));
+ const n=vals.reduce((a,b)=>a+b,0); const die=$('#die');
+ dies.forEach((id,j)=>{ setDie(vals[j],id); $(id).animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'}); }); sfx('land');
  const r=rect(die); burst(r.x,r.y,18,['#fff','#ffd43b']);
- setMsg(`擲出 <b style="font-size:1.4em;color:#ffd43b">${n}</b> 點！`); await sleep(500);
+ setMsg(nd===2?`擲出 ${vals[0]} ＋ ${vals[1]} ＝ <b style="font-size:1.4em;color:#e8590c">${n}</b> 點！${vals[0]===vals[1]?' 🎉 雙骰同點！':''}`:`擲出 <b style="font-size:1.4em;color:#e8590c">${n}</b> 點！`); await sleep(500);
  await move(n); await landOn(); await endTurn();
 }
 async function move(n){ const k=G.turn, t=T(), e=tokEl(k), dir=n>0?1:-1;
@@ -601,10 +616,10 @@ async function landOn(){
    else { await buttons([{t:'這次不能升級',v:1}]); hide(); }
   } else {
    const ow=G.teams[o], gb=groupOwner(d.g)===o, full0=rentEff(i), full=r10(full0*(ow.role==='fruit'?1.2:1));
-   const ok=await ask(`來到 ${esc(ow.name)} 的「${d.n}」：答對過路費打對折（全額 $${full}${gb?'，全區加成 ×2':''}${ow.role==='fruit'?'，果農 +20%':''}）`,lvQ);
+   const ok=await ask(`來到 ${esc(ow.name)} 的「${d.n}」：答對過路費打對折（全額 $${full}${gb?'，全區加成 ×2':''}${ow.role==='fruit'?'，果農 +20%':''}${G.boost?'，⚡加速 ×2':''}）`,lvQ);
    const amt=ok?r10(full/2):full;
    await buttons([{t:`付給 ${esc(ow.name)} $${amt}${ok?'（對折）':''}`,cls:ok?'pri':'red',v:1}]); hide();
-   await transfer(k,o,amt); logMsg(`${tname(t)} 付給 ${tname(ow)} 過路費 $${amt}${gb?'（全區加成）':''}`);
+   await transfer(k,o,amt); logMsg(`${tname(t)} 付給 ${tname(ow)} 過路費 $${amt}${gb?'（全區加成）':''}${G.boost?'（加速）':''}`);
   }
   return;
  }
@@ -750,7 +765,7 @@ async function finishGame(){
  await buttons([{t:'看看棋盤',v:1},{t:'⟲ 新遊戲',cls:'pri',v:2}]).then(v=>{ hide(); if(v===2) newGame(); });
 }
 function tileInfo(i){ if(busy||!G) return; const d=TILES[i]; let body=d.d||'';
- if(d.t==='land'){ const o=G.owner[i]; body=`${GRP[d.g].n}｜地價 $${d.p}<br>`+LV.map((l,k)=>`${l.e} ${l.n}：過路費 $${rent(i,k)}${k?`（升級 $${upCost(i,k)}）`:''}`).join('<br>')+'<br>'+(o==null?'目前沒人擁有':`擁有者：<b style="color:${G.teams[o].color}">${esc(G.teams[o].name)}</b>（${LV[G.level[i]].n}）${groupOwner(d.g)===o?'<br>👑 全區加成：過路費 ×2':''}`)+`<br>題目難度：${'★'.repeat(GDIFF[d.g])}${'☆'.repeat(3-GDIFF[d.g])}　收成：每經過起點 $${HARV[G.level[i]]}`; }
+ if(d.t==='land'){ const o=G.owner[i]; body=`${GRP[d.g].n}｜地價 $${d.p}<br>`+LV.map((l,k)=>`${l.e} ${l.n}：過路費 $${rent(i,k)}${k?`（升級 $${upCost(i,k)}）`:''}`).join('<br>')+'<br>'+(o==null?'目前沒人擁有':`擁有者：<b style="color:${G.teams[o].color}">${esc(G.teams[o].name)}</b>（${LV[G.level[i]].n}）${groupOwner(d.g)===o?'<br>👑 全區加成：過路費 ×2':''}`)+`${G.boost?'<br>⚡ 加速中：過路費再 ×2':''}<br>題目難度：${'★'.repeat(GDIFF[d.g])}${'☆'.repeat(3-GDIFF[d.g])}　收成：每經過起點 $${HARV[G.level[i]]}`; }
  message(d.e,d.n,body,'關閉').then(hide); }
 
 /* ---------- 設定 ---------- */
@@ -774,7 +789,7 @@ function saveCfg(){ localStorage.setItem('mono-cfg',JSON.stringify(cfg)); }
 $('#bStart').onclick=()=>{ ac(); sfx('buy');
  const pool=BANK.map((q,i)=>cfg.chs.includes(q.ch)?i:-1).filter(i=>i>=0);
  G={teams:cfg.names.slice(0,cfg.count).map((n,k)=>({name:n.trim()||`第${CN[k]}組`,color:TCOL[k],money:Math.max(100,Math.min(99999,Math.round(+cfg.money)||2000)),pos:0,skip:0,out:false,qn:0,qo:0,role:(cfg.roles||[])[k]||ROLES[k%6].id,help:((cfg.roles||[])[k]==='agent')?5:3,items:{shield:0,fert:0,remote:0}})),
-  owner:Array(NT).fill(null),level:Array(NT).fill(0),turn:0,round:1,maxRound:cfg.rounds,time:cfg.time,pool,bags:{},log:[],over:false};
+  owner:Array(NT).fill(null),level:Array(NT).fill(0),turn:0,round:1,maxRound:cfg.rounds,time:cfg.time,pool,bags:{},log:[],over:false,dice:1,boost:false};
  $('#setup').style.display='none'; start(true); };
 function start(intro){
  document.querySelectorAll('.token').forEach(e=>e.remove()); buildBoard(); fit(); refresh(); busy=false; canRoll(!G.over); setMsg(G.over?'比賽已結束':'按「擲骰子」開始'); save();
@@ -783,6 +798,12 @@ function start(intro){
 let armEnd=0, armNew=0;
 function arm(btn,label,ts,fn){ const b=$(btn); if(Date.now()-ts.v>3000){ ts.v=Date.now(); b.classList.add('warn'); b.textContent='再按一次確認'; setTimeout(()=>{ b.classList.remove('warn'); b.textContent=label; },3000); return; } ts.v=0; b.classList.remove('warn'); b.textContent=label; fn(); }
 const tsE={v:0}, tsN={v:0};
+function syncMods(){ if(!G) return; const d=$('#bDice'), b=$('#bBoost'); d.textContent=(G.dice||1)===2?'🎲🎲 2 顆骰子':'🎲 1 顆骰子'; d.classList.toggle('on',(G.dice||1)===2);
+ b.textContent=G.boost?'⚡ 加速中：過路費 ×2':'⚡ 加速'; b.classList.toggle('boost',!!G.boost); $('#die2').style.display=(G.dice||1)===2?'':'none'; document.body.classList.toggle('boosting',!!G.boost); }
+$('#bDice').onclick=()=>{ if(!G||busy||G.over) return; sfx('click'); G.dice=(G.dice||1)===2?1:2; syncMods(); setDie(1,'#die2'); const e=$('#die2'); if(G.dice===2) e.animate([{transform:'scale(0) rotate(-180deg)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:450}); logMsg(G.dice===2?'改成擲 2 顆骰子（2～12 點）':'改回擲 1 顆骰子'); save(); };
+$('#bBoost').onclick=async()=>{ if(!G||busy||G.over) return; G.boost=!G.boost; syncMods(); paintTiles(); save();
+ if(G.boost){ sfx('up'); confetti(60); logMsg('⚡ 啟動加速：所有過路費翻倍！'); busy=true; await message('⚡','加速模式啟動！','從現在起，<b>所有土地的過路費翻倍</b>！（可以和全區加成疊加）<br>再按一次「⚡ 加速」可以關閉。','衝啊！'); hide(); busy=false; }
+ else { sfx('click'); logMsg('關閉加速，過路費恢復正常'); } };
 $('#bAuc').onclick=()=>{ sfx('click'); sellAuction(); };
 $('#bTrade').onclick=()=>{ sfx('click'); trade(); };
 $('#bEnd').onclick=()=>arm('#bEnd','🏁 結算比賽',tsE,()=>{ if(G&&!G.over&&!busy) finishGame(); });
