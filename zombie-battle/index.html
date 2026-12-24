@@ -453,7 +453,7 @@ $("reset").onclick=function(){ const r=this; sfx("click");
   else { r.dataset.arm="1"; r.textContent="確定結束？再按一次"; r.classList.add("warn"); setTimeout(()=>{ if(r.dataset.arm){ delete r.dataset.arm; r.textContent="↺ 結束並回到設定"; r.classList.remove("warn"); } },3000); } };
 (()=>{ const d=document,e=d.documentElement,req=e.requestFullscreen||e.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen,b=$("fsBtn"); if(!req) return; b.hidden=false;
   const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement), u=()=>{b.textContent=on()?"⤡ 退出全螢幕":"⛶ 全螢幕"; if(G&&!$("vGame").hidden) setTimeout(resize,200);};
-  b.onclick=()=>{try{on()?ex.call(d):req.call(e);}catch(_){}}; d.addEventListener("fullscreenchange",u); d.addEventListener("webkitfullscreenchange",u); u(); })();
+  b.onclick=()=>{ const U="https://teacher-liujikan.github.io/yilin-work/zombie-battle/"; try{ if(on()) return ex.call(d); if(d.fullscreenEnabled===false) return window.open(U,"_blank"); const pr=req.call(e); if(pr&&pr.catch) pr.catch(()=>window.open(U,"_blank")); }catch(_){ window.open(U,"_blank"); } }; d.addEventListener("fullscreenchange",u); d.addEventListener("webkitfullscreenchange",u); u(); })();
 document.addEventListener("visibilitychange",()=>{ if(document.hidden&&G&&G.run&&!G.paused) $("pauseBtn").click(); });
 window.__zb=()=>G;
 drawSetup();

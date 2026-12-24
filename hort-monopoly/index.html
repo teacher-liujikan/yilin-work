@@ -211,6 +211,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 body.boosting #bar{background:linear-gradient(180deg,#ff922b,#e8590c);border-top-color:#ffd8a8}
 body.boosting .hud::after{content:"⚡ 加速中：過路費 ×2";display:block;margin-top:4px;font-weight:900;color:#e8590c}
 @media (max-width:760px){.mods{flex-direction:row}.mb{font-size:12px;padding:4px 6px}}
+.sfs{position:fixed;right:14px;top:12px;z-index:55;background:#fff8e6;border:4px solid #8a5a2b;border-radius:14px;padding:8px 16px;font-weight:900;font-size:18px;box-shadow:0 4px 0 #5c3a1e;cursor:pointer}
+.sfs:active{transform:translateY(3px);box-shadow:0 1px 0 #5c3a1e}
 </style>
 </head>
 <body>
@@ -221,9 +223,9 @@ body.boosting .hud::after{content:"⚡ 加速中：過路費 ×2";display:block;
 <div id="msg"></div>
 <div id="bar"><div id="teams"></div><div id="dicebox"><div class="dice"><div class="die" id="die"></div><div class="die" id="die2" style="display:none"></div></div><button class="roll" id="bRoll">🎲 擲骰子</button><div class="mods"><button class="mb" id="bDice">🎲 1 顆骰子</button><button class="mb" id="bBoost">⚡ 加速</button></div></div></div>
 <div id="yl-sign">園藝與休閒學程　蔡易霖</div>
-<div id="setup"><div class="sp">
+<div id="setup"><button class="sfs" id="sFs">⛶ 全螢幕</button><div class="sp">
   <h1>🌱 園藝科大富翁</h1>
-  <div class="ds">擲骰子走遍蔬菜、農藝、果樹、花卉四大園區！每走到一塊土地都要先答一題<b>農業概論統測歷屆試題</b>，答對才有資格買地、升級，答對過路費還能打對折。</div>
+  <div class="ds">擲骰子走遍蔬菜、農藝、果樹、花卉四大園區！每走到一塊土地都要先答一題<b>農業概論統測歷屆試題</b>，答對才有資格買地、升級，答對過路費還能打 7 折。</div>
   <div class="row"><label>組數</label><div class="seg" id="sCount"></div></div>
   <div class="row" style="align-items:flex-start"><label style="padding-top:8px">組別名稱</label><div class="names" id="names" style="flex:1"></div></div>
   <div class="row"><label>起始籌碼</label><div class="seg" id="sMoney"></div><span style="font-weight:900">自訂 $</span><input id="iMoney" type="number" min="100" max="99999" step="100" style="width:130px;font:inherit;font-size:20px;font-weight:900;padding:6px 10px;border:3px solid #d9c79b;border-radius:10px;color:#2f9e44"></div>
@@ -235,7 +237,7 @@ body.boosting .hud::after{content:"⚡ 加速中：過路費 ×2";display:block;
     ① 輪到的組按「擲骰子」，前進點數格，經過「起點」領 $200。<br>
     ② 走到<b>沒人的土地</b>：先答題，答對才能買地；答錯這次失去購買資格。<br>
     ③ 走到<b>自己的土地</b>：答對可以升級（農地 → 網室 → 溫室 → 觀光農場），<b>觀光農場要連續答對 2 題</b>。<br>
-    ④ 走到<b>別組的土地</b>：也要答題，答對過路費打對折，答錯付全額。<br>
+    ④ 走到<b>別組的土地</b>：也要答題，答對過路費打 <b>7 折</b>，答錯付全額。<br>
     ⑤ 題目難度：蔬菜區基礎題、農藝與果樹區進階題、花卉區挑戰題。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡；颱風會把你吹到休耕地。<br>⑧ 右下角可切換 <b>1 顆／2 顆骰子</b>；按「⚡ 加速」後<b>所有過路費翻倍</b>，讓遊戲更快分出勝負。<br>⑨ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標；也可以在「🤝 交易」直接議價買賣。<br>
     ⑩ 回合數到了，或只剩一組沒破產，就結算：<b>總資產＝現金＋土地與建設價值</b>，最高的組獲勝。
   </div>
@@ -255,34 +257,34 @@ const TCOL=['#e03131','#1c7ed6','#f59f00','#2f9e44','#9c36b5','#0c8599'];
 const CN=['一','二','三','四','五','六'];
 const CHN={3:'第三章 園藝作物的繁殖與栽培',4:'第四章 土壤與肥料',5:'第五章 植物保護',6:'第六章 農藝',7:'第七章 園藝'};
 const GRP=[{n:'蔬菜區',c:'#f76707'},{n:'農藝區',c:'#b08900'},{n:'果樹區',c:'#2f9e44'},{n:'花卉區',c:'#d6336c'}];
-const LV=[{n:'農地',e:'🌱',r:.2},{n:'網室',e:'⛺',r:.5,c:.5},{n:'溫室',e:'🏠',r:1,c:.6},{n:'觀光農場',e:'🏰',r:1.6,c:.8}];
+const LV=[{n:'農地',e:'🌱',r:.35},{n:'網室',e:'⛺',r:.7,c:.5},{n:'溫室',e:'🏠',r:1.2,c:.6},{n:'觀光農場',e:'🏰',r:2,c:.8}];
 const TILES=[
  {t:'go',n:'起點',e:'🚩',d:'經過領 $200＋作物收成'},
- {t:'land',g:0,n:'番茄園',e:'🍅',p:200},
+ {t:'land',g:0,n:'番茄園',e:'🍅',p:300},
  {t:'chance',n:'機會',e:'❓'},
- {t:'land',g:0,n:'甘藍菜園',e:'🥬',p:220},
+ {t:'land',g:0,n:'甘藍菜園',e:'🥬',p:330},
  {t:'item',n:'道具卡',e:'🎁',d:'抽一張道具'},
  {t:'tax',n:'農藥肥料費',e:'🧪',d:'付 $100'},
- {t:'land',g:0,n:'草莓園',e:'🍓',p:240},
+ {t:'land',g:0,n:'草莓園',e:'🍓',p:360},
  {t:'rest',n:'休耕地',e:'🛌',d:'參觀／停一回'},
- {t:'land',g:1,n:'水稻田',e:'🌾',p:260},
- {t:'land',g:1,n:'茶園',e:'🍵',p:270},
+ {t:'land',g:1,n:'水稻田',e:'🌾',p:390},
+ {t:'land',g:1,n:'茶園',e:'🍵',p:410},
  {t:'fate',n:'命運',e:'🎴'},
- {t:'land',g:1,n:'甘蔗田',e:'🎋',p:290},
- {t:'land',g:1,n:'落花生田',e:'🥜',p:300},
+ {t:'land',g:1,n:'甘蔗田',e:'🎋',p:440},
+ {t:'land',g:1,n:'落花生田',e:'🥜',p:450},
  {t:'market',n:'農夫市集',e:'🧺',d:'擺攤賺 $150'},
- {t:'land',g:2,n:'香蕉園',e:'🍌',p:320},
+ {t:'land',g:2,n:'香蕉園',e:'🍌',p:480},
  {t:'chance',n:'機會',e:'❓'},
- {t:'land',g:2,n:'鳳梨田',e:'🍍',p:340},
+ {t:'land',g:2,n:'鳳梨田',e:'🍍',p:510},
  {t:'item',n:'道具卡',e:'🎁',d:'抽一張道具'},
- {t:'land',g:2,n:'芒果園',e:'🥭',p:350},
- {t:'land',g:2,n:'柑橘園',e:'🍊',p:360},
+ {t:'land',g:2,n:'芒果園',e:'🥭',p:530},
+ {t:'land',g:2,n:'柑橘園',e:'🍊',p:540},
  {t:'typhoon',n:'颱風來襲',e:'🌀',d:'吹到休耕地'},
- {t:'land',g:3,n:'蘭花溫室',e:'🌸',p:380},
+ {t:'land',g:3,n:'蘭花溫室',e:'🌸',p:570},
  {t:'fate',n:'命運',e:'🎴'},
- {t:'land',g:3,n:'玫瑰花圃',e:'🌹',p:400},
- {t:'land',g:3,n:'菊花田',e:'🌼',p:410},
- {t:'land',g:3,n:'聖誕紅溫室',e:'🌺',p:420},
+ {t:'land',g:3,n:'玫瑰花圃',e:'🌹',p:600},
+ {t:'land',g:3,n:'菊花田',e:'🌼',p:620},
+ {t:'land',g:3,n:'聖誕紅溫室',e:'🌺',p:630},
 ];
 const NT=TILES.length, REST=7, COLS=8;
 function rc(i){ if(i<=7) return [6,7-i]; if(i<=13) return [6-(i-7),0]; if(i<=20) return [0,i-13]; return [i-20,7]; }
@@ -345,7 +347,13 @@ function syncAudioBtns(){ $('#bBgm').textContent=bgmOn?'♪ 音樂：開':'♪ �
 $('#bBgm').onclick=()=>{ bgmOn=!bgmOn; localStorage.setItem('mono-bgm',bgmOn?'1':'0'); bgmOn?bgmStart():bgmStop(); syncAudioBtns(); };
 $('#bSfx').onclick=()=>{ sfxOn=!sfxOn; localStorage.setItem('mono-sfx',sfxOn?'1':'0'); syncAudioBtns(); sfx('click'); };
 $('#bLog').onclick=()=>$('#logBox').classList.toggle('on');
-$('#bFs').onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
+function toggleFs(){ const d=document, e=d.documentElement, U='https://teacher-liujikan.github.io/yilin-work/hort-monopoly/';
+ try{ if(d.fullscreenElement||d.webkitFullscreenElement) return (d.exitFullscreen||d.webkitExitFullscreen).call(d);
+  const req=e.requestFullscreen||e.webkitRequestFullscreen; if(!req||d.fullscreenEnabled===false) return window.open(U,'_blank');
+  const pr=req.call(e); if(pr&&pr.catch) pr.catch(()=>window.open(U,'_blank')); }catch(_){ window.open(U,'_blank'); } }
+function syncFs(){ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); $('#bFs').textContent=on?'⤡ 退出全螢幕':'⛶ 全螢幕'; $('#sFs').textContent=on?'⤡ 退出全螢幕':'⛶ 全螢幕'; }
+$('#bFs').onclick=toggleFs; $('#sFs').onclick=toggleFs;
+document.addEventListener('fullscreenchange',syncFs); document.addEventListener('webkitfullscreenchange',syncFs);
 
 /* ---------- 特效 ---------- */
 const fx=$('#fx'), cx=fx.getContext('2d'); let PT=[], fxOn=false;
@@ -365,7 +373,7 @@ async function coins(from,to,n=8){ for(let i=0;i<n;i++){ const c=document.create
 
 /* ---------- 狀態 ---------- */
 const KEY='mono-hort-v2';
-let G=null, cfg=JSON.parse(localStorage.getItem('mono-cfg')||'null')||{count:4,names:['第一組','第二組','第三組','第四組','第五組','第六組'],money:2000,rounds:10,time:30,chs:[3,4,5,6,7]};
+let G=null, cfg=JSON.parse(localStorage.getItem('mono-cfg')||'null')||{count:4,names:['第一組','第二組','第三組','第四組','第五組','第六組'],money:1500,rounds:10,time:30,chs:[3,4,5,6,7]};
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(G)); }catch(e){} }
 function logMsg(h){ G.log.unshift(h); G.log=G.log.slice(0,40); drawLog(); }
 function drawLog(){ $('#logBox').innerHTML=G.log.map(x=>`<div>${x}</div>`).join(''); }
@@ -616,9 +624,9 @@ async function landOn(){
    else { await buttons([{t:'這次不能升級',v:1}]); hide(); }
   } else {
    const ow=G.teams[o], gb=groupOwner(d.g)===o, full0=rentEff(i), full=r10(full0*(ow.role==='fruit'?1.2:1));
-   const ok=await ask(`來到 ${esc(ow.name)} 的「${d.n}」：答對過路費打對折（全額 $${full}${gb?'，全區加成 ×2':''}${ow.role==='fruit'?'，果農 +20%':''}${G.boost?'，⚡加速 ×2':''}）`,lvQ);
-   const amt=ok?r10(full/2):full;
-   await buttons([{t:`付給 ${esc(ow.name)} $${amt}${ok?'（對折）':''}`,cls:ok?'pri':'red',v:1}]); hide();
+   const ok=await ask(`來到 ${esc(ow.name)} 的「${d.n}」：答對過路費打 7 折（全額 $${full}${gb?'，全區加成 ×2':''}${ow.role==='fruit'?'，果農 +20%':''}${G.boost?'，⚡加速 ×2':''}）`,lvQ);
+   const amt=ok?r10(full*.7):full;
+   await buttons([{t:`付給 ${esc(ow.name)} $${amt}${ok?'（7 折）':''}`,cls:ok?'pri':'red',v:1}]); hide();
    await transfer(k,o,amt); logMsg(`${tname(t)} 付給 ${tname(ow)} 過路費 $${amt}${gb?'（全區加成）':''}${G.boost?'（加速）':''}`);
   }
   return;
@@ -776,7 +784,7 @@ function drawSetup(){
  $('#names').innerHTML=cfg.names.slice(0,cfg.count).map((n,k)=>`<div class="nrow"><i style="background:${TCOL[k]}"></i><input maxlength="10" data-k="${k}" value="${esc(n)}"><div class="roles">${ROLES.map(r=>`<button data-k="${k}" data-r="${r.id}" class="${cfg.roles[k]===r.id?'on':''}" title="${r.d}">${r.e}<small>${r.n}</small></button>`).join('')}</div><div class="rdesc">${roleOf({role:cfg.roles[k]}).e} ${roleOf({role:cfg.roles[k]}).n}：${roleOf({role:cfg.roles[k]}).d}</div></div>`).join('');
  $('#names').querySelectorAll('.roles button').forEach(b=>b.onclick=()=>{ sfx('click'); cfg.roles[+b.dataset.k]=b.dataset.r; saveCfg(); drawSetup(); });
  $('#names').querySelectorAll('input').forEach(x=>x.oninput=()=>{ cfg.names[+x.dataset.k]=x.value; saveCfg(); });
- seg('#sMoney',[[1000,'$1,000'],[1500,'$1,500'],[2000,'$2,000'],[3000,'$3,000'],[5000,'$5,000']],cfg.money,v=>cfg.money=+v);
+ seg('#sMoney',[[1000,'$1,000'],[1500,'$1,500（建議）'],[2000,'$2,000'],[2500,'$2,500'],[3000,'$3,000'],[5000,'$5,000']],cfg.money,v=>cfg.money=+v);
  const mi=$('#iMoney'); if(document.activeElement!==mi) mi.value=cfg.money; mi.oninput=()=>{ const v=Math.round(+mi.value); if(v>=100&&v<=99999){ cfg.money=v; saveCfg(); $('#sMoney').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v)); } };
  seg('#sRound',[[6,'6 回合'],[10,'10 回合'],[15,'15 回合'],[0,'不限（破產為止）']],cfg.rounds,v=>cfg.rounds=+v);
  seg('#sTime',[[0,'不限時'],[20,'20 秒'],[30,'30 秒'],[60,'60 秒']],cfg.time,v=>cfg.time=+v);
@@ -788,7 +796,7 @@ function drawSetup(){
 function saveCfg(){ localStorage.setItem('mono-cfg',JSON.stringify(cfg)); }
 $('#bStart').onclick=()=>{ ac(); sfx('buy');
  const pool=BANK.map((q,i)=>cfg.chs.includes(q.ch)?i:-1).filter(i=>i>=0);
- G={teams:cfg.names.slice(0,cfg.count).map((n,k)=>({name:n.trim()||`第${CN[k]}組`,color:TCOL[k],money:Math.max(100,Math.min(99999,Math.round(+cfg.money)||2000)),pos:0,skip:0,out:false,qn:0,qo:0,role:(cfg.roles||[])[k]||ROLES[k%6].id,help:((cfg.roles||[])[k]==='agent')?5:3,items:{shield:0,fert:0,remote:0}})),
+ G={teams:cfg.names.slice(0,cfg.count).map((n,k)=>({name:n.trim()||`第${CN[k]}組`,color:TCOL[k],money:Math.max(100,Math.min(99999,Math.round(+cfg.money)||1500)),pos:0,skip:0,out:false,qn:0,qo:0,role:(cfg.roles||[])[k]||ROLES[k%6].id,help:((cfg.roles||[])[k]==='agent')?5:3,items:{shield:0,fert:0,remote:0}})),
   owner:Array(NT).fill(null),level:Array(NT).fill(0),turn:0,round:1,maxRound:cfg.rounds,time:cfg.time,pool,bags:{},log:[],over:false,dice:1,boost:false};
  $('#setup').style.display='none'; start(true); };
 function start(intro){
