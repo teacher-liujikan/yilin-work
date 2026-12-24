@@ -40,7 +40,6 @@
         "agri-mock2",
         "plant-family-flip",
         "zombie-battle",
-        "tournament-bracket",
         "agri-quest",
         "agri-review"
       ]
@@ -67,6 +66,13 @@
       "items": [
         "hort-exam",
         "chalk"
+      ]
+    },
+    {
+      "name": "上課工具",
+      "open": true,
+      "items": [
+        "tournament-bracket"
       ]
     }
   ]
