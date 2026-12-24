@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>園藝科大富翁（A 版插圖試作）</title>
+<meta name="claude:search" content="園藝科大富翁 大富翁 農業概論 統測 歷屆試題 分組 答題 購買土地 升級 過路費 教室 電子白板 遊戲">
+<style>
+:root{--ink:#3b2a14;--paper:#fff8e6;--wood:#8a5a2b;--wood2:#5c3a1e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);overflow:hidden;background:#4dabf7}
+button{font:inherit;cursor:pointer;color:inherit}
+#scene{position:fixed;left:0;right:0;top:0;bottom:118px}
+#world{width:100%;height:100%;display:block}
+.waves{animation:wv 6s linear infinite}
+@keyframes wv{to{transform:translateX(120px)}}
+.spin{animation:sp 5s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tl{cursor:pointer}
+.tl.hl .top{animation:hl .8s infinite}
+@keyframes hl{50%{stroke:#ffd43b;stroke-width:12;filter:drop-shadow(0 0 10px #ffd43b)}}
+.tok .bob{animation:none}
+.tok.act .bob{animation:bob .9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+/* HUD */
+.hud{position:fixed;left:12px;top:10px;z-index:20;background:linear-gradient(180deg,#e7f5ffee,#a5d8ffee);border:3px solid #fff;border-radius:18px;box-shadow:0 6px 18px #0003;padding:8px 14px;min-width:230px}
+.hud .r1{font-size:20px;font-weight:900;color:#1864ab}
+.hud .r2{font-size:24px;font-weight:900}
+.hud .r3{font-size:13px;color:#1864ab;font-weight:700}
+.tools{position:fixed;right:10px;top:10px;z-index:20;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+.pb{background:#ffffffe8;border:3px solid #fff;border-radius:12px;padding:6px 10px;font-weight:900;font-size:14px;box-shadow:0 3px 0 #0003;white-space:nowrap}
+.pb.warn{background:#ff8787;color:#fff}
+#logBox{position:fixed;right:10px;top:58px;z-index:19;width:min(320px,60vw);max-height:40vh;overflow:auto;background:#fff8e6f0;border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.5;box-shadow:0 6px 18px #0003;display:none;border:3px solid #fff}
+#logBox.on{display:block}
+#logBox div{border-bottom:1px dashed #d9c79b}
+#bar{position:fixed;left:0;right:0;bottom:0;height:118px;z-index:20;background:linear-gradient(180deg,#4dabf7,#1971c2);border-top:4px solid #a5d8ff;display:flex;align-items:center;gap:10px;padding:8px 12px;box-shadow:0 -6px 20px #0003}
+#teams{flex:1;display:flex;gap:8px;overflow-x:auto;height:100%;align-items:center}
+.team{flex:1;min-width:170px;max-width:290px;height:96px;background:#ffffff26;border-radius:16px;padding:6px 10px 6px 6px;display:grid;grid-template-columns:72px 1fr;grid-template-rows:auto auto auto;column-gap:8px;align-items:center;color:#fff;border:3px solid transparent;transition:transform .3s,background .3s}
+.team .av{grid-row:1/4;width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:#fff;overflow:hidden;box-shadow:0 3px 0 #0003}
+.team .tn{font-weight:900;font-size:18px;text-shadow:0 2px 0 #0004;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .mo{font-weight:900;font-size:24px;color:#fff3bf;text-shadow:0 2px 0 #0005;font-variant-numeric:tabular-nums}
+.team .mo.neg{color:#ffa8a8}
+.team .st{font-size:13px;font-weight:700;white-space:nowrap;opacity:.95}
+.team.act{background:#ffffff4d;border-color:#ffd43b;transform:translateY(-14px);box-shadow:0 0 22px #ffd43b}
+.team.out{opacity:.4;filter:grayscale(1)}
+#dicebox{flex:none;display:flex;align-items:center;gap:10px;background:#ffffff26;border-radius:16px;padding:8px 12px;height:96px}
+.die{width:70px;height:70px;background:#fff;border-radius:16px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;box-shadow:inset 0 -5px 0 #ddd,0 5px 0 #0003}
+.die i{border-radius:50%;margin:16%}
+.die i.on{background:#e03131}
+.roll{font-size:24px;font-weight:900;padding:12px 20px;border-radius:40px;border:4px solid #fff;background:linear-gradient(180deg,#ffe066,#f59f00);box-shadow:0 6px 0 #a05e00;color:#4a2e00;white-space:nowrap}
+.roll:not(:disabled){animation:rp 1.2s infinite}
+@keyframes rp{50%{transform:scale(1.06)}}
+.roll:active{transform:translateY(4px)}
+.roll:disabled{filter:grayscale(.7);opacity:.6;cursor:default}
+#msg{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:18;background:#fff8e6ee;border:3px solid #fff;border-radius:40px;padding:6px 22px;font-weight:900;font-size:20px;box-shadow:0 4px 14px #0003;white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
+#msg:empty{display:none}
+#yl-sign{position:fixed;left:50%;bottom:121px;transform:translateX(-50%);z-index:15;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000a}
+@media (max-width:760px){
+ #scene{bottom:200px}
+ #bar{height:200px;flex-direction:column;align-items:stretch;padding:6px}
+ #teams{height:auto;flex:1}
+ .team{min-width:190px;height:84px;grid-template-columns:56px 1fr}
+ .team .av{width:56px;height:56px}
+ #dicebox{height:auto;justify-content:center;padding:4px}
+ .die{width:50px;height:50px;padding:6px}
+ .roll{font-size:18px;padding:8px 16px}
+ #yl-sign{bottom:203px}
+ #msg{top:auto;bottom:212px;font-size:15px;max-width:94vw}
+ .hud{min-width:0;padding:6px 10px}.hud .r2{font-size:18px}.hud .r1{font-size:15px}
+ .tools{top:auto;bottom:250px;right:6px}.pb{font-size:12px;padding:4px 7px}
+}
+/* modal */
+.ov{position:fixed;inset:0;background:#1a120899;display:none;align-items:center;justify-content:center;z-index:40;padding:14px}
+.ov.on{display:flex}
+.md{width:min(860px,100%);max-height:96vh;overflow:auto;background:var(--paper);border-radius:20px;border:6px solid var(--wood);box-shadow:0 12px 0 var(--wood2),0 30px 60px #0007;padding:20px clamp(14px,3vw,30px)}
+.purpose{display:inline-block;background:var(--c,#2b8a3e);color:#fff;font-weight:900;padding:5px 14px;border-radius:30px;font-size:clamp(15px,1.8vw,20px)}
+.badge{display:inline-block;margin-left:8px;background:#fff3bf;border:2px solid #f59f00;color:#a05e00;font-weight:900;border-radius:8px;padding:2px 8px;font-size:15px}
+.qt{font-size:clamp(20px,2.6vw,30px);font-weight:900;margin:14px 0;white-space:pre-line;line-height:1.45}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;padding:12px 14px;border-radius:12px;border:3px solid #d9c79b;background:#fff;font-size:clamp(17px,2.1vw,24px);font-weight:700;transition:.2s}
+.opt b{flex:none;width:1.6em;height:1.6em;border-radius:50%;background:#8a5a2b;color:#fff;display:grid;place-items:center;font-size:.85em}
+.opt:hover:not(:disabled){border-color:#f59f00;transform:translateY(-2px)}
+.opt.ok{border-color:#2b8a3e;background:#d3f9d8}
+.opt.ok b{background:#2b8a3e}
+.opt.bad{border-color:#c92a2a;background:#ffe3e3}
+.opt.bad b{background:#c92a2a}
+.opt:disabled{cursor:default}
+.tbar{height:8px;border-radius:6px;background:#e9dcb8;margin-top:12px;overflow:hidden}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,#f59f00,#e03131);width:100%}
+.fb{margin-top:14px;border-radius:14px;padding:12px 16px;display:none}
+.fb.ok{display:block;background:#ebfbee;border:3px solid #2b8a3e}
+.fb.bad{display:block;background:#fff5f5;border:3px solid #c92a2a}
+.fbh{display:flex;align-items:center;gap:10px;font-size:clamp(26px,3.4vw,38px);font-weight:900}
+.fb.ok .fbh{color:#2b8a3e}.fb.bad .fbh{color:#c92a2a}
+.fbh .ic{width:1.3em;height:1.3em;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.8em;flex:none}
+.fb.ok .ic{background:#2b8a3e}.fb.bad .ic{background:#c92a2a}
+.fb p{margin:8px 0 0;font-size:clamp(16px,1.9vw,21px);line-height:1.6}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.ab{padding:12px 22px;border-radius:14px;border:0;font-weight:900;font-size:clamp(17px,2vw,22px);box-shadow:0 5px 0 #0003;background:#e9dcb8}
+.ab.pri{background:linear-gradient(180deg,#69db7c,#2f9e44);color:#fff;box-shadow:0 5px 0 #1b5e20}
+.ab.red{background:linear-gradient(180deg,#ff8787,#e03131);color:#fff;box-shadow:0 5px 0 #8a1c1c}
+.ab:disabled{opacity:.45;cursor:default}
+.ab:active:not(:disabled){transform:translateY(3px)}
+.big{text-align:center}
+.big .e{font-size:clamp(60px,10vw,110px);line-height:1.1}
+.big h2{margin:6px 0;font-size:clamp(26px,3.6vw,42px)}
+.big p{font-size:clamp(17px,2.1vw,23px);margin:6px 0;line-height:1.6}
+.card3d{perspective:1000px;width:min(420px,80vw);height:min(260px,50vw);margin:0 auto}
+.card3d .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+.card3d.flip .in{transform:rotateY(180deg)}
+.card3d .f,.card3d .b{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;border:5px solid #fff;box-shadow:0 8px 0 #0003}
+.card3d .f{background:repeating-linear-gradient(45deg,var(--cc) 0 14px,color-mix(in srgb,var(--cc) 80%,#000) 14px 28px);color:#fff;font-size:clamp(40px,7vw,80px);font-weight:900;text-shadow:0 4px 0 #0005}
+.card3d .b{background:#fff;transform:rotateY(180deg);font-size:clamp(20px,2.6vw,28px);font-weight:900;color:var(--ink)}
+.card3d .b .ce{font-size:2em}
+.fly{position:fixed;width:22px;height:22px;margin:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3bf,#fab005 60%,#e67700);border:2px solid #a05e00;z-index:60;pointer-events:none}
+.float{position:fixed;transform:translate(-50%,-50%);font-weight:900;font-size:26px;z-index:61;pointer-events:none;text-shadow:0 2px 0 #fff,0 0 8px #fff;white-space:nowrap}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
+/* setup */
+#setup{position:fixed;inset:0;z-index:50;overflow:auto;background:inherit;display:flex;justify-content:center;align-items:flex-start;padding:20px 12px}
+.sp{width:min(880px,100%);background:var(--paper);border-radius:22px;border:6px solid var(--wood);box-shadow:0 12px 0 var(--wood2);padding:20px clamp(14px,3vw,32px)}
+.sp h1{margin:0;font-size:clamp(32px,5vw,56px);font-weight:900;color:#2f9e44;text-shadow:0 4px 0 #b2f2bb}
+.sp .ds{color:#7a5b2e;margin:4px 0 12px;line-height:1.6}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.row>label{font-weight:900;min-width:84px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:3px solid #d9c79b;background:#fff;border-radius:10px;padding:7px 14px;font-weight:900;font-size:16px}
+.seg button.on{border-color:#2f9e44;background:#d3f9d8;color:#1b5e20}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;width:100%}
+.names div{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid #d9c79b;border-radius:12px;padding:2px 2px 2px 10px}
+.names i{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 2px #0002}
+.names input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:18px;font-weight:900;padding:8px 4px;color:var(--ink)}
+.names input:focus{outline:none}
+.rules{background:#fff;border-radius:14px;padding:10px 16px;margin:10px 0;line-height:1.7;font-size:15px;border:2px dashed #d9c79b}
+.rules b{color:#2f9e44}
+.go{display:block;width:100%;margin-top:10px;padding:16px;border:0;border-radius:16px;font-size:26px;font-weight:900;letter-spacing:6px;color:#fff;background:linear-gradient(180deg,#69db7c,#2f9e44);box-shadow:0 7px 0 #1b5e20}
+.go:active{transform:translateY(4px);box-shadow:0 3px 0 #1b5e20}
+/* end */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:280px;margin:16px 0 6px}
+.pod{width:min(130px,22vw);text-align:center;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.pod .bar{background:var(--c);border-radius:12px 12px 0 0;border:4px solid #fff;border-bottom:0;box-shadow:0 0 0 3px #0002;height:0;display:flex;align-items:flex-start;justify-content:center;color:#fff;font-size:34px;font-weight:900;text-shadow:0 3px 0 #0005;padding-top:6px}
+.pod .pn{font-weight:900;font-size:18px;margin-bottom:4px}
+.pod .pa{font-weight:900;color:#2b8a3e}
+.rank{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px}
+.rank td,.rank th{padding:6px;border-bottom:1px dashed #d9c79b;text-align:center}
+
+#setup{background:radial-gradient(circle at 30% 20%,#c5e1a5,#7cb342 60%,#558b2f)}
+/* setup */
+#setup{position:fixed;inset:0;z-index:50;overflow:auto;background:inherit;display:flex;justify-content:center;align-items:flex-start;padding:20px 12px}
+.sp{width:min(880px,100%);background:var(--paper);border-radius:22px;border:6px solid var(--wood);box-shadow:0 12px 0 var(--wood2);padding:20px clamp(14px,3vw,32px)}
+.sp h1{margin:0;font-size:clamp(32px,5vw,56px);font-weight:900;color:#2f9e44;text-shadow:0 4px 0 #b2f2bb}
+.sp .ds{color:#7a5b2e;margin:4px 0 12px;line-height:1.6}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.row>label{font-weight:900;min-width:84px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:3px solid #d9c79b;background:#fff;border-radius:10px;padding:7px 14px;font-weight:900;font-size:16px}
+.seg button.on{border-color:#2f9e44;background:#d3f9d8;color:#1b5e20}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;width:100%}
+.names div{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid #d9c79b;border-radius:12px;padding:2px 2px 2px 10px}
+.names i{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 2px #0002}
+.names input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:18px;font-weight:900;padding:8px 4px;color:var(--ink)}
+.names input:focus{outline:none}
+.rules{background:#fff;border-radius:14px;padding:10px 16px;margin:10px 0;line-height:1.7;font-size:15px;border:2px dashed #d9c79b}
+.rules b{color:#2f9e44}
+.go{display:block;width:100%;margin-top:10px;padding:16px;border:0;border-radius:16px;font-size:26px;font-weight:900;letter-spacing:6px;color:#fff;background:linear-gradient(180deg,#69db7c,#2f9e44);box-shadow:0 7px 0 #1b5e20}
+.go:active{transform:translateY(4px);box-shadow:0 3px 0 #1b5e20}
+/* end */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:280px;margin:16px 0 6px}
+.pod{width:min(130px,22vw);text-align:center;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.pod .bar{background:var(--c);border-radius:12px 12px 0 0;border:4px solid #fff;border-bottom:0;box-shadow:0 0 0 3px #0002;height:0;display:flex;align-items:flex-start;justify-content:center;color:#fff;font-size:34px;font-weight:900;text-shadow:0 3px 0 #0005;padding-top:6px}
+.pod .pn{font-weight:900;font-size:18px;margin-bottom:4px}
+.pod .pa{font-weight:900;color:#2b8a3e}
+.rank{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px}
+.rank td,.rank th{padding:6px;border-bottom:1px dashed #d9c79b;text-align:center}
+
+.team .tn{display:flex;align-items:center;gap:4px}
+.inv{margin-left:auto;font-size:15px;display:flex;gap:2px;align-items:center}
+.inv .hp{background:#ffffff40;border-radius:8px;padding:0 5px;font-size:13px}
+.helps{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;font-weight:700;color:#7a5b2e}
+.hb2{border:3px solid #f06595;background:#fff0f6;color:#a61e4d;border-radius:30px;padding:6px 14px;font-weight:900;font-size:16px}
+.hb2:disabled{opacity:.4;cursor:default}
+.callbox{display:none;align-items:center;justify-content:center;gap:14px;margin-top:10px;background:#fff3bf;border:3px solid #fab005;border-radius:14px;padding:8px;font-weight:900;font-size:22px}
+.callbox b{font-size:44px;color:#e8590c;min-width:1.4em;text-align:center}
+.callbox .cc{font-size:34px;animation:ring .3s infinite}
+@keyframes ring{50%{transform:rotate(18deg)}}
+.opt.cut{opacity:.25;text-decoration:line-through}
+.auc{text-align:center;background:#fff;border-radius:14px;padding:10px;border:3px dashed #d9c79b;margin:8px 0}
+.ab1{color:#7a5b2e;font-weight:700}.ab2{font-size:44px;font-weight:900;color:#e8590c}.ab3{font-size:20px;min-height:1.4em}.ab4{font-weight:900;color:#c92a2a;min-height:1.4em;font-size:20px}
+.cd{height:10px;background:#e9dcb8;border-radius:6px;overflow:hidden;margin:6px 20px}.cd i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e03131);transition:width .9s linear}
+.bids{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.bd{display:flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--c);border-radius:12px;padding:6px 8px}
+.bd span{flex:1;font-weight:900;color:var(--c);display:flex;flex-direction:column}.bd small{color:#7a5b2e;font-size:13px}
+.bd button{border:0;border-radius:10px;padding:8px 10px;font-weight:900;background:var(--c);color:#fff;font-size:15px}
+.bd button:disabled{opacity:.35;cursor:default}
+.trow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.trow>label{font-weight:900;min-width:60px}
+.names{grid-template-columns:1fr!important}
+.names .nrow{flex-wrap:wrap;padding:6px 8px 8px 10px}
+.names .nrow input{flex:0 1 170px}
+.names .roles,.names .rdesc{border:0!important;background:none!important;padding:0!important}
+.names .roles{display:flex;gap:4px;flex-wrap:wrap}
+.names .roles button{border:2px solid #d9c79b;background:#fff;border-radius:10px;padding:3px 7px;font-size:20px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.names .roles button small{font-size:11px;font-weight:900;color:#7a5b2e}
+.names .roles button.on{border-color:#2f9e44;background:#d3f9d8}
+.names .rdesc{width:100%;font-size:14px;color:#2b8a3e;font-weight:700}
+
+.dice{display:flex;gap:6px}
+.mods{display:flex;flex-direction:column;gap:6px}
+.mb{border:3px solid #fff;background:#ffffffd9;border-radius:12px;padding:5px 10px;font-weight:900;font-size:15px;white-space:nowrap;box-shadow:0 3px 0 #0003}
+.mb.on{background:#d3f9d8;color:#1b5e20}
+.mb.boost{background:linear-gradient(90deg,#ff922b,#f03e3e);color:#fff;animation:bz .8s infinite}
+@keyframes bz{50%{box-shadow:0 0 18px #ff922b,0 3px 0 #0003;transform:scale(1.04)}}
+body.boosting #bar{background:linear-gradient(180deg,#ff922b,#e8590c);border-top-color:#ffd8a8}
+body.boosting .hud::after{content:"⚡ 加速中：過路費 ×2";display:block;margin-top:4px;font-weight:900;color:#e8590c}
+@media (max-width:760px){.mods{flex-direction:row}.mb{font-size:12px;padding:4px 6px}}
+.sfs{position:fixed;right:14px;top:12px;z-index:55;background:#fff8e6;border:4px solid #8a5a2b;border-radius:14px;padding:8px 16px;font-weight:900;font-size:18px;box-shadow:0 4px 0 #5c3a1e;cursor:pointer}
+.sfs:active{transform:translateY(3px);box-shadow:0 1px 0 #5c3a1e}
+
+/* ===== A 版插圖覆寫 ===== */
+html,body{background:#3fa9e8}
+#scene{background:radial-gradient(circle at 50% 45%,#7fd3ff,#3fa9e8 70%)}
+.waves{display:none}
+#bar{background:linear-gradient(180deg,#5cc1f2,#1c87d6)}
+.team .av{position:relative;overflow:visible;border:4px solid #fff;background:#fff}
+.team .av img{border-radius:50%}
+.team .av .num{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;color:#fff;font-size:14px;display:grid;place-items:center;border:2px solid #fff}
+.team .mo{display:flex;align-items:center;gap:4px}.team .mo .ci{width:24px;height:24px}
+.inv .ii{width:20px;height:20px;object-fit:contain}
+.die{background:linear-gradient(145deg,#f7d9a8,#d9a066);box-shadow:inset 0 -5px 0 #b9804a,0 5px 0 #0003;border:2px solid #a86f3c}
+.die i.on{background:radial-gradient(circle at 35% 30%,#ff8787,#c92a2a)}
+.fly{background:url(img/ui_coin.webp) center/contain no-repeat;border:0;width:30px;height:30px;margin:-15px}
+.eimg{width:clamp(110px,16vw,180px);height:auto;filter:drop-shadow(0 6px 8px #0003)}
+.card3d{width:min(300px,70vw);height:min(420px,98vw)}
+.card3d .f{border:0;box-shadow:0 10px 24px #0005}
+.card3d .b{justify-content:flex-start;gap:8px;padding:14px}
+.card3d .cimg{width:100%;height:58%;object-fit:cover;border-radius:12px}
+.podium{height:300px}
+.slogo{position:relative;width:min(460px,90%);margin:0 auto 4px}.slogo img{width:100%;display:block}
+.slogo span{position:absolute;left:0;right:0;top:57%;transform:translateY(-50%);text-align:center;font-size:clamp(28px,5vw,46px);font-weight:900;color:#fff;-webkit-text-stroke:7px #7a4e2a;paint-order:stroke fill;text-shadow:0 4px 0 #5c3a1e}
+.names .roles button{padding:3px 4px}
+.tok .bob image{filter:drop-shadow(0 3px 2px #0005)}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div class="hud"><div class="r1" id="rnd">第 1 回合</div><div class="r2" id="who"></div><div class="r3" id="qcnt"></div></div>
+<div class="tools"><button class="pb" id="bAuc">🔨 拍賣</button><button class="pb" id="bLog">📜 紀錄</button><button class="pb" id="bBgm">♪ 音樂</button><button class="pb" id="bSfx">🔊 音效</button><button class="pb" id="bFs">⛶ 全螢幕</button><button class="pb" id="bEnd">🏁 結算</button><button class="pb" id="bNew">⟲ 新遊戲</button></div>
+<div id="logBox"></div>
+<div id="msg"></div>
+<div id="bar"><div id="teams"></div><div id="dicebox"><div class="dice"><div class="die" id="die"></div><div class="die" id="die2" style="display:none"></div></div><button class="roll" id="bRoll">🎲 擲骰子</button><div class="mods"><button class="mb" id="bDice">🎲 1 顆骰子</button><button class="mb" id="bBoost">⚡ 加速</button></div></div></div>
+<div id="yl-sign">園藝與休閒學程　蔡易霖</div>
+<div id="setup"><button class="sfs" id="sFs">⛶ 全螢幕</button><div class="sp">
+  <div class="slogo"><img src="img/ui_logo.webp"><span>園藝科大富翁</span></div>
+  <div class="ds">擲骰子走遍蔬菜、農藝、果樹、花卉四大園區！每走到一塊土地都要先答一題<b>農業概論統測歷屆試題</b>，答對才有資格買地、升級，答對過路費還能打 7 折。</div>
+  <div class="row"><label>組數</label><div class="seg" id="sCount"></div></div>
+  <div class="row" style="align-items:flex-start"><label style="padding-top:8px">組別名稱</label><div class="names" id="names" style="flex:1"></div></div>
+  <div class="row"><label>起始籌碼</label><div class="seg" id="sMoney"></div><span style="font-weight:900">自訂 $</span><input id="iMoney" type="number" min="100" max="99999" step="100" style="width:130px;font:inherit;font-size:20px;font-weight:900;padding:6px 10px;border:3px solid #d9c79b;border-radius:10px;color:#2f9e44"></div>
+  <div class="row"><label>回合數</label><div class="seg" id="sRound"></div></div>
+  <div class="row"><label>答題時間</label><div class="seg" id="sTime"></div></div>
+  <div class="row"><label>題目範圍</label><div class="seg" id="sCh"></div></div>
+  <div class="rules">
+    <b>遊戲規則</b><br>
+    ① 輪到的組按「擲骰子」，前進點數格，經過「起點」領 $200。<br>
+    ② 走到<b>沒人的土地</b>：先答題，答對才能買地；答錯這次失去購買資格。<br>
+    ②-1 現金不夠繳罰款或過路費時，必須<b>強制拍賣</b>自己的土地（起標價為價值一半，沒人買就由農會半價收購）；土地賣光還不夠才破產。<br>③ 走到<b>自己的土地</b>：答對可以升級（農地 → 網室 → 溫室 → 觀光農場），<b>觀光農場要連續答對 2 題</b>。<br>
+    ④ 走到<b>別組的土地</b>：也要答題，答對過路費打 <b>7 折</b>，答錯付全額。<br>
+    ⑤ 題目難度：蔬菜區基礎題、農藝與果樹區進階題、花卉區挑戰題。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡；颱風會把你吹到休耕地。<br>⑧ 右下角可切換 <b>1 顆／2 顆骰子</b>；按「⚡ 加速」後<b>所有過路費翻倍</b>，讓遊戲更快分出勝負。<br>⑨ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標，價高者得。<br>
+    ⑩ 回合數到了，或只剩一組沒破產，就結算：<b>總資產＝現金＋土地與建設價值</b>，最高的組獲勝。
+  </div>
+  <button class="go" id="bStart">開始遊戲</button>
+</div></div>
+
+<div class="ov" id="ov"><div class="md" id="md"></div></div>
+<canvas id="fx"></canvas>
+
+<script>
+
+const BANK=[{"ch":3,"src":"112 統測","q":"龍舌蘭、菊花、仙客來，分別用哪種營養器官繁殖？","o":["吸芽、分蘗、鱗莖","吸芽、分蘗、球莖","塊莖、零餘子、鱗莖","塊莖、零餘子、走莖"],"a":1,"why":"龍舌蘭＝吸芽、菊花＝分蘗、仙客來＝球莖。","d":3},{"ch":3,"src":"112 統測","q":"柳樹、蔥的花序，和草莓的果實，依序為？","o":["穗狀花序、總狀花序、單果","總狀花序、葇荑花序、複果","繖形花序、穗狀花序、聚合果","葇荑花序、繖形花序、聚合果"],"a":3,"why":"柳樹＝葇荑花序、蔥＝繖形花序、草莓＝聚合果。","d":3},{"ch":3,"src":"111 統測","q":"水稻、小麥、芋頭依序屬於何種花序？","o":["複總狀、總狀、葇荑","穗狀、複總狀、繖形","繖房、隱頭、聚繖","複總狀、穗狀、佛焰"],"a":3,"why":"水稻＝複總狀（圓錐）、小麥＝穗狀、芋＝佛焰花序。","d":3},{"ch":3,"src":"110 統測","q":"由一朵花中多數離生子房和花托共同發育的果實是？","o":["草莓","桑椹","鳳梨","無花果"],"a":0,"why":"這是聚合果，例如草莓、釋迦；桑椹、鳳梨、無花果是複果。","d":1},{"ch":3,"src":"110 統測","q":"榕樹屬於哪一種花序？","o":["隱頭花序","頭狀花序","混合花序","葇荑花序"],"a":0,"why":"榕樹、無花果是隱頭花序；菊花是頭狀花序。","d":1},{"ch":3,"src":"109 統測","q":"有關植物根的描述，下列何者正確？","o":["生長點位於根冠和延長部之間，由分生能力強的細胞構成","成熟部細胞排列鬆散、容易脫落","延長部的表皮細胞向外突出形成根毛","根毛部接在生長點之後，可形成根冠"],"a":0,"why":"容易脫落的是根冠；根毛在成熟部；接在生長點後面的是延長部。","d":3},{"ch":3,"src":"108 統測","q":"下列有關作物果實的敘述，何者正確？","o":["鳳梨果實為複果","桑椹為聚合果","無花果為聚合果","草莓果實為複果"],"a":0,"why":"鳳梨、桑椹、無花果是複果；草莓是聚合果。","d":1},{"ch":3,"src":"108 統測","q":"下列有關壓條繁殖法的敘述，何者正確？","o":["頂梢壓條法常用於草莓","偃取法又稱高空壓條法","堆取法為最常用的壓條法","壓條法別名取枝法"],"a":0,"why":"高取法才叫空中壓條，也是最常用的壓條法。","d":2},{"ch":3,"src":"106 統測","q":"有關植物花序，下列何者正確？","o":["石竹為聚繖花序，屬於有限花序","菊花為頭狀花序，屬於有限花序","甘藍與小麥同屬穗狀花序","金魚草與水稻同屬複總狀花序"],"a":0,"why":"菊花頭狀花序是無限花序；甘藍是圓錐花序；金魚草是總狀花序。","d":2},{"ch":3,"src":"112 統測","q":"農地目前種辣椒，下一期轉作哪一種作物最不適合？","o":["馬鈴薯","蕹菜","青花菜","胡蘿蔔"],"a":0,"why":"辣椒和馬鈴薯都是茄科，連作會產生忌地現象。","d":1},{"ch":3,"src":"111 統測","q":"同一塊地種一期紅豆收成後，再種一期水稻，這種方式稱為？","o":["輪作","間作","混作","連作"],"a":0,"why":"依順序輪流種不同作物＝輪作。","d":1},{"ch":3,"src":"111 統測","q":"同一塊地一年內種了兩期稻米和一期蔬菜，複作指數為？","o":["300%","100%","200%","400%"],"a":0,"why":"種了 3 次 → 3 × 100% ＝ 300%。","d":1},{"ch":3,"src":"109 統測","q":"下列哪一種作物適合連作？","o":["小白菜","馬鈴薯","花生","苦瓜"],"a":0,"why":"十字花科（小白菜）耐連作；茄科、豆科、葫蘆科忌連作。","d":1},{"ch":3,"src":"109 統測","q":"種蔥時發現蔥白太少，下次要加強哪一種管理？","o":["培土","提早移植","少量多次施氮","增加灌溉"],"a":0,"why":"培土遮光能讓蔥白（假莖）變長，屬於軟化效果。","d":1},{"ch":3,"src":"109 統測","q":"想得到最佳蘋果品質，一果應留多少葉片？","o":["30～35 片","40～45 片","20～25 片","10～15 片"],"a":0,"why":"桃 25、梨 30、蘋果 30～35 片葉留一果。","d":1},{"ch":3,"src":"109 統測","q":"落花生收穫後最適合儲藏的含水量是？","o":["12%","24%","20%","16%"],"a":0,"why":"儲藏含水量要 12% 以下；每多 1% 安全期減半。","d":1},{"ch":3,"src":"112 統測","q":"最適合放在「溫洞子」（低溫溫室）栽培的，是哪裡採集的植物？","o":["亞熱帶地區（冬季 5～20℃）","熱帶地區（冬季 18～36℃）","暖溫帶地區（冬季 0～15℃）","熱帶高原（冬季 12～25℃）"],"a":0,"why":"溫洞子＝低溫溫室，冬季保持 5～20℃，種亞熱帶、溫暖帶作物。","d":3},{"ch":3,"src":"112 統測","q":"臺灣木瓜用網室栽培，最主要的功能是？","o":["防止蚜蟲","防止颱風","防止木蝨","縮短結果期"],"a":0,"why":"網室阻隔蚜蟲，減少蚜蟲傳播的病毒病。","d":1},{"ch":4,"src":"111 統測","q":"下列何者屬於「定積土」？\n①沖積土　②崩積土　③風積土　④聚積土　⑤殘積土　⑥冰積土","o":["①②","②④","④⑤","③⑥"],"a":2,"why":"定積土是留在原地的：聚積土、殘積土。沖積、崩積、風積、冰積都是被外力搬走的運積土。","d":3},{"ch":4,"src":"110 統測","q":"下列有關土壤質地的敘述，何者正確？","o":["黏土含黏粒在 40% 以上，保水和保肥力佳","2.50 公厘粒徑為粗砂","1.50 公厘粒徑為細砂","砂土含黏粒在 85% 以上，沒有可塑性及凝結力"],"a":0,"why":"粗砂是 2～0.2 mm（2.5 mm 是礫）、細砂是 0.2～0.02 mm；砂土是含「砂粒」85% 以上。","d":3},{"ch":4,"src":"112 統測","q":"土壤質地中，下列何種粒徑占比越多時，澆水或降雨當下所含的重力水較多？","o":["2.0 mm","0.10 mm","0.01 mm","0.002 mm"],"a":0,"why":"粒徑越大、孔隙越大，水越容易受重力往下流，重力水越多。","d":2},{"ch":4,"src":"112 統測","q":"小安有甲（pH 5.0）、乙（pH 6.5）、丙（pH 7.0）、丁（pH 8.5）四塊地，欲種植胡蘿蔔，哪塊地宜使用石灰改良 pH 值？","o":["甲地","乙地","丙地","丁地"],"a":0,"why":"石灰是鹼性資材，用來改良酸性土壤；甲地 pH 5.0 偏酸。","d":3},{"ch":4,"src":"112 統測","q":"有關氮循環中硝化作用的過程，下列何者正確？","o":["N₂ → NH₄⁺","NH₄⁺ → NO₃⁻","NO₃⁻ → N₂","N₂ ＋ 3H₂ → 2NH₃"],"a":1,"why":"硝化作用是銨態氮氧化成亞硝酸態、再成硝酸態氮：NH₄⁺ → NO₂⁻ → NO₃⁻。(C) 是脫氮作用。","d":2},{"ch":4,"src":"109 統測","q":"下列有關腐植質膠體陽離子交換能力大小的比較，何者正確？","o":["K⁺ ＞ Mg²⁺","Mg²⁺ ＞ Ca²⁺","Na⁺ ＜ H⁺","H⁺ ＜ Ca²⁺"],"a":2,"why":"交換力：H⁺ ＞ Ca²⁺ ＞ Mg²⁺ ＞ K⁺ ＞ Na⁺ ＞ NH₄⁺（口訣：乞丐謀甲吶喊）。","d":2},{"ch":4,"src":"111 統測","q":"下列何者為葉綠素的構成元素，且缺乏時症狀先出現在老葉，使葉片變黃？","o":["鎂（Mg）","鈣（Ca）","鐵（Fe）","錳（Mn）"],"a":0,"why":"鎂是葉綠素構成元素，屬移轉型，所以老葉先黃化；鐵是合成葉綠素的觸媒，缺乏時新葉先黃。","d":2},{"ch":4,"src":"110 統測","q":"種植花生時，出現類似缺氮的特徵，是缺乏下列何種微量元素？","o":["鉬","氯","鋅","錳"],"a":0,"why":"鉬和根瘤菌固氮有關，缺鉬時症狀和缺氮很像。","d":1},{"ch":4,"src":"112 統測","q":"阿文經營有機荔枝園，為了提高荔枝糖度，結果期使用哪種資材最有效？","o":["草木灰","石灰","氯化鉀","過期牛奶"],"a":0,"why":"鉀能提高糖度；有機栽培不能用化學肥料氯化鉀，草木灰（碳酸鉀）可以補充鉀。","d":1},{"ch":4,"src":"111 統測","q":"下列何者屬於鹼性肥料？\n①過磷酸鈣　②重過磷酸鈣　③湯馬斯磷肥　④草木灰","o":["①④","③④","①②④","①②③"],"a":1,"why":"過磷酸鈣、重過磷酸鈣是酸性肥料；湯馬斯磷肥、草木灰是鹼性肥料。","d":3},{"ch":5,"src":"112 統測","q":"下列病害中，哪一組全部是真菌引起的？\n①玉米露菌病　②馬鈴薯晚疫病　③胡瓜嵌紋病　④番茄青枯病　⑤水稻稻熱病　⑥水稻黃萎病","o":["②③⑥","①④⑥","④⑤⑥","①②⑤"],"a":3,"why":"嵌紋病＝病毒、青枯病＝細菌、黃萎病＝菌質；露菌病、晚疫病、稻熱病是真菌。","d":3},{"ch":5,"src":"111 統測","q":"利用生物技術防治「病毒性病害」，目標可能是下列哪一種？","o":["木瓜輪點病","大豆露菌病","甘藷簇葉病","水稻黃萎病"],"a":0,"why":"木瓜輪點病是病毒；露菌病是真菌，簇葉病、黃萎病是菌質。","d":1},{"ch":5,"src":"112 統測","q":"消滅浮塵子和飛蝨，可以減少下列哪一組病害？","o":["水稻黃萎病、甘藷簇葉病","馬鈴薯晚疫病、木瓜輪點病","胡瓜嵌紋病、水稻稻熱病","番茄青枯病、蔬菜軟腐病"],"a":0,"why":"浮塵子、飛蝨會傳播菌質病害，例如水稻黃萎病、甘藷簇葉病。","d":2},{"ch":5,"src":"111 統測","q":"春天危害荔枝、龍眼花穗，應在開花期前後防治的害蟲，和它的變態方式是？","o":["椿象；卵→若蟲→成蟲","椿象；卵→稚蟲→成蟲","斑星天牛；卵→若蟲→成蟲","斑星天牛；卵→幼蟲→蛹→成蟲"],"a":0,"why":"荔枝椿象吸食花穗，屬不完全變態：卵→若蟲→成蟲。","d":3},{"ch":5,"src":"111 統測","q":"稻田裡常見的雜草，依生長特性分類，下列何者正確？","o":["屬於水生雜草的蘋草","屬於水生雜草的水稗","屬於濕生雜草的紅骨草","屬於濕生雜草的鴨舌草"],"a":0,"why":"水稗是濕生雜草；紅骨草、鴨舌草是水生雜草。","d":2},{"ch":5,"src":"111 統測","q":"目前世界上應用最廣、具生長素特性、常用於闊葉雜草的選擇性殺草劑是？","o":["2ip","2,4-D","CMU","DPA"],"a":1,"why":"2,4-D 是生長素型、選擇性殺草劑，對闊葉雜草有效。","d":2},{"ch":5,"src":"112 統測","q":"扦插朱槿時，要促進發根可以怎麼做？","o":["插穗切口沾生長素","葉片噴激勃素","芽點塗離層酸","切口塗細胞分裂素"],"a":0,"why":"生長素（IBA、NAA）可促進扦插發根。","d":1},{"ch":5,"src":"107 統測","q":"有關農藥的敘述，下列何者「不正確」？","o":["農藥必須以逆風前進方式噴灑","LD50 是指半數致死藥量","植物生長調節劑為農藥之一類","稀釋農藥時要避免與眼睛、皮膚及衣物接觸"],"a":0,"why":"噴藥要「逆風倒退」，不是逆風前進。","d":3},{"ch":6,"src":"112 統測","q":"泌乳豬需要高纖維、高油脂（高能量）的飼料成分，下列何種作物可同時符合此需求？","o":["亞麻","苧麻","黃麻","瓊麻"],"a":0,"why":"亞麻的莖是纖維、種子可榨油，同時符合高纖、高油。","d":1},{"ch":6,"src":"109 統測","q":"蓖麻屬於下列何者作物？","o":["油蠟料類作物","染料類作物","飼料類作物","嗜好類作物"],"a":0,"why":"蓖麻種子含油，屬油臘類特用作物。","d":1},{"ch":6,"src":"108 統測","q":"下列有關作物之敘述，何者正確？","o":["燕麥為綠肥作物","粟屬於速成作物","太陽麻屬於覆蓋作物","速成作物又稱現金作物"],"a":1,"why":"粟生長期短，屬速成作物。燕麥是食用／飼料、太陽麻是綠肥；速成作物又稱救荒作物。","d":1},{"ch":6,"src":"112 統測","q":"青農阿虎回家鄉種水稻，下列何種田間管理方式，可增加水稻有效分蘗數？","o":["斷水曬田","定期除草","增加氮肥用量","減少農藥施用量"],"a":0,"why":"分蘗末期斷水曬田，可抑制無效分蘗、增加有效分蘗。","d":2},{"ch":6,"src":"108 統測","q":"下列有關水稻之敘述，何者正確？","o":["水稻果實為蒴果","水稻為長日照作物","再生稻留樁高度以 15 公分為宜","第一期稻作施肥每公頃氮素 220～250 公斤"],"a":2,"why":"再生稻留樁約 15 cm。水稻果實是穎果、屬短日照作物。","d":3},{"ch":6,"src":"112 統測","q":"下列有關玉米和蜀黍差異的敘述，何者正確？","o":["玉米葉基大，蜀黍則小","玉米葉片平直，蜀黍則皺褶","玉米葉中脈脊低，蜀黍則高","玉米葉厚而小，蜀黍則寬而大"],"a":0,"why":"玉米葉基大、邊緣皺褶、中脈脊高、葉寬大而薄；蜀黍相反。","d":2},{"ch":6,"src":"111 統測","q":"玉米罐頭是生活常見的食品，該如何判斷玉米的最適採收時期？","o":["雌蕊心未乾時","籽粒變坍塌及光滑時","莖葉變黃、苞葉枯白時","花絲變褐色、籽粒充實時"],"a":3,"why":"食用（罐頭）玉米在花絲變褐、子粒充實時採收；子粒塌陷光滑是飼料玉米。","d":2},{"ch":6,"src":"111 統測","q":"下列有關作物的敘述，何者正確？","o":["高粱的葉片具有葉舌而無葉耳之構造","水稻葉部是由葉鞘、葉耳及葉舌三部分所組成","甘蔗的最適採收時期為蔗汁中蔗糖含量達 10% 時","茶樹果實為蒴果，定植後第二年的壓枝可以定樹型"],"a":0,"why":"高粱葉有葉舌、無葉耳。","d":3},{"ch":6,"src":"110 統測","q":"下列何種豆類稱為「旱田之肉」？","o":["綠豆","紅豆","大豆","菜豆"],"a":2,"why":"大豆蛋白質含量最高，稱旱田之肉。","d":1},{"ch":6,"src":"108 統測","q":"下列有關大豆之敘述，何者「不正確」？","o":["古代稱為菽","學名為 Glycine max","屬於澱粉類作物","英文名為 soybean"],"a":2,"why":"大豆是食用作物（豆菽類），高蛋白，不是澱粉類作物。","d":3},{"ch":6,"src":"109 統測","q":"下列何者為落花生收穫後最適儲藏的含水量？","o":["24%","20%","16%","12%"],"a":3,"why":"落花生曬到含水 12% 以下才能貯藏。","d":1},{"ch":6,"src":"109 統測","q":"下列有關優良甘藷苗的描述，何者「不正確」？","o":["莖粗壯表示生長機能旺盛","已發根苗有利植株固定","苗長度約 30 公分為佳","先端苗比次段苗佳"],"a":1,"why":"優良甘藷苗要「未發根」，已發根的苗反而不好。","d":3},{"ch":6,"src":"107 統測","q":"有關甘藷之敘述，下列何者正確？","o":["茄科","開花後結的果實為蒴果","優良甘藷苗長度大約 60 公分","栽培期間磷肥需要量最大"],"a":1,"why":"甘藷是旋花科、果實為蒴果、苗長約 30 cm、鉀肥需要量最大。","d":2},{"ch":6,"src":"112 統測","q":"紅茶與綠茶在製程上的差異，下列敘述何者正確？","o":["紅茶需經過殺菁處理，綠茶則否","紅茶為半發酵茶，綠茶則是不發酵茶","紅茶有經過萎凋處理，綠茶則是經過殺菁處理","兩種茶葉製程中都經過揉捻，綠茶需要發酵處理"],"a":2,"why":"紅茶（全發酵）萎凋不殺菁；綠茶（不發酵）殺菁不萎凋。","d":3},{"ch":6,"src":"111 統測","q":"半發酵茶製程：茶菁→①→②→殺菁→③→解塊→初乾→團揉及覆焙→④→成品。①②③④依序為何？","o":["①日光萎凋；②室內萎凋、攪拌；③揉捻；④再乾","①室內萎凋；②日光萎凋、攪拌；③揉捻；④再乾","①日光萎凋；②室內萎凋、攪拌；③揉捻；④再發酵","①室內萎凋；②日光萎凋、攪拌；③揉捻；④再發酵"],"a":0,"why":"先日光萎凋、再室內萎凋攪拌，殺菁後揉捻，最後再乾。","d":3},{"ch":6,"src":"111 統測","q":"承上題（日光萎凋→室內萎凋攪拌→殺菁→揉捻…），此製程可以生產下列哪些茶葉？","o":["煎茶、龍井茶","烏龍茶、包種茶","烏龍茶、龍井茶","臺灣紅茶、普洱茶"],"a":1,"why":"有萎凋又有殺菁＝半發酵茶：烏龍茶、包種茶。","d":2},{"ch":6,"src":"110 統測","q":"製茶過程中有經過日光萎凋、室內萎凋及攪拌等程序，此茶品可能為下列何者？","o":["龍井茶","紅茶","包種茶","普洱茶"],"a":2,"why":"日光萎凋＋室內萎凋攪拌，是半發酵茶（包種茶）的特徵。","d":1},{"ch":7,"src":"112 統測","q":"2021 年臺灣出口之鳳梨，因為檢疫問題被中國禁止進口，主要是中國方面聲稱驗出何種蟲害？","o":["蚜蟲","椿象","介殼蟲","東方果實蠅"],"a":2,"why":"鳳梨常見介殼蟲、赤蝨；2021 年因檢出介殼蟲被禁止進口。","d":2},{"ch":7,"src":"111 統測","q":"民國 110 年 11 月農民種植甘藍菜苗數高達 786 萬株（爆量），最可能的原因是？","o":["出口量需求大增","農政單位鼓勵種植","耕種技術有重大突破","甘藍在臺灣適合於冷涼季節種植"],"a":3,"why":"甘藍是冷季蔬菜，大家都在秋冬種，產量就集中爆量。","d":3},{"ch":7,"src":"111 統測","q":"臺東火刺木（狀元紅）常在過年等喜慶場合出現，下列何者為其主要觀賞部位？","o":["花","葉","莖","果實"],"a":3,"why":"狀元紅結滿紅色果實，屬觀果植物。","d":1},{"ch":7,"src":"111 統測","q":"暑假到花蓮富里六十石山，可以看到滿山遍野的萱草，此種作物屬於下列何種菜類別？","o":["根菜類","葉菜類","花菜類","果菜類"],"a":2,"why":"萱草＝金針菜，吃花蕾，屬花菜類（花冠類）。","d":2},{"ch":7,"src":"110 統測","q":"下列有關組織培養的敘述，何者錯誤？","o":["已被應用來生產二次代謝物","已被用來生產無病毒香蕉苗","僅能藉由種子細胞來進行組織培養","能一次繁殖大量整齊均一的苗木"],"a":2,"why":"植物細胞有全能性，莖頂、葉片等組織都可以培養，不限種子。","d":3},{"ch":7,"src":"105 統測","q":"下列何者屬於多年生宿根草花？","o":["天竺葵","矮牽牛","鳳仙花","金盞花"],"a":0,"why":"天竺葵是宿根草花；其他三種是一二年生草花。","d":1},{"ch":7,"src":"103 統測","q":"下列何者不是常綠果樹？","o":["巨峰葡萄","黑珍珠蓮霧","愛文芒果","茂谷蜜柑"],"a":0,"why":"葡萄是落葉果樹；蓮霧、芒果、柑橘是常綠果樹。","d":2},{"ch":7,"src":"111 統測","q":"某農民要種植「臺農 17 號」金鑽鳳梨，下列何種是他最有可能從市場上買到的種苗？","o":["種子苗","裔芽苗","嫁接苗","鱗片苗"],"a":1,"why":"鳳梨用無性繁殖，裔芽用得最多，冠芽次之。","d":2},{"ch":7,"src":"110 統測","q":"下列有關鳳梨品種的敘述，何者正確？","o":["臺農 4 號稱蘋果鳳梨","臺農 17 號稱釋迦鳳梨","臺農 13 號稱金鑽鳳梨","臺農 11 號稱香水鳳梨"],"a":3,"why":"4 號釋迦、6 號蘋果、11 號香水、13 號冬蜜、17 號金鑽。","d":2},{"ch":7,"src":"108 統測","q":"下列有關西瓜之敘述，何者正確？","o":["屬葫蘆科","臺灣冬天產量最高","無子西瓜為四倍體","秋水仙素處理可獲得三倍體西瓜"],"a":0,"why":"西瓜是葫蘆科、夏天產量最高；無子西瓜是三倍體。","d":2},{"ch":7,"src":"107 統測","q":"有關果樹之敘述，下列何者正確？","o":["香蕉多以種子繁殖","柑橘最嚴重的病害為紅龍病","介殼蟲為傳遞木瓜輪點病的媒介","蓮霧為桃金孃科果樹"],"a":3,"why":"蓮霧屬桃金孃科。","d":2},{"ch":7,"src":"106 統測","q":"下列何者為木瓜採用倒株栽植法之目的？","o":["增加抗風能力","避免蚜蟲害","可防止木瓜輪點毒素病","提高結果部位"],"a":0,"why":"主莖斜植 45°，降低結果部位、增加抗風力。","d":2},{"ch":5,"src":"112 統測","q":"阿樂買了一盆朱槿，想自己進行扦插繁殖，可以進行何種程序來促進發根？","o":["插穗切口沾生長素","插穗葉片噴施激勃素","於芽點塗抹離層酸","插穗切口塗抹細胞分裂素"],"a":0,"why":"生長素（IBA、NAA）可促進扦插、壓條發根。激勃素促進伸長、打破休眠；離層酸促進休眠脫落；細胞分裂素促進芽生長。","fig":0,"d":2},{"ch":3,"src":"99 統測","q":"下列有關設施栽培的敘述，何者正確？","o":["一般養液栽培時培養液的 pH 值以保持在 3.5～4.5 較佳","以網室栽培木瓜目的在於減少塊腫病的發生","菊花光照處理的目的在於調節花期","一般網室可完全隔離紅蜘蛛和害蟲危害"],"a":2,"why":"菊花用電照（光照處理）延遲開花，是調節花期。(A) 養液 pH 宜 5.5～6.5；(B) 網室木瓜是減少病毒病（塊腫病是缺硼）；(D) 網室無法完全隔離紅蜘蛛。","fig":0,"d":3},{"ch":3,"src":"111 統測","q":"小祐在同一塊農地上種植一期紅豆收成後，再種植一期水稻。此種耕作方式稱為：","o":["輪作","間作","混作","連作"],"a":0,"why":"同一塊地依序輪流種不同作物，稱為輪作。間作是同時種且有主副作物；混作是同時種、沒有主副；連作是一直種同一種作物。","fig":0,"d":1},{"ch":3,"src":"110 統測","q":"下列何者是由一朵花中多數離生子房和花托共同發育的果實？","o":["桑椹","鳳梨","草莓","無花果"],"a":2,"why":"一朵花、多個子房＋花托 → 聚合果，如草莓。桑椹、鳳梨、無花果都是整個花序一起長的複果。","fig":0,"d":1},{"ch":3,"src":"106 統測","q":"有關植物花序的敘述，下列何者正確？","o":["菊花為頭狀花序，屬於有限花序","甘藍與小麥同屬於穗狀花序","金魚草與水稻同屬於複總狀花序","石竹為聚繖花序，屬於有限花序"],"a":3,"why":"石竹是中間先開的聚繖花序，屬有限花序。(A) 頭狀花序屬無限花序；(B) 甘藍是圓錐花序；(C) 金魚草是總狀花序。","fig":0,"d":2},{"ch":3,"src":"111 統測","q":"小安去年在同一塊土地上，種滿兩期稻米與一期蔬菜，其複作指數為：","o":["100%","200%","300%","400%"],"a":2,"why":"一年內種植次數 2＋1＝3 次，複作指數＝3×100%＝300%。","fig":0,"d":1},{"ch":4,"src":"110 統測","q":"種植花生時，出現類似缺氮的特徵是缺乏下列何種微量元素？","o":["氯","鋅","錳","鉬"],"a":3,"why":"鉬和根瘤菌固氮、硝酸還原酶有關，缺鉬時氮素無法利用，症狀像缺氮。","fig":0,"d":1},{"ch":3,"src":"108 統測","q":"下列有關種子播種之敘述，何者正確？","o":["撒播適用於貴重種子","點播適用於細小種子","種子預措目的在使發芽迅速","條播可維持良好株距"],"a":2,"why":"種子預措（浸種、催芽等）是為了讓發芽迅速整齊。(A) 撒播適用細小種子；(B) 點播適用貴重、大粒種子；(D) 條播維持的是良好行距。","fig":0,"d":2},{"ch":3,"src":"108 統測","q":"下列有關作物果實之敘述，何者正確？","o":["桑葚為聚合果","無花果為聚合果","鳳梨果實為複果","草莓果實為複果"],"a":2,"why":"鳳梨是整個花序發育成的複果。桑椹、無花果也是複果；草莓是聚合果。","fig":0,"d":1},{"ch":4,"src":"108 統測","q":"下列有關元素與植物生長之關係，何者正確？","o":["氮（N）為細胞壁必要成分","錳（Mn）為葉綠素構成要素","鎂（Mg）與根瘤菌固氮有關","缺硼（B）時抑制分生組織生長"],"a":3,"why":"硼和分生組織分化有關，缺硼時分生組織（生長點）生長受抑制。(A) 細胞壁成分是鈣；(B) 葉綠素構成是鎂；(C) 固氮是鉬。","fig":0,"d":2},{"ch":5,"src":"107 統測","q":"有關農藥之敘述，下列何者不正確？","o":["農藥必須以逆風前進方式噴灑","LD50 是指半數致死藥量","植物生長調節劑為農藥之一類","稀釋農藥時要避免與眼睛、皮膚及衣物接觸"],"a":0,"why":"噴藥要逆風倒退，人才不會走進藥霧裡，所以「逆風前進」錯誤。","fig":0,"d":3},{"ch":4,"src":"109 統測","q":"下列有關營養元素功能的描述，何者正確？","o":["鐵為酵素成分，是合成葉綠素的觸媒","硼與根瘤菌固氮作用有關","鉀被稱為「葉肥」","氮被稱為「莖肥」"],"a":0,"why":"鐵是酵素成分、合成葉綠素的觸媒。(B) 與固氮有關的是鉬；(C)(D) 氮是葉肥、鉀是莖肥。","fig":0,"d":3},{"ch":3,"src":"111 統測","q":"水稻、小麥及芋頭等糧食作物依序屬於何種花序？","o":["複總狀花序、總狀花序、葇荑花序","穗狀花序、複總狀花序、繖形花序","繖房花序、隱頭花序、聚繖花序","複總狀花序、穗狀花序、佛焰花序"],"a":3,"why":"水稻是複總狀（圓錐）花序；小麥是花沒有柄的穗狀花序；芋頭是佛焰（肉穗）花序。","fig":0,"d":3},{"ch":5,"src":"111 統測","q":"某研究單位利用生物技術改良植株，用以防治病毒性病害，其目的可能針對下列何種病害？","o":["大豆露菌病","甘藷簇葉病","水稻黃萎病","木瓜輪點病"],"a":3,"why":"木瓜輪點病是病毒。大豆露菌病是真菌；甘藷簇葉病、水稻黃萎病是菌質。","fig":0,"d":2},{"ch":3,"src":"109 統測","q":"想要得到最佳的蘋果果實品質，一果應留多少葉片？","o":["40～45 片","30～35 片","20～25 片","10～15 片"],"a":1,"why":"每一顆果實需要足夠的葉片提供養分：桃 25 片、梨 30 片、蘋果 30～35 片。","fig":0,"d":1},{"ch":4,"src":"112 統測","q":"花椰菜基肥推薦以台肥 39 號（12－18－12）每公頃施用 400 公斤，若改以單質肥料施用，分別需要硫酸銨（N 21%）、過磷酸鈣（P₂O₅ 18%）、氯化鉀（K₂O 60%）幾公斤？","o":["48、72、48 公斤","228.6、400、80 公斤","84、72、240 公斤","190.48、222.22、66.67 公斤"],"a":1,"why":"先算成分：N＝400×12%＝48、P₂O₅＝400×18%＝72、K₂O＝400×12%＝48 公斤。再換算：硫酸銨＝48×100÷21＝228.6、過磷酸鈣＝72×100÷18＝400、氯化鉀＝48×100÷60＝80 公斤。","fig":0,"d":3},{"ch":4,"src":"111 統測","q":"下列何者為植物葉綠素的構成元素，且植物缺乏該元素之症狀首先出現在老葉，使葉片變黃？","o":["鈣（Ca）","鐵（Fe）","錳（Mn）","鎂（Mg）"],"a":3,"why":"鎂是葉綠素的構成元素，屬移轉型，缺乏時老葉先黃化。鐵是合成葉綠素的觸媒，缺乏時新葉先黃。","fig":0,"d":2},{"ch":4,"src":"107 統測","q":"有關營養元素和植物生長之關係，下列何者不正確？","o":["鈣（Ca）為細胞壁主成分","鉬（Mo）與微生物固氮有關","氯（Cl）可幫助光合作用","鋅（Zn）可促進植物體內的氧化還原作用"],"a":3,"why":"與氧化還原作用有關的是銅，不是鋅。鋅和生長素前驅物（色胺酸）合成有關。","fig":0,"d":3},{"ch":4,"src":"107 統測","q":"有關土壤之敘述，下列何者正確？","o":["土壤中的重力水為有效水","土壤有機質可供給微生物養料","土壤單粒構造最適合作物栽培","土壤黏粒之粒徑範圍在 0.02～0.2 毫米"],"a":1,"why":"有機質可供給微生物養料。(A) 重力水是無效水；(C) 最適合的是團粒構造；(D) 黏粒在 0.002 mm 以下。","fig":0,"d":3}];
+const $=s=>document.querySelector(s);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TCOL=['#e03131','#1c7ed6','#f59f00','#2f9e44','#9c36b5','#0c8599'];
+const CN=['一','二','三','四','五','六'];
+const CHN={3:'第三章 園藝作物的繁殖與栽培',4:'第四章 土壤與肥料',5:'第五章 植物保護',6:'第六章 農藝',7:'第七章 園藝'};
+const GRP=[{n:'蔬菜區',c:'#f76707'},{n:'農藝區',c:'#b08900'},{n:'果樹區',c:'#2f9e44'},{n:'花卉區',c:'#d6336c'}];
+const LV=[{n:'農地',e:'🌱',r:.35},{n:'網室',e:'⛺',r:.7,c:.5},{n:'溫室',e:'🏠',r:1.2,c:.6},{n:'觀光農場',e:'🏰',r:2,c:.8}];
+const TILES=[
+ {t:'go',n:'起點',e:'🚩',d:'經過領 $200＋作物收成'},
+ {t:'land',g:0,n:'番茄園',e:'🍅',p:300},
+ {t:'chance',n:'機會',e:'❓'},
+ {t:'land',g:0,n:'甘藍菜園',e:'🥬',p:330},
+ {t:'item',n:'道具卡',e:'🎁',d:'抽一張道具'},
+ {t:'tax',n:'農藥肥料費',e:'🧪',d:'罰款 $500'},
+ {t:'land',g:0,n:'草莓園',e:'🍓',p:360},
+ {t:'rest',n:'休耕地',e:'🛌',d:'參觀／停一回'},
+ {t:'land',g:1,n:'水稻田',e:'🌾',p:390},
+ {t:'land',g:1,n:'茶園',e:'🍵',p:410},
+ {t:'fate',n:'命運',e:'🎴'},
+ {t:'land',g:1,n:'甘蔗田',e:'🎋',p:440},
+ {t:'land',g:1,n:'落花生田',e:'🥜',p:450},
+ {t:'market',n:'農夫市集',e:'🧺',d:'擺攤賺 $150'},
+ {t:'land',g:2,n:'香蕉園',e:'🍌',p:480},
+ {t:'chance',n:'機會',e:'❓'},
+ {t:'land',g:2,n:'鳳梨田',e:'🍍',p:510},
+ {t:'item',n:'道具卡',e:'🎁',d:'抽一張道具'},
+ {t:'land',g:2,n:'芒果園',e:'🥭',p:530},
+ {t:'land',g:2,n:'柑橘園',e:'🍊',p:540},
+ {t:'typhoon',n:'颱風來襲',e:'🌀',d:'吹到休耕地'},
+ {t:'land',g:3,n:'蘭花溫室',e:'🌸',p:570},
+ {t:'fate',n:'命運',e:'🎴'},
+ {t:'land',g:3,n:'玫瑰花圃',e:'🌹',p:600},
+ {t:'land',g:3,n:'菊花田',e:'🌼',p:620},
+ {t:'land',g:3,n:'聖誕紅溫室',e:'🌺',p:630},
+];
+const NT=TILES.length, REST=7, COLS=8;
+function rc(i){ if(i<=7) return [6,7-i]; if(i<=13) return [6-(i-7),0]; if(i<=20) return [0,i-13]; return [i-20,7]; }
+const GDIFF=[1,2,2,3], DNAME={1:'基礎題',2:'進階題',3:'挑戰題'};
+const ROLES=[
+ {id:'farmer',e:'🧑‍🌾',n:'農夫',d:'經過起點的作物收成加倍'},
+ {id:'florist',e:'💐',n:'花藝師',d:'花卉區買地、升級打 8 折'},
+ {id:'fruit',e:'🍊',n:'果農',d:'收到的過路費多 20%'},
+ {id:'doctor',e:'🩺',n:'植物醫生',d:'不受病蟲害、天災等負面事件卡影響'},
+ {id:'agent',e:'📢',n:'農業推廣員',d:'刪去卡多 2 張（共 5 張）'},
+ {id:'breeder',e:'🧬',n:'育種專家',d:'所有土地升級打 8 折'},
+];
+const roleOf=t=>ROLES.find(r=>r.id===t.role)||ROLES[0];
+const ITEMS={shield:{e:'🛡️',n:'防颱網',d:'免疫一次颱風來襲'},fert:{e:'🌿',n:'有機肥',d:'下次升級半價'},remote:{e:'🎮',n:'遙控骰子',d:'下次自己決定點數'}};
+const HARV=[20,40,70,110];
+const rent=(i,lv)=>Math.round(TILES[i].p*LV[lv].r/10)*10;
+const r10=v=>Math.round(v/10)*10;
+function groupOwner(g){ const L=TILES.map((d,i)=>d.t==='land'&&d.g===g?i:-1).filter(i=>i>=0); const o=G.owner[L[0]]; return o!=null&&L.every(i=>G.owner[i]===o)?o:null; }
+function rentEff(i){ return rent(i,G.level[i])*(groupOwner(TILES[i].g)===G.owner[i]?2:1)*(G.boost?2:1); }
+function buyPrice(k,i){ const t=G.teams[k], d=TILES[i]; return r10(d.p*(t.role==='florist'&&d.g===3?.8:1)); }
+function upPrice(k,i,lv){ const t=G.teams[k], d=TILES[i]; let c=upCost(i,lv); if(t.role==='breeder'||(t.role==='florist'&&d.g===3)) c*=.8; if(t.items.fert>0) c*=.5; return r10(c); }
+const upCost=(i,lv)=>Math.round(TILES[i].p*LV[lv].c/10)*10;
+function landValue(i,lv){ let v=TILES[i].p; for(let k=1;k<=lv;k++) v+=upCost(i,k); return v; }
+
+/* ---------- 音效與配樂 ---------- */
+let AC=null, sfxOn=localStorage.getItem('mono-sfx')!=='0', bgmOn=localStorage.getItem('mono-bgm')!=='0';
+const N=n=>440*Math.pow(2,(n-69)/12);
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;} } if(AC.state==='suspended') AC.resume(); return AC; }
+function tone(f,t0,dur,type='square',vol=.08,f2){ const a=ac(); if(!a) return; const o=a.createOscillator(),g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f,t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t0+dur); g.gain.setValueAtTime(vol,t0); g.gain.exponentialRampToValueAtTime(.0008,t0+dur); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0+dur+.03); }
+function noise(t0,dur,vol=.15,hp=1500){ const a=ac(); if(!a) return; const b=a.createBuffer(1,Math.max(1,a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; const s=a.createBufferSource(); s.buffer=b; const f=a.createBiquadFilter(); f.type='highpass'; f.frequency.value=hp; const g=a.createGain(); g.gain.setValueAtTime(vol,t0); g.gain.exponentialRampToValueAtTime(.0008,t0+dur); s.connect(f).connect(g).connect(a.destination); s.start(t0); }
+function arp(ns,t,st=.08,type='square',vol=.08){ ns.forEach((n,k)=>tone(N(n),t+k*st,st*1.5,type,vol)); }
+function sfx(k,p=0){ if(!sfxOn) return; const a=ac(); if(!a) return; const t=a.currentTime+.01;
+ switch(k){
+  case 'click': tone(880,t,.05,'square',.05); break;
+  case 'dice': for(let i=0;i<8;i++) noise(t+i*.09,.05,.12,2500); break;
+  case 'land': tone(300,t,.12,'triangle',.12,150); break;
+  case 'step': tone(500+p*40,t,.06,'square',.05); break;
+  case 'ok': arp([72,76,79,84],t,.07); break;
+  case 'bad': tone(300,t,.18,'square',.08,200); tone(200,t+.18,.3,'square',.08,120); break;
+  case 'coin': tone(N(83),t,.06,'square',.06); tone(N(88),t+.06,.18,'square',.06); break;
+  case 'buy': arp([67,71,74,79,83],t,.06,'square',.07); break;
+  case 'up': arp([60,64,67,72,76,79,84],t,.05,'square',.07); break;
+  case 'pay': tone(N(76),t,.1,'square',.06); tone(N(72),t+.1,.1,'square',.06); tone(N(67),t+.2,.2,'square',.06); break;
+  case 'card': noise(t,.25,.12,3000); tone(400,t,.25,'triangle',.06,900); break;
+  case 'wind': noise(t,1.2,.18,400); tone(200,t,1.2,'sawtooth',.03,600); break;
+  case 'bust': arp([67,63,60,55,48],t,.15,'square',.08); break;
+  case 'tick': tone(1200,t,.03,'square',.04); break;
+  case 'chance': arp([79,83,86,91],t,.06,'square',.06); break;
+  case 'slam': noise(t,.3,.25,300); tone(150,t,.25,'square',.12,60); break;
+  case 'fan': { const m=[[72,.15],[72,.15],[72,.15],[76,.45],[74,.15],[76,.15],[79,.8]]; let x=t; m.forEach(([n,d])=>{ tone(N(n),x,d,'square',.08); tone(N(n-12),x,d,'triangle',.09); x+=d; }); break; }
+ }
+}
+// 輕快 8-bit 農場配樂（原創）
+const MEL=[72,0,76,79,76,72,74,0, 71,0,74,77,74,71,72,0, 69,72,76,72,69,72,74,76, 77,76,74,72,71,74,72,0];
+const BAS=[48,55,48,55,43,50,43,50,45,52,45,52,41,48,43,50];
+let bgT=null, bgStep=0, bgNext=0;
+function bgmStart(){ if(!bgmOn||bgT) return; const a=ac(); if(!a) return; bgNext=a.currentTime+.1; bgT=setInterval(()=>{ const a=ac(); if(!a) return; while(bgNext<a.currentTime+.15){ const s=bgStep%32, d=.18; const m=MEL[s]; if(m) tone(N(m),bgNext,d*.9,'square',.035); if(s%2===0) tone(N(BAS[(s/2)%16]),bgNext,d*1.8,'triangle',.06); if(s%4===2) noise(bgNext,.03,.03,6000); bgNext+=d; bgStep++; } },40); }
+function bgmStop(){ clearInterval(bgT); bgT=null; }
+function syncAudioBtns(){ $('#bBgm').textContent=bgmOn?'♪ 音樂：開':'♪ 音樂：關'; $('#bSfx').textContent=sfxOn?'🔊 音效：開':'🔇 音效：關'; }
+$('#bBgm').onclick=()=>{ bgmOn=!bgmOn; localStorage.setItem('mono-bgm',bgmOn?'1':'0'); bgmOn?bgmStart():bgmStop(); syncAudioBtns(); };
+$('#bSfx').onclick=()=>{ sfxOn=!sfxOn; localStorage.setItem('mono-sfx',sfxOn?'1':'0'); syncAudioBtns(); sfx('click'); };
+$('#bLog').onclick=()=>$('#logBox').classList.toggle('on');
+function toggleFs(){ const d=document, e=d.documentElement, U='https://teacher-liujikan.github.io/yilin-work/hort-monopoly-a/';
+ try{ if(d.fullscreenElement||d.webkitFullscreenElement) return (d.exitFullscreen||d.webkitExitFullscreen).call(d);
+  const req=e.requestFullscreen||e.webkitRequestFullscreen; if(!req||d.fullscreenEnabled===false) return window.open(U,'_blank');
+  const pr=req.call(e); if(pr&&pr.catch) pr.catch(()=>window.open(U,'_blank')); }catch(_){ window.open(U,'_blank'); } }
+function syncFs(){ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); $('#bFs').textContent=on?'⤡ 退出全螢幕':'⛶ 全螢幕'; $('#sFs').textContent=on?'⤡ 退出全螢幕':'⛶ 全螢幕'; }
+$('#bFs').onclick=toggleFs; $('#sFs').onclick=toggleFs;
+document.addEventListener('fullscreenchange',syncFs); document.addEventListener('webkitfullscreenchange',syncFs);
+
+/* ---------- 特效 ---------- */
+const fx=$('#fx'), cx=fx.getContext('2d'); let PT=[], fxOn=false;
+function fitFx(){ fx.width=innerWidth*devicePixelRatio; fx.height=innerHeight*devicePixelRatio; cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+function burst(x,y,n=30,cols=['#ffd43b','#fff','#69db7c','#ff8787'],sp=7){ for(let i=0;i<n;i++){ const a=Math.random()*6.283,v=sp*(.3+Math.random()); PT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,g:.25,l:1,dl:.02+Math.random()*.02,s:3+Math.random()*5,c:cols[i%cols.length],r:Math.random()*6,vr:Math.random()*.4-.2}); } run(); }
+function confetti(n=200){ for(let i=0;i<n;i++) PT.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.5,vx:Math.random()*3-1.5,vy:2+Math.random()*3,g:.03,l:1,dl:.004,s:7+Math.random()*7,c:TCOL[i%6],r:Math.random()*6,vr:Math.random()*.3-.15,cf:1}); run(); }
+function run(){ if(fxOn) return; fxOn=true; requestAnimationFrame(step); }
+function step(){ cx.clearRect(0,0,innerWidth,innerHeight); PT=PT.filter(p=>p.l>0&&p.y<innerHeight+40);
+ for(const p of PT){ p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.l-=p.dl; p.r+=p.vr; cx.save(); cx.globalAlpha=Math.max(0,Math.min(1,p.l*2)); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle=p.c; if(p.cf) cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); else cx.fillRect(-p.s/2,-p.s/2,p.s,p.s); cx.restore(); }
+ if(PT.length) requestAnimationFrame(step); else { fxOn=false; cx.clearRect(0,0,innerWidth,innerHeight); } }
+function rect(el){ const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; }
+function floatAt(x,y,txt,color='#2b8a3e'){ const d=document.createElement('div'); d.className='float'; d.textContent=txt; d.style.left=x+'px'; d.style.top=y+'px'; d.style.color=color; document.body.appendChild(d);
+ d.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(-50%,-90%) scale(1.2)',opacity:1,offset:.25},{transform:'translate(-50%,-220%) scale(1)',opacity:0}],{duration:1500,easing:'ease-out'}).onfinish=()=>d.remove(); }
+async function coins(from,to,n=8){ for(let i=0;i<n;i++){ const c=document.createElement('div'); c.className='fly'; document.body.appendChild(c); const mx=(from.x+to.x)/2+(Math.random()*160-80), my=Math.min(from.y,to.y)-80-Math.random()*80;
+  c.animate([{left:from.x+'px',top:from.y+'px',transform:'scale(.5)'},{left:mx+'px',top:my+'px',transform:'scale(1.2)',offset:.5},{left:to.x+'px',top:to.y+'px',transform:'scale(.7)'}],{duration:650,easing:'ease-in-out',delay:i*60}).onfinish=()=>{ c.remove(); }; c.style.left='-99px'; setTimeout(()=>sfx('coin'),i*60+600); }
+ await sleep(n*60+650); }
+
+/* ---------- 狀態 ---------- */
+const KEY='mono-hort-a1';
+let G=null, cfg=JSON.parse(localStorage.getItem('mono-cfg')||'null')||{count:4,names:['第一組','第二組','第三組','第四組','第五組','第六組'],money:1500,rounds:10,time:30,chs:[3,4,5,6,7]};
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(G)); }catch(e){} }
+function logMsg(h){ G.log.unshift(h); G.log=G.log.slice(0,40); drawLog(); }
+function drawLog(){ $('#logBox').innerHTML=G.log.map(x=>`<div>${x}</div>`).join(''); }
+const T=()=>G.teams[G.turn];
+const tname=(t)=>`<b style="color:${t.color}">${esc(t.name)}</b>`;
+
+/* ---------- A 版場景（Q 版插圖素材） ---------- */
+const SVGNS='http://www.w3.org/2000/svg';
+const IMG=n=>`img/${n}.webp`;
+const SZ={}; // 素材尺寸（w/h）
+Object.assign(SZ,{"tile_chance": [364, 344], "crop_cabbage": [307, 249], "lv2_greenhouse": [520, 354], "ev_cold": [231, 203], "ui_coin": [379, 387], "item_remote": [420, 410], "crop_sugarcane": [299, 313], "ev_watermelon": [240, 210], "avatar_fruit": [256, 264], "ev_quarantine": [237, 190], "crop_strawberry": [307, 228], "crop_peanut": [307, 272], "lv1_nethouse": [520, 371], "tile_go": [370, 384], "item_shield": [420, 382], "crop_pineapple": [304, 281], "tile_fate": [319, 403], "pawn_farmer": [223, 420], "ui_podium": [503, 311], "tile_rest": [370, 338], "card_back_item": [284, 382], "crop_poinsettia": [297, 282], "ev_snail": [238, 203], "avatar_farmer": [241, 267], "bg_island": [1536, 1024], "avatar_agent": [256, 268], "tile_item": [366, 374], "ev_coop": [238, 205], "pawn_agent": [240, 420], "card_back_chance": [283, 383], "ev_backtostart": [230, 212], "crop_orchid": [294, 292], "ev_harvest": [235, 203], "crop_banana": [268, 325], "pawn_florist": [218, 420], "crop_tomato": [295, 289], "card_back_fate": [271, 379], "ev_tractor": [246, 210], "ev_wind": [250, 200], "ui_trophy": [356, 420], "ev_subsidy": [236, 203], "avatar_breeder": [243, 269], "item_fert": [409, 420], "ui_dice": [329, 345], "pawn_fruit": [224, 420], "ui_logo": [520, 287], "ev_cert": [239, 200], "ev_wrongpath": [241, 208], "crop_rose": [307, 260], "ev_contest": [239, 203], "crop_chrysanthemum": [307, 276], "tile_tax": [365, 381], "ev_upgrade": [241, 192], "avatar_florist": [233, 263], "crop_mango": [289, 332], "pawn_breeder": [220, 420], "lv0_farmland": [520, 368], "crop_tea": [295, 264], "avatar_doctor": [256, 263], "crop_citrus": [297, 304], "lv3_farm": [520, 352], "ui_gavel": [420, 344], "tile_market": [366, 396], "crop_rice": [297, 273], "pawn_doctor": [214, 420], "tile_typhoon": [353, 420]});
+const X0=345, X1=1190, Y0=300, Y1=805;            // 棋盤四角格子中心（以島嶼圖 1536×1024 為座標）
+const CW=(X1-X0)/7, CH=(Y1-Y0)/6;
+const P=(r,c)=>({x:X0+c*CW,y:Y0+r*CH});
+const board={};
+const tileEls=[];
+const tileEl=i=>tileEls[i];
+let svgRoot=null, gTok=null;
+function S(tag,attrs={},html){ const e=document.createElementNS(SVGNS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(html!=null) e.innerHTML=html; return e; }
+function shade(hex,f){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255; const m=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f))); return '#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join(''); }
+// 依底部中心放一張圖：w 寬度
+function spr(n,x,yb,w,extra=''){ const s=SZ[n]||[1,1], h=w*s[1]/s[0]; return `<image href="${IMG(n)}" x="${x-w/2}" y="${yb-h}" width="${w}" height="${h}" ${extra}/>`; }
+const CROP=['crop_tomato','crop_cabbage','crop_strawberry','crop_rice','crop_tea','crop_sugarcane','crop_peanut','crop_banana','crop_pineapple','crop_mango','crop_citrus','crop_orchid','crop_rose','crop_chrysanthemum','crop_poinsettia'];
+const LANDS=TILES.map((d,i)=>d.t==='land'?i:-1).filter(i=>i>=0);
+const cropOf=i=>CROP[LANDS.indexOf(i)];
+const TILEIMG={go:'tile_go',rest:'tile_rest',market:'tile_market',typhoon:'tile_typhoon',chance:'tile_chance',fate:'tile_fate',item:'tile_item',tax:'tile_tax'};
+const LVIMG=['lv0_farmland','lv1_nethouse','lv2_greenhouse','lv3_farm'];
+const EVIMG=['ev_harvest','ev_subsidy','ev_contest','ev_wind','ev_snail','ev_cold','ev_cert','ev_coop','ev_watermelon','ev_tractor','ev_wrongpath','ev_backtostart','ev_quarantine','ev_upgrade'];
+function avatar(col,n,role){ return `<img src="${IMG('avatar_'+(role||'farmer'))}" alt="" style="width:100%;height:100%;object-fit:cover">`; }
+
+function buildBoard(){
+ const sc=$('#scene'); sc.innerHTML='';
+ svgRoot=S('svg',{viewBox:'0 0 1536 1024',preserveAspectRatio:'xMidYMid meet',id:'world'}); sc.appendChild(svgRoot);
+ svgRoot.innerHTML=`<image href="${IMG('bg_island')}" x="0" y="0" width="1536" height="1024"/>`;
+ // 中央招牌
+ svgRoot.insertAdjacentHTML('beforeend',`<g class="logo">${spr('ui_logo',768,640,330)}<text x="768" y="585" font-size="40" font-weight="900" text-anchor="middle" fill="#fff" stroke="#7a4e2a" stroke-width="8" paint-order="stroke">園藝科大富翁</text></g>`);
+ tileEls.length=0; const gT=S('g'); svgRoot.appendChild(gT); const gL=S('g',{class:'labels'});
+ TILES.forEach((d,i)=>{ const [r,c]=rc(i), p=P(r,c);
+  const g=S('g',{class:'tl','data-i':i}); g.style.transformOrigin=`${p.x}px ${p.y}px`; g.style.transformBox='view-box';
+  const col=d.t==='land'?GRP[d.g].c:'#ffffff';
+  g.innerHTML=`<ellipse class="top" cx="${p.x}" cy="${p.y+CH*.28}" rx="${CW*.52}" ry="${CH*.34}" fill="${col}" fill-opacity="${d.t==='land'?.55:.35}" stroke="${col}" stroke-width="4"/>
+   <g class="deco"></g>`;
+  gL.insertAdjacentHTML('beforeend',`<text x="${p.x}" y="${p.y+CH*.62}" font-size="17" font-weight="900" text-anchor="middle" fill="#2b1d0e" stroke="#fff" stroke-width="5" paint-order="stroke" pointer-events="none">${d.n}</text>`);
+  g.onclick=()=>tileInfo(i); tileEls[i]=g; });
+ // 依高度排序：下方（靠近畫面前方）的格子後畫
+ [...tileEls].sort((a,b)=>P(...rc(+a.dataset.i)).y-P(...rc(+b.dataset.i)).y).forEach(g=>gT.appendChild(g));
+ svgRoot.appendChild(gL); gTok=S('g',{id:'toks'}); svgRoot.appendChild(gTok);
+ setDie(1); $('#bRoll').onclick=roll;
+}
+function flag(p,o,crown){ const col=G.teams[o].color;
+ return `<line x1="${p.x+CW*.42}" y1="${p.y+CH*.3}" x2="${p.x+CW*.42}" y2="${p.y-CH*.55}" stroke="#5c3a1e" stroke-width="3"/><path d="M${p.x+CW*.42} ${p.y-CH*.55} l28 9 l-28 10z" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${p.x+CW*.42+9}" y="${p.y-CH*.55+14}" font-size="11" font-weight="900" fill="#fff">${o+1}</text>${crown?`<text x="${p.x+CW*.42}" y="${p.y-CH*.62}" font-size="22" text-anchor="middle">👑</text>`:''}`; }
+function tileDeco(i){ const d=TILES[i], [r,c]=rc(i), p=P(r,c), yb=p.y+CH*.5, w=CW*((c===0||c===7)&&r>0&&r<6?.98:1.12);
+ if(d.t!=='land') return spr(TILEIMG[d.t],p.x,yb,w);
+ const o=G.owner[i], lv=G.level[i], crop=cropOf(i);
+ if(o==null) return spr(crop,p.x,yb,w)+`<g><rect x="${p.x+CW*.12}" y="${p.y-CH*.72}" width="48" height="22" rx="6" fill="#fff" stroke="${GRP[d.g].c}" stroke-width="3"/><text x="${p.x+CW*.12+24}" y="${p.y-CH*.72+16}" font-size="13" font-weight="900" text-anchor="middle" fill="#495057">$${d.p}</text></g>`;
+ let s=lv===0?spr(crop,p.x,yb,w):spr(LVIMG[lv],p.x,yb,w*1.05)+spr(crop,p.x-CW*.38,yb+4,w*.42);
+ return s+flag(p,o,groupOwner(d.g)===o); }
+function paintTiles(){ TILES.forEach((d,i)=>{ const g=tileEls[i]; g.querySelector('.deco').innerHTML=tileDeco(i);
+ if(d.t==='land'){ const top=g.querySelector('.top'), o=G.owner[i]; top.setAttribute('fill',o==null?GRP[d.g].c:G.teams[o].color); top.setAttribute('stroke',o==null?GRP[d.g].c:G.teams[o].color); top.setAttribute('fill-opacity',o==null?.45:.8); } }); }
+function setDie(n,id='#die'){ const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]; const d=$(id); if(d) d.innerHTML=Array.from({length:9},(_,k)=>`<i class="${P.includes(k)?'on':''}"></i>`).join(''); }
+function fit(){ fitFx(); }
+function drawTeams(){
+ $('#teams').innerHTML=G.teams.map((t,k)=>{ const lands=G.owner.filter(o=>o===k).length; const rate=t.qn?Math.round(t.qo/t.qn*100)+'%':'—';
+  return `<div class="team${k===G.turn&&!G.over?' act':''}${t.out?' out':''}" id="tm${k}" style="--c:${t.color}"><span class="av" style="border-color:${t.color}">${avatar(t.color,k+1,t.role)}<b class="num" style="background:${t.color}">${k+1}</b></span><span class="tn">${esc(t.name)}${t.skip?' 🛌':''}${t.out?'（破產）':''}<span class="inv">${['shield','fert','remote'].map(x=>t.items[x]?`<img class="ii" src="${IMG('item_'+x)}">${t.items[x]>1?t.items[x]:''}`:'').join('')}<span class="hp" title="刪去卡">✂️${t.help}</span></span></span><span class="mo${t.money<0?' neg':''}"><img class="ci" src="${IMG('ui_coin')}">$${t.money}</span><span class="st">${roleOf(t).n}｜🏡 ${lands}　✔ ${rate}　💎 $${assets(k)}</span></div>`; }).join('');
+ $('#rnd').textContent=G.maxRound?`第 ${Math.min(G.round,G.maxRound)} / ${G.maxRound} 回合`:`第 ${G.round} 回合`;
+ $('#qcnt').textContent=`統測題庫 ${G.pool.length} 題`;
+ const t=T(); const w=$('#who'); if(w){ w.innerHTML=G.over?'比賽結束':`輪到 <b style="color:${t.color}">${esc(t.name)}</b>`; }
+}
+function tokEl(k){ let e=document.getElementById('tok'+k); if(!e){ const t=G.teams[k]; e=S('g',{id:'tok'+k,class:'tok'});
+  e.innerHTML=`<ellipse cx="0" cy="2" rx="26" ry="10" fill="#0005"/><ellipse cx="0" cy="0" rx="24" ry="9" fill="none" stroke="${t.color}" stroke-width="5"/><g class="bob">${spr('pawn_'+t.role,0,4,52)}<circle cx="19" cy="-74" r="11" fill="${t.color}" stroke="#fff" stroke-width="3"/><text x="19" y="-69" font-size="13" font-weight="900" fill="#fff" text-anchor="middle">${k+1}</text></g>`;
+  gTok.appendChild(e); } return e; }
+const OFF=[[-.12,-.2],[.12,.2],[-.12,.2],[.12,-.2],[0,0],[.18,0]];
+function tilePos(i,k){ const [r,c]=rc(i); const p=P(r+OFF[k][0],c+OFF[k][1]); return {x:p.x,y:p.y+CH*.15}; }
+function setTok(e,p){ e.style.transform=`translate(${p.x}px,${p.y}px)`; e._p=p; }
+function hop(e,a,b,lift,dur,spin){ e.animate([{transform:`translate(${a.x}px,${a.y}px)`},{transform:`translate(${(a.x+b.x)/2}px,${Math.min(a.y,b.y)-lift}px)${spin?' scale(1.6)':''}`,offset:.5},{transform:`translate(${b.x}px,${b.y}px)`}],{duration:dur,easing:'ease-in-out'}); setTok(e,b); }
+function placeTokens(){ if(!G||!gTok) return; G.teams.forEach((t,k)=>{ const e=tokEl(k); e.style.display=t.out?'none':''; setTok(e,tilePos(t.pos,k)); e.classList.toggle('act',k===G.turn); });
+ [...gTok.children].sort((a,b)=>(a._p?.y||0)-(b._p?.y||0)).forEach(e=>gTok.appendChild(e)); }
+function refresh(){ paintTiles(); drawTeams(); placeTokens(); drawLog(); syncMods(); }
+function introAnim(){ tileEls.forEach((g,k)=>g.animate([{transform:'translateY(-300px)',opacity:0},{transform:'translateY(12px)',opacity:1,offset:.8},{transform:'none',opacity:1}],{duration:600,delay:k*45,easing:'ease-in',fill:'backwards'}));
+ G.teams.forEach((t,k)=>{ const e=tokEl(k), p=e._p; e.animate([{transform:`translate(${p.x}px,${p.y-500}px)`,opacity:0},{transform:`translate(${p.x}px,${p.y}px)`,opacity:1,offset:.75},{transform:`translate(${p.x}px,${p.y-30}px)`,offset:.88},{transform:`translate(${p.x}px,${p.y}px)`,opacity:1}],{duration:800,delay:1300+k*200,easing:'ease-in',fill:'backwards'}); setTimeout(()=>sfx('land'),1900+k*200); }); }
+
+/* ---------- 對話框 ---------- */
+const ov=$('#ov'), md=$('#md');
+function show(html,color){ md.innerHTML=html; if(color) md.style.setProperty('--c',color); if(!ov.classList.contains('on')){ ov.classList.add('on'); md.animate([{transform:'scale(.6) translateY(40px)',opacity:0},{transform:'scale(1.03)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:380,easing:'ease-out'}); } }
+function hide(){ ov.classList.remove('on'); }
+function buttons(list){ return new Promise(res=>{ const box=document.createElement('div'); box.className='acts'; list.forEach(b=>{ const x=document.createElement('button'); x.className='ab '+(b.cls||''); x.innerHTML=b.t; x.disabled=!!b.dis; x.onclick=()=>{ sfx('click'); res(b.v); }; box.appendChild(x); }); md.appendChild(box); box.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:300}); }); }
+const EI=e=>String(e).startsWith('img:')?`<img class="eimg" src="${IMG(e.slice(4))}">`:e;
+async function message(e,title,body,btn='繼續',color){ show(`<div class="big"><div class="e">${EI(e)}</div><h2>${title}</h2><p>${body}</p></div>`,color); return buttons([{t:btn,cls:'pri',v:1}]); }
+
+/* ---------- 出題 ---------- */
+function drawQ(lv){
+ const mk=l=>{ const a=G.pool.filter(x=>BANK[x].d===l); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+ const order=[lv,lv===1?2:lv===3?2:1,lv===1?3:lv===3?1:3];
+ for(const l of order){ if(!G.bags[l]||!G.bags[l].length) G.bags[l]=mk(l); if(G.bags[l].length) return BANK[G.bags[l].pop()]; }
+ return BANK[G.pool[0]]; }
+function ask(purpose,lv=2){ return new Promise(res=>{
+ const t=T(), q=drawQ(lv);
+ show(`<span class="purpose">${esc(t.name)}｜${purpose}</span><span class="badge">${esc(q.src)}</span><span class="badge" style="background:#e7f5ff;border-color:#4dabf7;color:#1864ab">${CHN[q.ch]?.split(' ')[0]||''}</span><span class="badge" style="background:#fff0f6;border-color:#f06595;color:#a61e4d">${'★'.repeat(q.d)}${'☆'.repeat(3-q.d)} ${DNAME[q.d]}</span>
+  <div class="qt">${esc(q.q)}</div><div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}"><b>${'ABCD'[k]}</b><span>${esc(o)}</span></button>`).join('')}</div>
+  <div class="helps" id="helps"><span>✂️ 刪去卡剩 <b id="hcnt">${t.help}</b> 張：</span><button class="hb2" id="h50">✂️ 刪去兩個錯誤選項</button></div>
+  ${G.time?'<div class="tbar"><i id="tb"></i></div>':''}<div class="fb" id="fb"></div>`,t.color);
+ let done=false, tm=null, paused=0, pauseAt=0, used50=false;
+ const syncHelp=()=>{ $('#hcnt').textContent=t.help; $('#h50').disabled=done||t.help<=0||used50; drawTeams(); };
+ const finish=k=>{ if(done||pauseAt) return; done=true; clearInterval(tm); const ok=k===q.a; t.qn++; if(ok) t.qo++;
+  md.querySelectorAll('.opt').forEach((b,j)=>{ b.disabled=true; if(j===q.a) b.classList.add('ok'); else if(j===k) b.classList.add('bad'); });
+  $('#helps').style.display='none';
+  const fb=$('#fb'); fb.className='fb '+(ok?'ok':'bad'); fb.innerHTML=`<div class="fbh"><span class="ic">${ok?'✓':'✕'}</span>${ok?'答對了！':(k<0?'時間到！':'答錯了！')}<span style="font-size:.55em;color:#5c4a2e;margin-left:auto">正確答案 ${'ABCD'[q.a]}</span></div><p>${esc(q.why)}</p>`;
+  fb.animate([{transform:'scale(.8)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:350});
+  sfx(ok?'ok':'bad'); if(ok){ const r=rect(fb); burst(r.x,r.y-20,40); } else md.animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'none'}],{duration:300});
+  drawTeams(); setTimeout(()=>fb.scrollIntoView({block:'nearest',behavior:'smooth'}),100); res(ok); };
+ md.querySelectorAll('.opt').forEach(b=>b.onclick=()=>finish(+b.dataset.k));
+ $('#h50').onclick=()=>{ if(t.help<=0||done||used50) return; t.help--; used50=true; sfx('card'); const wrong=[0,1,2,3].filter(x=>x!==q.a).sort(()=>Math.random()-.5).slice(0,2);
+  wrong.forEach(x=>{ const b=md.querySelector(`.opt[data-k="${x}"]`); b.disabled=true; b.classList.add('cut'); const r=rect(b); burst(r.x,r.y,14,['#adb5bd','#fff'],5); }); logMsg(`${tname(t)} 使用刪去卡：刪去兩個錯誤選項`); syncHelp(); };
+ syncHelp();
+ if(G.time){ const t0=Date.now(), L=G.time*1000; tm=setInterval(()=>{ if(pauseAt) return; const left=L-(Date.now()-t0-paused); const b=$('#tb'); if(b) b.style.width=Math.max(0,left/L*100)+'%'; if(left<5000&&Math.floor(left/1000)!==Math.floor((left+100)/1000)) sfx('tick'); if(left<=0) finish(-1); },100); }
+}); }
+
+/* ---------- 金錢 ---------- */
+function teamPt(k){ return rect(document.getElementById('tm'+k)); }
+function tilePt(i){ return rect(tileEl(i).querySelector('.top')); }
+async function money(k,delta,from){ const t=G.teams[k]; const to=teamPt(k);
+ if(from&&delta>0) await coins(from,to,Math.min(10,Math.max(3,Math.round(delta/50))));
+ if(from&&delta<0) await coins(to,from,Math.min(10,Math.max(3,Math.round(-delta/50))));
+ const a=t.money; t.money+=delta; const el=document.querySelector(`#tm${k} .mo`); const t0=performance.now();
+ const st=now=>{ const p=Math.min(1,(now-t0)/600); const v=Math.round(a+(t.money-a)*p); if(el){ el.textContent='$'+v; el.classList.toggle('neg',v<0); } if(p<1) requestAnimationFrame(st); else drawTeams(); }; requestAnimationFrame(st);
+ const p=teamPt(k); floatAt(p.x,p.y-10,(delta>0?'+':'−')+'$'+Math.abs(delta),delta>0?'#2b8a3e':'#c92a2a');
+ if(!from) sfx(delta>0?'coin':'pay');
+ await sleep(650);
+}
+async function transfer(from,to,amt){ const a=teamPt(from), b=teamPt(to); sfx('pay'); await coins(a,b,Math.min(12,Math.max(4,Math.round(amt/40))));
+ G.teams[from].money-=amt; G.teams[to].money+=amt; drawTeams(); floatAt(a.x,a.y,'−$'+amt,'#c92a2a'); floatAt(b.x,b.y,'+$'+amt,'#2b8a3e'); await sleep(700); }
+
+/* ---------- 回合流程 ---------- */
+let busy=false;
+function setMsg(h){ const m=$('#msg'); if(m) m.innerHTML=h; }
+function canRoll(on){ const b=$('#bRoll'); if(b) b.disabled=!on; }
+async function roll(){
+ if(busy||G.over) return; busy=true; canRoll(false); ac(); bgmStart();
+ const tt=T(); let pick=0;
+ if(tt.items.remote>0){ show(`<div class="big"><div class="e">🎮</div><h2>要使用遙控骰子嗎？</h2><p>選一個點數，就會直接走那麼多格。</p></div>`,tt.color);
+  pick=await buttons(Array.from({length:6*(G.dice||1)},(_,i)=>i+1).filter(n=>n>=(G.dice||1)).map(n=>({t:`${n} 點`,cls:'pri',v:n})).concat([{t:'不用，正常擲骰',v:0}])); hide();
+  if(pick){ tt.items.remote--; logMsg(`${tname(tt)} 使用遙控骰子，選了 ${pick} 點`); drawTeams(); } }
+ sfx('dice');
+ const nd=G.dice||1, dies=nd===2?['#die','#die2']:['#die'];
+ dies.forEach((id,j)=>$(id).animate([{transform:'rotate(0) scale(1)'},{transform:`rotate(${j?-200:200}deg) scale(1.25) translateY(-20px)`},{transform:`rotate(${j?-400:400}deg) scale(1.1)`},{transform:`rotate(${j?-720:720}deg) scale(1)`}],{duration:900,easing:'ease-out'}));
+ const iv=setInterval(()=>dies.forEach(id=>setDie(1+Math.floor(Math.random()*6),id)),70); await sleep(900); clearInterval(iv);
+ let vals;
+ if(pick){ if(nd===2){ const lo=Math.max(1,pick-6), hi=Math.min(6,pick-1), x=lo+Math.floor(Math.random()*(hi-lo+1)); vals=[x,pick-x]; } else vals=[pick]; }
+ else vals=dies.map(()=>1+Math.floor(Math.random()*6));
+ const n=vals.reduce((a,b)=>a+b,0); const die=$('#die');
+ dies.forEach((id,j)=>{ setDie(vals[j],id); $(id).animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'}); }); sfx('land');
+ const r=rect(die); burst(r.x,r.y,18,['#fff','#ffd43b']);
+ setMsg(nd===2?`擲出 ${vals[0]} ＋ ${vals[1]} ＝ <b style="font-size:1.4em;color:#e8590c">${n}</b> 點！${vals[0]===vals[1]?' 🎉 雙骰同點！':''}`:`擲出 <b style="font-size:1.4em;color:#e8590c">${n}</b> 點！`); await sleep(500);
+ await move(n); await landOn(); await endTurn();
+}
+async function move(n){ const k=G.turn, t=T(), e=tokEl(k), dir=n>0?1:-1;
+ for(let s=0;s<Math.abs(n);s++){ const a=tilePos(t.pos,k); t.pos=(t.pos+dir+NT)%NT; const b=tilePos(t.pos,k);
+  hop(e,a,b,40,260); sfx('step',s); await sleep(270);
+  if(t.pos===0&&dir>0){ logMsg(`${tname(t)} 經過起點，領 $200`); await money(k,200,tilePt(0)); await harvest(k); } }
+ const tp=tilePt(t.pos); burst(tp.x,tp.y,12,[t.color,'#fff']); sfx('land');
+ tileEl(t.pos).classList.add('hl'); await sleep(250); }
+async function harvest(k){ const t=G.teams[k]; const L=G.owner.map((o,i)=>o===k?i:-1).filter(i=>i>=0); if(!L.length) return;
+ const mul=t.role==='farmer'?2:1; let sum=0; sfx('up');
+ for(const i of L){ const v=HARV[G.level[i]]*mul; sum+=v; const p=tilePt(i); floatAt(p.x,p.y-30,`${TILES[i].e} +$${v}`,'#2b8a3e'); burst(p.x,p.y,16,['#ffd43b','#69db7c','#fff'],5); tileEl(i).animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:400}); await sleep(160); }
+ logMsg(`${tname(t)} 作物收成 ${L.length} 塊地，共 $${sum}${mul>1?'（農夫加倍）':''}`); await money(k,sum); }
+async function jump(to){ const k=G.turn,t=T(),e=tokEl(k),a=tilePos(t.pos,k); t.pos=to; const b=tilePos(to,k);
+ hop(e,a,b,260,1000,true); await sleep(1000); sfx('land'); }
+function clearHL(){ document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl')); }
+
+async function landOn(){
+ const k=G.turn, t=T(), i=t.pos, d=TILES[i];
+ if(d.t==='land'){
+  const o=G.owner[i], lvQ=GDIFF[d.g];
+  if(o==null){
+   const pr=buyPrice(k,i);
+   const ok=await ask(`答對才能購買「${d.e} ${d.n}」（$${pr}${pr<d.p?'，角色折扣':''}）`,lvQ);
+   if(ok){ const v=await buttons([{t:`💰 購買 ${d.n}（$${pr}）`,cls:'pri',v:1,dis:t.money<pr},{t:'先不要',v:0}]);
+    if(v){ hide(); await money(k,-pr,tilePt(i)); await gainLand(k,i,'買下了！'); logMsg(`${tname(t)} 答對，買下 ${d.e}${d.n}`); }
+    else { hide(); logMsg(`${tname(t)} 答對，但沒有買 ${d.n}`); } }
+   else { await buttons([{t:'失去這次購買資格',v:1}]); hide(); logMsg(`${tname(t)} 答錯，不能買 ${d.n}`); }
+  } else if(o===k){
+   const lv=G.level[i];
+   if(lv>=3){ await message('🏰',`${d.n} 已經是觀光農場`,'土地已升到最高級，好好休息一下！','繼續',t.color); hide(); return; }
+   const c=upPrice(k,i,lv+1), base=upCost(i,lv+1);
+   const note=c<base?`，原價 $${base}${t.items.fert>0?'・有機肥半價':''}${(t.role==='breeder'||(t.role==='florist'&&d.g===3))?'・角色 8 折':''}`:'';
+   let ok;
+   if(lv+1===3){ ok=await ask(`升級觀光農場要連續答對 2 題！第 1 / 2 題（$${c}${note}）`,3);
+    if(ok){ await buttons([{t:'答對了！挑戰第 2 題 →',cls:'pri',v:1}]); ok=await ask(`升級觀光農場：第 2 / 2 題`,3); } }
+   else ok=await ask(`答對才能把「${d.n}」升級為${LV[lv+1].e}${LV[lv+1].n}（$${c}${note}）`,lvQ);
+   if(ok){ const v=await buttons([{t:`🔨 升級為${LV[lv+1].n}（$${c}）`,cls:'pri',v:1,dis:t.money<c},{t:'先不要',v:0}]);
+    if(v){ hide(); if(t.items.fert>0){ t.items.fert--; logMsg(`${tname(t)} 用了有機肥，升級半價`); } await money(k,-c,tilePt(i)); await upgradeAnim(k,i); logMsg(`${tname(t)} 把 ${d.n} 升級為${LV[G.level[i]].n}`); }
+    else hide(); }
+   else { await buttons([{t:'這次不能升級',v:1}]); hide(); }
+  } else {
+   const ow=G.teams[o], gb=groupOwner(d.g)===o, full0=rentEff(i), full=r10(full0*(ow.role==='fruit'?1.2:1));
+   const ok=await ask(`來到 ${esc(ow.name)} 的「${d.n}」：答對過路費打 7 折（全額 $${full}${gb?'，全區加成 ×2':''}${ow.role==='fruit'?'，果農 +20%':''}${G.boost?'，⚡加速 ×2':''}）`,lvQ);
+   const amt=ok?r10(full*.7):full;
+   await buttons([{t:`付給 ${esc(ow.name)} $${amt}${ok?'（7 折）':''}`,cls:ok?'pri':'red',v:1}]); hide();
+   await transfer(k,o,amt); logMsg(`${tname(t)} 付給 ${tname(ow)} 過路費 $${amt}${gb?'（全區加成）':''}${G.boost?'（加速）':''}`);
+  }
+  return;
+ }
+ if(d.t==='item'){ await drawItem(); return; }
+ if(d.t==='go'){ await message('img:tile_go','回到起點','已經領過 $200，繼續加油！','繼續',t.color); hide(); return; }
+ if(d.t==='rest'){ await message('img:tile_rest','休耕地參觀','只是路過，順便看看休耕的田。','繼續',t.color); hide(); return; }
+ if(d.t==='market'){ await message('img:tile_market','農夫市集','擺攤賣自家農產品，賺進 $150！','收下 $150',t.color); hide(); await money(k,150,tilePt(i)); logMsg(`${tname(t)} 在農夫市集賺 $150`); return; }
+ if(d.t==='tax'){ await message('img:tile_tax','農藥肥料費','購買肥料與防治資材，罰款 $500。','付 $500',t.color); hide(); await money(k,-500,tilePt(i)); logMsg(`${tname(t)} 付農藥肥料費 $500`); return; }
+ if(d.t==='typhoon'){ sfx('wind'); const bw=$('#scene'); bw.animate([{transform:'rotate(0)'},{transform:'rotate(1.5deg)'},{transform:'rotate(-1.5deg)'},{transform:'rotate(0)'}],{duration:400,iterations:3});
+  if(t.items.shield>0){ t.items.shield--; drawTeams(); await message('img:item_shield','防颱網擋住了！','颱風來襲，但你事先架好防颱網，平安無事。（防颱網用掉 1 個）','太好了！',t.color); hide(); logMsg(`${tname(t)} 用防颱網擋住颱風`); return; }
+  await message('img:tile_typhoon','颱風來襲！','強風把你吹到休耕地，停留一回合。','被吹走了…',t.color); hide(); await jump(REST); t.skip=1; drawTeams(); logMsg(`${tname(t)} 被颱風吹到休耕地，停一回`); return; }
+ if(d.t==='chance'||d.t==='fate') await drawCard(d.t);
+}
+
+const CARDS=[
+ {e:'🌾',t:'作物大豐收！',d:'今年風調雨順，獲得 $200。',f:k=>money(k,200)},
+ {e:'📜',t:'申請到青年農民補助',d:'獲得 $150。',f:k=>money(k,150)},
+ {e:'🏅',t:'園藝技藝競賽得獎',d:'獲得獎金 $300。',f:k=>money(k,300)},
+ {e:'💨',t:'強風吹壞網室',neg:1,d:'修繕罰款 $500。',f:k=>money(k,-500)},
+ {e:'🐌',t:'福壽螺入侵水田',neg:1,d:'防治罰款 $500。',f:k=>money(k,-500)},
+ {e:'❄️',t:'寒流來襲',neg:1,d:'每塊土地付防寒費 $100。',f:k=>{ const n=G.owner.filter(o=>o===k).length; return n?money(k,-100*n):message('❄️','還沒有土地','不用付防寒費！'); }},
+ {e:'✅',t:'產銷履歷驗證通過',d:'每塊土地加收 $40。',f:k=>{ const n=G.owner.filter(o=>o===k).length; return n?money(k,40*n):message('✅','還沒有土地','下次記得買地！'); }},
+ {e:'🤝',t:'產銷班共同運銷',d:'向每一組各收 $50。',f:async k=>{ for(let j=0;j<G.teams.length;j++) if(j!==k&&!G.teams[j].out) await transfer(j,k,50); }},
+ {e:'🍉',t:'請大家吃自己種的西瓜',d:'付給每一組各 $100。',f:async k=>{ for(let j=0;j<G.teams.length;j++) if(j!==k&&!G.teams[j].out) await transfer(k,j,100); }},
+ {e:'🚜',t:'搭上農用搬運車',d:'前進 3 格。',f:async k=>{ await move(3); await landOn(); }},
+ {e:'🥾',t:'走錯田埂',d:'後退 2 格。',f:async k=>{ await move(-2); await landOn(); }},
+ {e:'🚩',t:'回到起點',d:'直接回到起點，領 $200。',f:async k=>{ await jump(0); await money(k,200,tilePt(0)); }},
+ {e:'🔍',t:'病蟲害檢疫',neg:1,d:'到休耕地停一回合。',f:async k=>{ await jump(REST); G.teams[k].skip=1; drawTeams(); }},
+ {e:'🛠️',t:'免費升級券',d:'你最便宜的一塊地免費升一級；沒有土地就領 $100。',f:async k=>{ const L=G.owner.map((o,i)=>o===k&&G.level[i]<3?i:-1).filter(i=>i>=0).sort((a,b)=>TILES[a].p-TILES[b].p); if(!L.length) return money(k,100); const i=L[0]; G.level[i]++; paintTiles(); const p=tilePt(i); burst(p.x,p.y,50); sfx('up'); floatAt(p.x,p.y-20,`升級 ${LV[G.level[i]].n}`); await sleep(800); }},
+];
+async function drawCard(kind){
+ const k=G.turn, t=T(), c=CARDS[Math.floor(Math.random()*CARDS.length)], col=kind==='chance'?'#f59f00':'#7048e8';
+ show(`<div class="card3d" id="c3"><div class="in"><div class="f" style="background:url(img/${kind==='chance'?'card_back_chance':'card_back_fate'}.webp) center/cover"></div><div class="b"><img class="cimg" src="img/${EVIMG[CARDS.indexOf(c)]}.webp">${c.t}<div style="font-size:.8em;color:#7a5b2e;margin-top:6px">${c.d}</div></div></div></div>`,t.color);
+ sfx('card'); await sleep(500); $('#c3').classList.add('flip'); await sleep(800); const r=rect($('#c3')); burst(r.x,r.y,30,[col,'#fff','#ffd43b']);
+ await buttons([{t:'好！',cls:'pri',v:1}]); hide(); logMsg(`${tname(t)} 抽到「${c.t}」`);
+ if(c.neg&&t.role==='doctor'){ await message('img:avatar_doctor','植物醫生出動！','專業診斷與防治，這張負面事件卡對你沒有影響。','讚！',t.color); hide(); logMsg(`${tname(t)} 是植物醫生，不受影響`); return; }
+ await c.f(k); if(ov.classList.contains('on')) hide();
+}
+
+async function gainLand(k,i,txt){ const t=G.teams[k]; const before=groupOwner(TILES[i].g); G.owner[i]=k; G.level[i]=0; paintTiles(); drawTeams();
+ const e=tileEl(i); e.animate([{transform:'scale(1)'},{transform:'scale(1.25) rotate(-4deg)'},{transform:'scale(1)'}],{duration:500}); const p=tilePt(i); burst(p.x,p.y,50,[t.color,'#ffd43b','#fff']); sfx('buy'); floatAt(p.x,p.y-20,txt,t.color); await sleep(600);
+ const g=TILES[i].g; if(before==null&&groupOwner(g)===k){ sfx('fan'); TILES.forEach((d,j)=>{ if(d.t==='land'&&d.g===g){ const q=tilePt(j); burst(q.x,q.y,40,['#ffd43b','#fff',t.color],8); tileEl(j).animate([{transform:'translateY(0)'},{transform:'translateY(-30px)'},{transform:'translateY(0)'}],{duration:600,delay:j*20}); } });
+  await message('👑',`${esc(t.name)} 買齊整個${GRP[g].n}！`,`${GRP[g].n}所有土地的過路費變成 2 倍！`,'太強了！',t.color); hide(); logMsg(`${tname(t)} 買齊${GRP[g].n}，過路費 ×2`); } }
+async function upgradeAnim(k,i){ const t=G.teams[k]; G.level[i]++; paintTiles(); drawTeams(); const e=tileEl(i);
+ e.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.3)',filter:'brightness(1.6)'},{transform:'scale(1)',filter:'brightness(1)'}],{duration:600}); const p=tilePt(i); burst(p.x,p.y,60,['#ffd43b','#fff',t.color],9); sfx('up'); floatAt(p.x,p.y-20,`升級 ${LV[G.level[i]].e}${LV[G.level[i]].n}`,t.color);
+ if(G.level[i]===3){ setTimeout(()=>{ for(let n=0;n<4;n++) setTimeout(()=>{ burst(p.x+(Math.random()*160-80),p.y-80-Math.random()*60,40,['#ff6b6b','#ffd43b','#74c0fc','#fff'],7); sfx('coin'); },n*250); },300); }
+ await sleep(900); }
+async function auction(i,seller,start,forced){
+ const d=TILES[i], lv=G.level[i], bidders=G.teams.map((t,k)=>k).filter(k=>k!==seller&&!G.teams[k].out); if(!bidders.length) return;
+ const st=G.teams[seller]; let bid=0, who=null, left=10, iv=null, resolve;
+ const done=new Promise(r=>resolve=r);
+ const draw=()=>{ const next=who==null?start:bid+10;
+  md.innerHTML=`<div class="big"><div class="e"><img class="eimg" src="img/ui_gavel.webp"></div><h2>拍賣會：${d.e} ${d.n}（${LV[lv].n}）</h2><p>${forced?`<b style="color:#c92a2a">⚠️ 強制拍賣</b>：<b style="color:${st.color}">${esc(st.name)}</b> 現金不足，土地必須拍賣！`:`<b style="color:${st.color}">${esc(st.name)}</b> 提出拍賣，其他組加價競標！`}起標價 <b>$${start}</b>（參考價值 $${landValue(i,lv)}）</p></div>
+   <div class="auc"><div class="ab1">目前最高價</div><div class="ab2">${who==null?'尚無人出價':`$${bid}`}</div><div class="ab3">${who==null?'':`<b style="color:${G.teams[who].color}">${esc(G.teams[who].name)}</b> 領先`}</div><div class="cd"><i style="width:${left*10}%"></i></div><div class="ab4">${who==null?`${left} 秒內沒人出價就流標`:left>6?`倒數 ${left} 秒`:left>3?'一次…':left>0?'兩次…':''}</div></div>
+   <div class="bids">${bidders.map(k=>{ const t=G.teams[k]; const v50=who==null?start+50:bid+50; return `<div class="bd" style="--c:${t.color}"><span>${roleOf(t).e} ${esc(t.name)}<small>$${t.money}</small></span><button data-k="${k}" data-v="${next}" ${t.money<next||who===k?'disabled':''}>${who==null?`出價 $${start}`:'+$10'}</button><button data-k="${k}" data-v="${v50}" ${t.money<v50||who===k?'disabled':''}>+$50</button></div>`; }).join('')}</div>
+   <div class="acts"><button class="ab pri" id="aDone" ${who==null?'disabled':''}>🔨 落槌成交</button><button class="ab" id="aCancel">${forced?'沒人要買（流標）':'取消拍賣'}</button></div>`;
+  md.querySelectorAll('.bd button').forEach(b=>b.onclick=()=>{ bid=+b.dataset.v; who=+b.dataset.k; left=10; sfx('coin'); draw(); const r=rect(b); burst(r.x,r.y,14,[G.teams[who].color,'#ffd43b']); });
+  $('#aDone').onclick=()=>finish(); $('#aCancel').onclick=()=>{ who=null; finish(); }; };
+ const finish=()=>{ clearInterval(iv); resolve(); };
+ show('',st.color); draw(); sfx('card');
+ iv=setInterval(()=>{ left--; if(left<=3&&left>0) sfx('tick'); if(left<=0){ finish(); return; } draw(); },1000);
+ await done;
+ if(who==null){ if(forced) return false; md.innerHTML=`<div class="big"><div class="e">🍂</div><h2>流標</h2><p>${d.n} 沒有成交，仍然屬於 ${esc(st.name)}。</p></div>`; await buttons([{t:'繼續',cls:'pri',v:1}]); hide(); logMsg(`${tname(st)} 拍賣 ${d.n} 流標`); return false; }
+ const w=G.teams[who];
+ md.innerHTML=`<div class="big"><div class="e"><img class="eimg" src="img/ui_gavel.webp"></div><h2>成交！</h2><p><b style="color:${w.color}">${esc(w.name)}</b> 以 <b>$${bid}</b> 標下 ${esc(st.name)} 的 ${d.e}${d.n}</p></div>`; sfx('slam'); md.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:300});
+ await buttons([{t:'好！',cls:'pri',v:1}]); hide(); await transfer(who,seller,bid);
+ const before=groupOwner(d.g); G.owner[i]=who; G.level[i]=lv; paintTiles(); drawTeams();
+ const p=tilePt(i); burst(p.x,p.y,50,[w.color,'#fff','#ffd43b']); sfx('buy'); floatAt(p.x,p.y-20,'標下了！',w.color); await sleep(600);
+ logMsg(`${tname(w)} 以 $${bid} 標下 ${tname(st)} 的 ${d.n}`);
+ if(groupOwner(d.g)===who&&before!==who){ await message('👑',`${esc(w.name)} 買齊整個${GRP[d.g].n}！`,`${GRP[d.g].n}所有土地的過路費變成 2 倍！`,'太強了！',w.color); hide(); }  return true; }
+async function sellAuction(){
+ if(!G||G.over||busy) return; busy=true; canRoll(false);
+ const alive=G.teams.map((t,k)=>k).filter(k=>!G.teams[k].out);
+ let seller=alive.find(k=>G.owner.includes(k)); if(seller==null||alive.length<2){ await message('🔨','還沒有土地可以拍賣','等有組買到土地再來拍賣吧！','關閉'); hide(); busy=false; canRoll(true); return; }
+ let land=null, start=0;
+ const draw=()=>{ const lands=G.owner.map((o,i)=>o===seller?i:-1).filter(i=>i>=0); if(!lands.includes(land)){ land=lands[0]; start=r10(landValue(land,G.level[land])*.8); }
+  md.innerHTML=`<div class="big"><div class="e"><img class="eimg" src="img/ui_gavel.webp"></div><h2>提出拍賣</h2><p>擁有土地的組可以把土地拿出來拍賣，由其他組加價競標，價高者得。</p></div>
+   <div class="trow"><label>拍賣組</label><div class="seg">${alive.filter(k=>G.owner.includes(k)).map(k=>`<button data-s="${k}" class="${k===seller?'on':''}" style="color:${G.teams[k].color}">${esc(G.teams[k].name)}</button>`).join('')}</div></div>
+   <div class="trow"><label>土地</label><div class="seg">${lands.map(i=>`<button data-l="${i}" class="${i===land?'on':''}">${TILES[i].e} ${TILES[i].n}（${LV[G.level[i]].n}）</button>`).join('')}</div></div>
+   <div class="trow"><label>起標價</label><input id="aStart" type="number" min="10" step="10" value="${start}" style="width:140px;font:inherit;font-size:22px;font-weight:900;padding:6px 10px;border:3px solid #d9c79b;border-radius:10px"><span style="color:#7a5b2e">參考價值 $${landValue(land,G.level[land])}</span></div>`;
+  md.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ seller=+b.dataset.s; land=null; sfx('click'); draw(); });
+  md.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ land=+b.dataset.l; start=r10(landValue(land,G.level[land])*.8); sfx('click'); draw(); });
+  $('#aStart').oninput=e=>{ start=Math.max(10,r10(+e.target.value||10)); };
+  const box=document.createElement('div'); box.className='acts'; box.innerHTML=`<button class="ab pri" id="sGo">🔨 開始拍賣</button><button class="ab" id="sNo">取消</button>`; md.appendChild(box);
+  $('#sGo').onclick=async()=>{ await auction(land,seller,start); save(); busy=false; canRoll(true); };
+  $('#sNo').onclick=()=>{ hide(); busy=false; canRoll(true); }; };
+ show('',G.teams[seller].color); draw(); }
+async function drawItem(){
+ const k=G.turn, t=T(), keys=Object.keys(ITEMS), key=keys[Math.floor(Math.random()*keys.length)], it=ITEMS[key];
+ show(`<div class="card3d" id="c3"><div class="in"><div class="f" style="background:url(img/card_back_item.webp) center/cover"></div><div class="b"><img class="cimg" src="img/item_${key}.webp" style="object-fit:contain">${it.n}<div style="font-size:.8em;color:#7a5b2e;margin-top:6px">${it.d}</div></div></div></div>`,t.color);
+ sfx('card'); await sleep(500); $('#c3').classList.add('flip'); await sleep(800); const r=rect($('#c3')); burst(r.x,r.y,40,['#e64980','#fff','#ffd43b']); sfx('buy');
+ await buttons([{t:'收下道具',cls:'pri',v:1}]); hide(); t.items[key]=(t.items[key]||0)+1; drawTeams(); const p=teamPt(k); floatAt(p.x,p.y-20,`${it.e} ${it.n} +1`,'#a61e4d'); logMsg(`${tname(t)} 獲得道具「${it.n}」`); }
+async function trade(){
+ if(!G||G.over||busy) return; busy=true; canRoll(false);
+ const alive=G.teams.map((t,k)=>k).filter(k=>!G.teams[k].out);
+ let seller=alive.find(k=>G.owner.includes(k)); if(seller==null){ await message('🤝','還沒有人有土地','等有組買到土地再來交易吧！','關閉'); hide(); busy=false; canRoll(true); return; }
+ let land=null, buyer=null, price=0;
+ const draw=()=>{ const lands=G.owner.map((o,i)=>o===seller?i:-1).filter(i=>i>=0); if(!lands.includes(land)){ land=lands[0]; price=landValue(land,G.level[land]); }
+  const buyers=alive.filter(k=>k!==seller); if(!buyers.includes(buyer)) buyer=buyers[0];
+  md.innerHTML=`<div class="big"><div class="e">🤝</div><h2>土地交易所</h2><p>兩組談好價錢後，由老師在這裡完成交易。</p></div>
+   <div class="trow"><label>賣方</label><div class="seg">${alive.filter(k=>G.owner.includes(k)).map(k=>`<button data-s="${k}" class="${k===seller?'on':''}" style="color:${G.teams[k].color}">${esc(G.teams[k].name)}</button>`).join('')}</div></div>
+   <div class="trow"><label>土地</label><div class="seg">${lands.map(i=>`<button data-l="${i}" class="${i===land?'on':''}">${TILES[i].e} ${TILES[i].n}（${LV[G.level[i]].n}）</button>`).join('')}</div></div>
+   <div class="trow"><label>買方</label><div class="seg">${buyers.map(k=>`<button data-b="${k}" class="${k===buyer?'on':''}" style="color:${G.teams[k].color}">${esc(G.teams[k].name)}（$${G.teams[k].money}）</button>`).join('')}</div></div>
+   <div class="trow"><label>成交價</label><input id="tPrice" type="number" min="0" step="10" value="${price}" style="width:140px;font:inherit;font-size:22px;font-weight:900;padding:6px 10px;border:3px solid #d9c79b;border-radius:10px"><span style="color:#7a5b2e">參考價值 $${landValue(land,G.level[land])}</span></div>`;
+  md.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ seller=+b.dataset.s; land=null; sfx('click'); draw(); });
+  md.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ land=+b.dataset.l; price=landValue(land,G.level[land]); sfx('click'); draw(); });
+  md.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ buyer=+b.dataset.b; sfx('click'); draw(); });
+  $('#tPrice').oninput=e=>{ price=Math.max(0,Math.round(+e.target.value||0)); };
+  const box=document.createElement('div'); box.className='acts'; box.innerHTML=`<button class="ab pri" id="tOk">✅ 完成交易</button><button class="ab" id="tNo">取消</button>`; md.appendChild(box);
+  $('#tOk').onclick=async()=>{ if(G.teams[buyer].money<price){ $('#tPrice').animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300}); sfx('bad'); return; }
+   hide(); const lv=G.level[land]; await transfer(buyer,seller,price); const before=groupOwner(TILES[land].g); G.owner[land]=buyer; G.level[land]=lv; paintTiles(); drawTeams();
+   const p=tilePt(land); burst(p.x,p.y,50,[G.teams[buyer].color,'#fff','#ffd43b']); sfx('buy'); floatAt(p.x,p.y-20,'易主！',G.teams[buyer].color);
+   logMsg(`${tname(G.teams[seller])} 以 $${price} 把 ${TILES[land].n} 賣給 ${tname(G.teams[buyer])}`);
+   const g=TILES[land].g; if(groupOwner(g)===buyer&&before!==buyer){ await message('👑',`${esc(G.teams[buyer].name)} 買齊整個${GRP[g].n}！`,'過路費變成 2 倍！','太強了！',G.teams[buyer].color); hide(); }
+   save(); busy=false; canRoll(true); };
+  $('#tNo').onclick=()=>{ hide(); busy=false; canRoll(true); }; };
+ show('',T().color); draw(); }
+async function forcedSale(k){
+ const t=G.teams[k];
+ while(t.money<0&&G.owner.includes(k)){
+  const lands=G.owner.map((o,i)=>o===k?i:-1).filter(i=>i>=0);
+  sfx('bad'); document.getElementById('tm'+k)?.animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'none'}],{duration:300,iterations:2});
+  show(`<div class="big"><div class="e">⚠️</div><h2>${esc(t.name)} 現金不足！</h2><p>現金 <b style="color:#c92a2a">$${t.money}</b>，不夠繳清欠款。<br>必須<b>強制拍賣</b>一塊土地，請選擇要拍賣哪一塊：</p></div>`,t.color);
+  const i=await buttons(lands.map(i=>({t:`${TILES[i].e} ${TILES[i].n}（${LV[G.level[i]].n}，價值 $${landValue(i,G.level[i])}）`,cls:'red',v:i})));
+  const start=r10(landValue(i,G.level[i])*.5); logMsg(`${tname(t)} 現金不足，強制拍賣 ${TILES[i].n}`);
+  const sold=await auction(i,k,start,true);
+  if(!sold){ const v=r10(landValue(i,G.level[i])*.5);
+   md.innerHTML=`<div class="big"><div class="e">🏦</div><h2>沒人出價，由農會收購</h2><p>${TILES[i].e}${TILES[i].n} 以價值的一半 <b>$${v}</b> 賣給農會，變回沒人的土地。</p></div>`;
+   await buttons([{t:'好',cls:'pri',v:1}]); hide(); G.owner[i]=null; G.level[i]=0; paintTiles(); const p=tilePt(i); burst(p.x,p.y,30,['#adb5bd','#fff']); await money(k,v,p); logMsg(`${tname(t)} 的 ${TILES[i].n} 由農會以 $${v} 收購`); }
+  drawTeams(); await sleep(300);
+ }
+ if(t.money>=0){ await message('😮‍💨','渡過危機！',`${esc(t.name)} 靠拍賣土地還清欠款，現金剩 $${t.money}。`,'繼續',t.color); hide(); }
+}
+async function checkBust(){
+ for(const [k,t] of G.teams.entries()){ if(!t.out&&t.money<0&&G.owner.includes(k)) await forcedSale(k); }
+ for(const [k,t] of G.teams.entries()){ if(!t.out&&t.money<0){ t.out=true; G.owner.forEach((o,i)=>{ if(o===k){ G.owner[i]=null; G.level[i]=0; } }); sfx('bust'); refresh();
+  await message('💸',`${esc(t.name)} 破產了！`,'土地全部收回，變回沒人的土地。','好可惜…',t.color); hide(); logMsg(`${tname(t)} 破產`); } }
+}
+async function endTurn(){
+ clearHL(); await checkBust();
+ const alive=G.teams.filter(t=>!t.out);
+ if(alive.length<=1){ return finishGame(); }
+ // 下一組
+ let n=G.turn;
+ for(;;){ n=(n+1)%G.teams.length; if(n===0) G.round++; if(G.maxRound&&G.round>G.maxRound){ G.turn=n; return finishGame(); }
+  const t=G.teams[n]; if(t.out) continue; if(t.skip){ t.skip=0; logMsg(`${tname(t)} 在休耕地休息，跳過這回合`); G.turn=n; refresh(); setMsg(`${esc(t.name)} 休耕中，跳過一次`); await sleep(1300); continue; } break; }
+ G.turn=n; busy=false; refresh(); canRoll(true); setMsg('按「擲骰子」開始'); save();
+ const e=document.getElementById('tm'+n); e?.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1.03)'}],{duration:400});
+}
+function assets(k){ let v=G.teams[k].money; G.owner.forEach((o,i)=>{ if(o===k) v+=landValue(i,G.level[i]); }); return v; }
+async function finishGame(){
+ G.over=true; busy=true; canRoll(false); save(); refresh(); bgmStop();
+ const R=G.teams.map((t,k)=>({t,k,a:t.out?-1e9+t.money:assets(k),l:G.owner.filter(o=>o===k).length})).sort((a,b)=>b.a-a.a);
+ const top=R.slice(0,3), order=[1,0,2].filter(i=>top[i]), H={0:240,1:180,2:130};
+ show(`<div class="big"><div class="e"><img class="eimg" src="img/ui_trophy.webp"></div><h2>${esc(R[0].t.name)} 成為園藝大地主！</h2></div>
+  <div class="podium" style="background:url(img/ui_podium.webp) center bottom/contain no-repeat">${order.map(i=>`<div class="pod" style="--c:${top[i].t.color}"><div class="pn">${esc(top[i].t.name)}</div><div class="pa">$${Math.max(0,top[i].a)}</div><div class="bar" data-h="${H[i]}">${i+1}</div></div>`).join('')}</div>
+  <table class="rank"><tr><th>名次</th><th>組別</th><th>現金</th><th>土地</th><th>總資產</th><th>答對率</th></tr>${R.map((r,j)=>`<tr><td>${j+1}</td><td><b style="color:${r.t.color}">${esc(r.t.name)}</b></td><td>$${r.t.money}</td><td>${r.l} 塊</td><td><b>${r.t.out?'破產':'$'+r.a}</b></td><td>${r.t.qn?Math.round(r.t.qo/r.t.qn*100)+'%':'—'}</td></tr>`).join('')}</table>`,R[0].t.color);
+ await sleep(300); md.querySelectorAll('.bar').forEach((b,j)=>b.animate([{height:'0px'},{height:b.dataset.h+'px'}],{duration:900,delay:300+j*250,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'forwards'}));
+ setTimeout(()=>{ sfx('fan'); confetti(240); },1100); setTimeout(()=>confetti(150),3000);
+ await buttons([{t:'看看棋盤',v:1},{t:'⟲ 新遊戲',cls:'pri',v:2}]).then(v=>{ hide(); if(v===2) newGame(); });
+}
+function tileInfo(i){ if(busy||!G) return; const d=TILES[i]; let body=d.d||'';
+ if(d.t==='land'){ const o=G.owner[i]; body=`${GRP[d.g].n}｜地價 $${d.p}<br>`+LV.map((l,k)=>`${l.e} ${l.n}：過路費 $${rent(i,k)}${k?`（升級 $${upCost(i,k)}）`:''}`).join('<br>')+'<br>'+(o==null?'目前沒人擁有':`擁有者：<b style="color:${G.teams[o].color}">${esc(G.teams[o].name)}</b>（${LV[G.level[i]].n}）${groupOwner(d.g)===o?'<br>👑 全區加成：過路費 ×2':''}`)+`${G.boost?'<br>⚡ 加速中：過路費再 ×2':''}<br>題目難度：${'★'.repeat(GDIFF[d.g])}${'☆'.repeat(3-GDIFF[d.g])}　收成：每經過起點 $${HARV[G.level[i]]}`; }
+ message(d.e,d.n,body,'關閉').then(hide); }
+
+/* ---------- 設定 ---------- */
+function seg(id,list,val,cb){ const el=$(id); el.innerHTML=list.map(([v,t])=>`<button data-v="${v}" class="${String(v)===String(val)?'on':''}">${t}</button>`).join(''); el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ sfx('click'); cb(b.dataset.v); drawSetup(); }); }
+function drawSetup(){
+ seg('#sCount',[2,3,4,5,6].map(n=>[n,n+' 組']),cfg.count,v=>cfg.count=+v);
+ cfg.roles=cfg.roles||ROLES.map(r=>r.id);
+ $('#names').innerHTML=cfg.names.slice(0,cfg.count).map((n,k)=>`<div class="nrow"><i style="background:${TCOL[k]}"></i><input maxlength="10" data-k="${k}" value="${esc(n)}"><div class="roles">${ROLES.map(r=>`<button data-k="${k}" data-r="${r.id}" class="${cfg.roles[k]===r.id?'on':''}" title="${r.d}"><img src="img/avatar_${r.id}.webp" style="width:44px;height:44px;border-radius:50%;object-fit:cover"><small>${r.n}</small></button>`).join('')}</div><div class="rdesc">${roleOf({role:cfg.roles[k]}).e} ${roleOf({role:cfg.roles[k]}).n}：${roleOf({role:cfg.roles[k]}).d}</div></div>`).join('');
+ $('#names').querySelectorAll('.roles button').forEach(b=>b.onclick=()=>{ sfx('click'); cfg.roles[+b.dataset.k]=b.dataset.r; saveCfg(); drawSetup(); });
+ $('#names').querySelectorAll('input').forEach(x=>x.oninput=()=>{ cfg.names[+x.dataset.k]=x.value; saveCfg(); });
+ seg('#sMoney',[[1000,'$1,000'],[1500,'$1,500（建議）'],[2000,'$2,000'],[2500,'$2,500'],[3000,'$3,000'],[5000,'$5,000']],cfg.money,v=>cfg.money=+v);
+ const mi=$('#iMoney'); if(document.activeElement!==mi) mi.value=cfg.money; mi.oninput=()=>{ const v=Math.round(+mi.value); if(v>=100&&v<=99999){ cfg.money=v; saveCfg(); $('#sMoney').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v)); } };
+ seg('#sRound',[[6,'6 回合'],[10,'10 回合'],[15,'15 回合'],[0,'不限（破產為止）']],cfg.rounds,v=>cfg.rounds=+v);
+ seg('#sTime',[[0,'不限時'],[20,'20 秒'],[30,'30 秒'],[60,'60 秒']],cfg.time,v=>cfg.time=+v);
+ const cnt=c=>BANK.filter(q=>q.ch===c).length;
+ const el=$('#sCh'); el.innerHTML=[3,4,5,6,7].map(c=>`<button data-v="${c}" class="${cfg.chs.includes(c)?'on':''}">${CHN[c].split(' ')[0]} ${CHN[c].split(' ')[1]}（${cnt(c)}）</button>`).join('');
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ sfx('click'); const c=+b.dataset.v; if(cfg.chs.includes(c)){ if(cfg.chs.length>1) cfg.chs=cfg.chs.filter(x=>x!==c); } else cfg.chs.push(c); saveCfg(); drawSetup(); });
+ saveCfg();
+}
+function saveCfg(){ localStorage.setItem('mono-cfg',JSON.stringify(cfg)); }
+$('#bStart').onclick=()=>{ ac(); sfx('buy');
+ const pool=BANK.map((q,i)=>cfg.chs.includes(q.ch)?i:-1).filter(i=>i>=0);
+ G={teams:cfg.names.slice(0,cfg.count).map((n,k)=>({name:n.trim()||`第${CN[k]}組`,color:TCOL[k],money:Math.max(100,Math.min(99999,Math.round(+cfg.money)||1500)),pos:0,skip:0,out:false,qn:0,qo:0,role:(cfg.roles||[])[k]||ROLES[k%6].id,help:((cfg.roles||[])[k]==='agent')?5:3,items:{shield:0,fert:0,remote:0}})),
+  owner:Array(NT).fill(null),level:Array(NT).fill(0),turn:0,round:1,maxRound:cfg.rounds,time:cfg.time,pool,bags:{},log:[],over:false,dice:1,boost:false};
+ $('#setup').style.display='none'; start(true); };
+function start(intro){
+ document.querySelectorAll('.token').forEach(e=>e.remove()); buildBoard(); fit(); refresh(); busy=false; canRoll(!G.over); setMsg(G.over?'比賽已結束':'按「擲骰子」開始'); save();
+ if(intro){ G.log=[]; logMsg('遊戲開始！各組從起點出發'); introAnim(); bgmStart(); }
+}
+let armEnd=0, armNew=0;
+function arm(btn,label,ts,fn){ const b=$(btn); if(Date.now()-ts.v>3000){ ts.v=Date.now(); b.classList.add('warn'); b.textContent='再按一次確認'; setTimeout(()=>{ b.classList.remove('warn'); b.textContent=label; },3000); return; } ts.v=0; b.classList.remove('warn'); b.textContent=label; fn(); }
+const tsE={v:0}, tsN={v:0};
+function syncMods(){ if(!G) return; const d=$('#bDice'), b=$('#bBoost'); d.textContent=(G.dice||1)===2?'🎲🎲 2 顆骰子':'🎲 1 顆骰子'; d.classList.toggle('on',(G.dice||1)===2);
+ b.textContent=G.boost?'⚡ 加速中：過路費 ×2':'⚡ 加速'; b.classList.toggle('boost',!!G.boost); $('#die2').style.display=(G.dice||1)===2?'':'none'; document.body.classList.toggle('boosting',!!G.boost); }
+$('#bDice').onclick=()=>{ if(!G||busy||G.over) return; sfx('click'); G.dice=(G.dice||1)===2?1:2; syncMods(); setDie(1,'#die2'); const e=$('#die2'); if(G.dice===2) e.animate([{transform:'scale(0) rotate(-180deg)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:450}); logMsg(G.dice===2?'改成擲 2 顆骰子（2～12 點）':'改回擲 1 顆骰子'); save(); };
+$('#bBoost').onclick=async()=>{ if(!G||busy||G.over) return; G.boost=!G.boost; syncMods(); paintTiles(); save();
+ if(G.boost){ sfx('up'); confetti(60); logMsg('⚡ 啟動加速：所有過路費翻倍！'); busy=true; await message('⚡','加速模式啟動！','從現在起，<b>所有土地的過路費翻倍</b>！（可以和全區加成疊加）<br>再按一次「⚡ 加速」可以關閉。','衝啊！'); hide(); busy=false; }
+ else { sfx('click'); logMsg('關閉加速，過路費恢復正常'); } };
+$('#bAuc').onclick=()=>{ sfx('click'); sellAuction(); };
+$('#bEnd').onclick=()=>arm('#bEnd','🏁 結算比賽',tsE,()=>{ if(G&&!G.over&&!busy) finishGame(); });
+$('#bNew').onclick=()=>arm('#bNew','⟲ 新遊戲',tsN,newGame);
+function newGame(){ hide(); bgmStop(); localStorage.removeItem(KEY); G=null; document.querySelectorAll('.token').forEach(e=>e.remove()); drawSetup(); $('#setup').style.display=''; }
+addEventListener('resize',fit);
+document.addEventListener('fullscreenchange',()=>setTimeout(fit,150));
+document.addEventListener('pointerdown',()=>{ if(G&&!G.over) bgmStart(); },{once:true});
+syncAudioBtns(); fitFx(); drawSetup();
+try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.teams){ G=s; $('#setup').style.display='none'; start(false); } }catch(e){}
+</script>
+</body>
+</html>
