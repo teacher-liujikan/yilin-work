@@ -157,6 +157,11 @@ const PAGES = [
   "desc": "電子白板兩隊對戰：答對植物科別題派出殭屍小兵互相抵銷，每 10 隻可挑戰模擬考頭目題召喚頭目"
  },
  {
+  "id": "hort-monopoly",
+  "title": "園藝科大富翁",
+  "desc": "等角農場棋盤分組對戰：每到一塊地先答農業概論統測歷屆試題，答對才能買地、升級，答對過路費打對折"
+ },
+ {
   "id": "tournament-bracket",
   "title": "分組競賽 晉級樹狀圖",
   "desc": "輸入組數與組名自動排淘汰賽（奇數組自動輪空），VS 對決、晉級動畫與總冠軍植物進化頒獎"
@@ -254,7 +259,7 @@ const PAGES = [
 ];
 
 /* ================= 預設分類（和 folders.json 相同；讀不到檔案時使用） ================= */
-const DEFAULT_FOLDERS = {"folders": [{"name": "115-1 農業資源應用實習", "open": true, "items": ["agri-plan", "agri-leaf", "agri-paper", "agri-seed", "agri-dye"]}, {"name": "觀課・AI 融入教學", "open": true, "items": ["agri-aidoc"]}, {"name": "自主學習與學習歷程", "open": true, "items": ["self-learning"]}, {"name": "農業概論 總複習與測驗", "open": false, "items": ["agri-ch3", "agri-ch4", "agri-ch5", "agri-ch6", "agri-ch7", "agri-quiz13", "agri-exam2", "agri-quest345", "agri-mock2", "plant-family-flip", "zombie-battle", "agri-quest", "agri-review"]}, {"name": "實習課備用單元", "open": false, "items": ["agri-worm", "agri-enzyme", "agri-flower"]}, {"name": "職業試探", "open": false, "items": ["agri-career"]}, {"name": "教師自修", "open": false, "items": ["hort-exam", "chalk"]}, {"name": "上課工具", "open": true, "items": ["tournament-bracket"]}]};
+const DEFAULT_FOLDERS = {"folders": [{"name": "115-1 農業資源應用實習", "open": true, "items": ["agri-plan", "agri-leaf", "agri-paper", "agri-seed", "agri-dye"]}, {"name": "觀課・AI 融入教學", "open": true, "items": ["agri-aidoc"]}, {"name": "自主學習與學習歷程", "open": true, "items": ["self-learning"]}, {"name": "農業概論 總複習與測驗", "open": false, "items": ["agri-ch3", "agri-ch4", "agri-ch5", "agri-ch6", "agri-ch7", "agri-quiz13", "agri-exam2", "agri-quest345", "agri-mock2", "plant-family-flip", "zombie-battle", "hort-monopoly", "agri-quest", "agri-review"]}, {"name": "實習課備用單元", "open": false, "items": ["agri-worm", "agri-enzyme", "agri-flower"]}, {"name": "職業試探", "open": false, "items": ["agri-career"]}, {"name": "教師自修", "open": false, "items": ["hort-exam", "chalk"]}, {"name": "上課工具", "open": true, "items": ["tournament-bracket"]}]};
 
 (function(){
 const $=id=>document.getElementById(id);
