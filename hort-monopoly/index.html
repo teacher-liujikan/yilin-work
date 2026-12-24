@@ -236,7 +236,7 @@ body.boosting .hud::after{content:"⚡ 加速中：過路費 ×2";display:block;
     <b>遊戲規則</b><br>
     ① 輪到的組按「擲骰子」，前進點數格，經過「起點」領 $200。<br>
     ② 走到<b>沒人的土地</b>：先答題，答對才能買地；答錯這次失去購買資格。<br>
-    ③ 走到<b>自己的土地</b>：答對可以升級（農地 → 網室 → 溫室 → 觀光農場），<b>觀光農場要連續答對 2 題</b>。<br>
+    ②-1 現金不夠繳罰款或過路費時，必須<b>強制拍賣</b>自己的土地（起標價為價值一半，沒人買就由農會半價收購）；土地賣光還不夠才破產。<br>③ 走到<b>自己的土地</b>：答對可以升級（農地 → 網室 → 溫室 → 觀光農場），<b>觀光農場要連續答對 2 題</b>。<br>
     ④ 走到<b>別組的土地</b>：也要答題，答對過路費打 <b>7 折</b>，答錯付全額。<br>
     ⑤ 題目難度：蔬菜區基礎題、農藝與果樹區進階題、花卉區挑戰題。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡；颱風會把你吹到休耕地。<br>⑧ 右下角可切換 <b>1 顆／2 顆骰子</b>；按「⚡ 加速」後<b>所有過路費翻倍</b>，讓遊戲更快分出勝負。<br>⑨ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標，價高者得。<br>
     ⑩ 回合數到了，或只剩一組沒破產，就結算：<b>總資產＝現金＋土地與建設價值</b>，最高的組獲勝。
@@ -675,29 +675,29 @@ async function upgradeAnim(k,i){ const t=G.teams[k]; G.level[i]++; paintTiles();
  e.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.3)',filter:'brightness(1.6)'},{transform:'scale(1)',filter:'brightness(1)'}],{duration:600}); const p=tilePt(i); burst(p.x,p.y,60,['#ffd43b','#fff',t.color],9); sfx('up'); floatAt(p.x,p.y-20,`升級 ${LV[G.level[i]].e}${LV[G.level[i]].n}`,t.color);
  if(G.level[i]===3){ setTimeout(()=>{ for(let n=0;n<4;n++) setTimeout(()=>{ burst(p.x+(Math.random()*160-80),p.y-80-Math.random()*60,40,['#ff6b6b','#ffd43b','#74c0fc','#fff'],7); sfx('coin'); },n*250); },300); }
  await sleep(900); }
-async function auction(i,seller,start){
+async function auction(i,seller,start,forced){
  const d=TILES[i], lv=G.level[i], bidders=G.teams.map((t,k)=>k).filter(k=>k!==seller&&!G.teams[k].out); if(!bidders.length) return;
  const st=G.teams[seller]; let bid=0, who=null, left=10, iv=null, resolve;
  const done=new Promise(r=>resolve=r);
  const draw=()=>{ const next=who==null?start:bid+10;
-  md.innerHTML=`<div class="big"><div class="e">🔨</div><h2>拍賣會：${d.e} ${d.n}（${LV[lv].n}）</h2><p><b style="color:${st.color}">${esc(st.name)}</b> 提出拍賣，其他組加價競標！起標價 <b>$${start}</b>（參考價值 $${landValue(i,lv)}）</p></div>
+  md.innerHTML=`<div class="big"><div class="e">🔨</div><h2>拍賣會：${d.e} ${d.n}（${LV[lv].n}）</h2><p>${forced?`<b style="color:#c92a2a">⚠️ 強制拍賣</b>：<b style="color:${st.color}">${esc(st.name)}</b> 現金不足，土地必須拍賣！`:`<b style="color:${st.color}">${esc(st.name)}</b> 提出拍賣，其他組加價競標！`}起標價 <b>$${start}</b>（參考價值 $${landValue(i,lv)}）</p></div>
    <div class="auc"><div class="ab1">目前最高價</div><div class="ab2">${who==null?'尚無人出價':`$${bid}`}</div><div class="ab3">${who==null?'':`<b style="color:${G.teams[who].color}">${esc(G.teams[who].name)}</b> 領先`}</div><div class="cd"><i style="width:${left*10}%"></i></div><div class="ab4">${who==null?`${left} 秒內沒人出價就流標`:left>6?`倒數 ${left} 秒`:left>3?'一次…':left>0?'兩次…':''}</div></div>
    <div class="bids">${bidders.map(k=>{ const t=G.teams[k]; const v50=who==null?start+50:bid+50; return `<div class="bd" style="--c:${t.color}"><span>${roleOf(t).e} ${esc(t.name)}<small>$${t.money}</small></span><button data-k="${k}" data-v="${next}" ${t.money<next||who===k?'disabled':''}>${who==null?`出價 $${start}`:'+$10'}</button><button data-k="${k}" data-v="${v50}" ${t.money<v50||who===k?'disabled':''}>+$50</button></div>`; }).join('')}</div>
-   <div class="acts"><button class="ab pri" id="aDone" ${who==null?'disabled':''}>🔨 落槌成交</button><button class="ab" id="aCancel">取消拍賣</button></div>`;
+   <div class="acts"><button class="ab pri" id="aDone" ${who==null?'disabled':''}>🔨 落槌成交</button><button class="ab" id="aCancel">${forced?'沒人要買（流標）':'取消拍賣'}</button></div>`;
   md.querySelectorAll('.bd button').forEach(b=>b.onclick=()=>{ bid=+b.dataset.v; who=+b.dataset.k; left=10; sfx('coin'); draw(); const r=rect(b); burst(r.x,r.y,14,[G.teams[who].color,'#ffd43b']); });
   $('#aDone').onclick=()=>finish(); $('#aCancel').onclick=()=>{ who=null; finish(); }; };
  const finish=()=>{ clearInterval(iv); resolve(); };
  show('',st.color); draw(); sfx('card');
  iv=setInterval(()=>{ left--; if(left<=3&&left>0) sfx('tick'); if(left<=0){ finish(); return; } draw(); },1000);
  await done;
- if(who==null){ md.innerHTML=`<div class="big"><div class="e">🍂</div><h2>流標</h2><p>${d.n} 沒有成交，仍然屬於 ${esc(st.name)}。</p></div>`; await buttons([{t:'繼續',cls:'pri',v:1}]); hide(); logMsg(`${tname(st)} 拍賣 ${d.n} 流標`); return; }
+ if(who==null){ if(forced) return false; md.innerHTML=`<div class="big"><div class="e">🍂</div><h2>流標</h2><p>${d.n} 沒有成交，仍然屬於 ${esc(st.name)}。</p></div>`; await buttons([{t:'繼續',cls:'pri',v:1}]); hide(); logMsg(`${tname(st)} 拍賣 ${d.n} 流標`); return false; }
  const w=G.teams[who];
  md.innerHTML=`<div class="big"><div class="e">🔨</div><h2>成交！</h2><p><b style="color:${w.color}">${esc(w.name)}</b> 以 <b>$${bid}</b> 標下 ${esc(st.name)} 的 ${d.e}${d.n}</p></div>`; sfx('slam'); md.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:300});
  await buttons([{t:'好！',cls:'pri',v:1}]); hide(); await transfer(who,seller,bid);
  const before=groupOwner(d.g); G.owner[i]=who; G.level[i]=lv; paintTiles(); drawTeams();
  const p=tilePt(i); burst(p.x,p.y,50,[w.color,'#fff','#ffd43b']); sfx('buy'); floatAt(p.x,p.y-20,'標下了！',w.color); await sleep(600);
  logMsg(`${tname(w)} 以 $${bid} 標下 ${tname(st)} 的 ${d.n}`);
- if(groupOwner(d.g)===who&&before!==who){ await message('👑',`${esc(w.name)} 買齊整個${GRP[d.g].n}！`,`${GRP[d.g].n}所有土地的過路費變成 2 倍！`,'太強了！',w.color); hide(); } }
+ if(groupOwner(d.g)===who&&before!==who){ await message('👑',`${esc(w.name)} 買齊整個${GRP[d.g].n}！`,`${GRP[d.g].n}所有土地的過路費變成 2 倍！`,'太強了！',w.color); hide(); }  return true; }
 async function sellAuction(){
  if(!G||G.over||busy) return; busy=true; canRoll(false);
  const alive=G.teams.map((t,k)=>k).filter(k=>!G.teams[k].out);
@@ -745,7 +745,24 @@ async function trade(){
    save(); busy=false; canRoll(true); };
   $('#tNo').onclick=()=>{ hide(); busy=false; canRoll(true); }; };
  show('',T().color); draw(); }
+async function forcedSale(k){
+ const t=G.teams[k];
+ while(t.money<0&&G.owner.includes(k)){
+  const lands=G.owner.map((o,i)=>o===k?i:-1).filter(i=>i>=0);
+  sfx('bad'); document.getElementById('tm'+k)?.animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'none'}],{duration:300,iterations:2});
+  show(`<div class="big"><div class="e">⚠️</div><h2>${esc(t.name)} 現金不足！</h2><p>現金 <b style="color:#c92a2a">$${t.money}</b>，不夠繳清欠款。<br>必須<b>強制拍賣</b>一塊土地，請選擇要拍賣哪一塊：</p></div>`,t.color);
+  const i=await buttons(lands.map(i=>({t:`${TILES[i].e} ${TILES[i].n}（${LV[G.level[i]].n}，價值 $${landValue(i,G.level[i])}）`,cls:'red',v:i})));
+  const start=r10(landValue(i,G.level[i])*.5); logMsg(`${tname(t)} 現金不足，強制拍賣 ${TILES[i].n}`);
+  const sold=await auction(i,k,start,true);
+  if(!sold){ const v=r10(landValue(i,G.level[i])*.5);
+   md.innerHTML=`<div class="big"><div class="e">🏦</div><h2>沒人出價，由農會收購</h2><p>${TILES[i].e}${TILES[i].n} 以價值的一半 <b>$${v}</b> 賣給農會，變回沒人的土地。</p></div>`;
+   await buttons([{t:'好',cls:'pri',v:1}]); hide(); G.owner[i]=null; G.level[i]=0; paintTiles(); const p=tilePt(i); burst(p.x,p.y,30,['#adb5bd','#fff']); await money(k,v,p); logMsg(`${tname(t)} 的 ${TILES[i].n} 由農會以 $${v} 收購`); }
+  drawTeams(); await sleep(300);
+ }
+ if(t.money>=0){ await message('😮‍💨','渡過危機！',`${esc(t.name)} 靠拍賣土地還清欠款，現金剩 $${t.money}。`,'繼續',t.color); hide(); }
+}
 async function checkBust(){
+ for(const [k,t] of G.teams.entries()){ if(!t.out&&t.money<0&&G.owner.includes(k)) await forcedSale(k); }
  for(const [k,t] of G.teams.entries()){ if(!t.out&&t.money<0){ t.out=true; G.owner.forEach((o,i)=>{ if(o===k){ G.owner[i]=null; G.level[i]=0; } }); sfx('bust'); refresh();
   await message('💸',`${esc(t.name)} 破產了！`,'土地全部收回，變回沒人的土地。','好可惜…',t.color); hide(); logMsg(`${tname(t)} 破產`); } }
 }
