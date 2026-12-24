@@ -218,7 +218,7 @@ body.boosting .hud::after{content:"⚡ 加速中：過路費 ×2";display:block;
 <body>
 <div id="scene"></div>
 <div class="hud"><div class="r1" id="rnd">第 1 回合</div><div class="r2" id="who"></div><div class="r3" id="qcnt"></div></div>
-<div class="tools"><button class="pb" id="bAuc">🔨 拍賣</button><button class="pb" id="bTrade">🤝 交易</button><button class="pb" id="bLog">📜 紀錄</button><button class="pb" id="bBgm">♪ 音樂</button><button class="pb" id="bSfx">🔊 音效</button><button class="pb" id="bFs">⛶ 全螢幕</button><button class="pb" id="bEnd">🏁 結算</button><button class="pb" id="bNew">⟲ 新遊戲</button></div>
+<div class="tools"><button class="pb" id="bAuc">🔨 拍賣</button><button class="pb" id="bLog">📜 紀錄</button><button class="pb" id="bBgm">♪ 音樂</button><button class="pb" id="bSfx">🔊 音效</button><button class="pb" id="bFs">⛶ 全螢幕</button><button class="pb" id="bEnd">🏁 結算</button><button class="pb" id="bNew">⟲ 新遊戲</button></div>
 <div id="logBox"></div>
 <div id="msg"></div>
 <div id="bar"><div id="teams"></div><div id="dicebox"><div class="dice"><div class="die" id="die"></div><div class="die" id="die2" style="display:none"></div></div><button class="roll" id="bRoll">🎲 擲骰子</button><div class="mods"><button class="mb" id="bDice">🎲 1 顆骰子</button><button class="mb" id="bBoost">⚡ 加速</button></div></div></div>
@@ -238,7 +238,7 @@ body.boosting .hud::after{content:"⚡ 加速中：過路費 ×2";display:block;
     ② 走到<b>沒人的土地</b>：先答題，答對才能買地；答錯這次失去購買資格。<br>
     ③ 走到<b>自己的土地</b>：答對可以升級（農地 → 網室 → 溫室 → 觀光農場），<b>觀光農場要連續答對 2 題</b>。<br>
     ④ 走到<b>別組的土地</b>：也要答題，答對過路費打 <b>7 折</b>，答錯付全額。<br>
-    ⑤ 題目難度：蔬菜區基礎題、農藝與果樹區進階題、花卉區挑戰題。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡；颱風會把你吹到休耕地。<br>⑧ 右下角可切換 <b>1 顆／2 顆骰子</b>；按「⚡ 加速」後<b>所有過路費翻倍</b>，讓遊戲更快分出勝負。<br>⑨ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標；也可以在「🤝 交易」直接議價買賣。<br>
+    ⑤ 題目難度：蔬菜區基礎題、農藝與果樹區進階題、花卉區挑戰題。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡；颱風會把你吹到休耕地。<br>⑧ 右下角可切換 <b>1 顆／2 顆骰子</b>；按「⚡ 加速」後<b>所有過路費翻倍</b>，讓遊戲更快分出勝負。<br>⑨ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標，價高者得。<br>
     ⑩ 回合數到了，或只剩一組沒破產，就結算：<b>總資產＝現金＋土地與建設價值</b>，最高的組獲勝。
   </div>
   <button class="go" id="bStart">開始遊戲</button>
@@ -264,7 +264,7 @@ const TILES=[
  {t:'chance',n:'機會',e:'❓'},
  {t:'land',g:0,n:'甘藍菜園',e:'🥬',p:330},
  {t:'item',n:'道具卡',e:'🎁',d:'抽一張道具'},
- {t:'tax',n:'農藥肥料費',e:'🧪',d:'付 $100'},
+ {t:'tax',n:'農藥肥料費',e:'🧪',d:'罰款 $500'},
  {t:'land',g:0,n:'草莓園',e:'🍓',p:360},
  {t:'rest',n:'休耕地',e:'🛌',d:'參觀／停一回'},
  {t:'land',g:1,n:'水稻田',e:'🌾',p:390},
@@ -635,7 +635,7 @@ async function landOn(){
  if(d.t==='go'){ await message('🚩','回到起點','已經領過 $200，繼續加油！','繼續',t.color); hide(); return; }
  if(d.t==='rest'){ await message('🛌','休耕地參觀','只是路過，順便看看休耕的田。','繼續',t.color); hide(); return; }
  if(d.t==='market'){ await message('🧺','農夫市集','擺攤賣自家農產品，賺進 $150！','收下 $150',t.color); hide(); await money(k,150,tilePt(i)); logMsg(`${tname(t)} 在農夫市集賺 $150`); return; }
- if(d.t==='tax'){ await message('🧪','農藥肥料費','購買肥料與防治資材，付 $100。','付 $100',t.color); hide(); await money(k,-100,tilePt(i)); logMsg(`${tname(t)} 付農藥肥料費 $100`); return; }
+ if(d.t==='tax'){ await message('🧪','農藥肥料費','購買肥料與防治資材，罰款 $500。','付 $500',t.color); hide(); await money(k,-500,tilePt(i)); logMsg(`${tname(t)} 付農藥肥料費 $500`); return; }
  if(d.t==='typhoon'){ sfx('wind'); const bw=$('#scene'); bw.animate([{transform:'rotate(0)'},{transform:'rotate(1.5deg)'},{transform:'rotate(-1.5deg)'},{transform:'rotate(0)'}],{duration:400,iterations:3});
   if(t.items.shield>0){ t.items.shield--; drawTeams(); await message('🛡️','防颱網擋住了！','颱風來襲，但你事先架好防颱網，平安無事。（防颱網用掉 1 個）','太好了！',t.color); hide(); logMsg(`${tname(t)} 用防颱網擋住颱風`); return; }
   await message('🌀','颱風來襲！','強風把你吹到休耕地，停留一回合。','被吹走了…',t.color); hide(); await jump(REST); t.skip=1; drawTeams(); logMsg(`${tname(t)} 被颱風吹到休耕地，停一回`); return; }
@@ -646,9 +646,9 @@ const CARDS=[
  {e:'🌾',t:'作物大豐收！',d:'今年風調雨順，獲得 $200。',f:k=>money(k,200)},
  {e:'📜',t:'申請到青年農民補助',d:'獲得 $150。',f:k=>money(k,150)},
  {e:'🏅',t:'園藝技藝競賽得獎',d:'獲得獎金 $300。',f:k=>money(k,300)},
- {e:'💨',t:'強風吹壞網室',neg:1,d:'修繕費 $150。',f:k=>money(k,-150)},
- {e:'🐌',t:'福壽螺入侵水田',neg:1,d:'購買防治資材 $100。',f:k=>money(k,-100)},
- {e:'❄️',t:'寒流來襲',neg:1,d:'每塊土地付防寒費 $30。',f:k=>{ const n=G.owner.filter(o=>o===k).length; return n?money(k,-30*n):message('❄️','沒有土地','不用付防寒費！'); }},
+ {e:'💨',t:'強風吹壞網室',neg:1,d:'修繕罰款 $500。',f:k=>money(k,-500)},
+ {e:'🐌',t:'福壽螺入侵水田',neg:1,d:'防治罰款 $500。',f:k=>money(k,-500)},
+ {e:'❄️',t:'寒流來襲',neg:1,d:'防寒罰款 $500。',f:k=>money(k,-500)},
  {e:'✅',t:'產銷履歷驗證通過',d:'每塊土地加收 $40。',f:k=>{ const n=G.owner.filter(o=>o===k).length; return n?money(k,40*n):message('✅','還沒有土地','下次記得買地！'); }},
  {e:'🤝',t:'產銷班共同運銷',d:'向每一組各收 $50。',f:async k=>{ for(let j=0;j<G.teams.length;j++) if(j!==k&&!G.teams[j].out) await transfer(j,k,50); }},
  {e:'🍉',t:'請大家吃自己種的西瓜',d:'付給每一組各 $30。',f:async k=>{ for(let j=0;j<G.teams.length;j++) if(j!==k&&!G.teams[j].out) await transfer(k,j,30); }},
@@ -813,7 +813,6 @@ $('#bBoost').onclick=async()=>{ if(!G||busy||G.over) return; G.boost=!G.boost; s
  if(G.boost){ sfx('up'); confetti(60); logMsg('⚡ 啟動加速：所有過路費翻倍！'); busy=true; await message('⚡','加速模式啟動！','從現在起，<b>所有土地的過路費翻倍</b>！（可以和全區加成疊加）<br>再按一次「⚡ 加速」可以關閉。','衝啊！'); hide(); busy=false; }
  else { sfx('click'); logMsg('關閉加速，過路費恢復正常'); } };
 $('#bAuc').onclick=()=>{ sfx('click'); sellAuction(); };
-$('#bTrade').onclick=()=>{ sfx('click'); trade(); };
 $('#bEnd').onclick=()=>arm('#bEnd','🏁 結算比賽',tsE,()=>{ if(G&&!G.over&&!busy) finishGame(); });
 $('#bNew').onclick=()=>arm('#bNew','⟲ 新遊戲',tsN,newGame);
 function newGame(){ hide(); bgmStop(); localStorage.removeItem(KEY); G=null; document.querySelectorAll('.token').forEach(e=>e.remove()); drawSetup(); $('#setup').style.display=''; }
