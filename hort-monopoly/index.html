@@ -833,7 +833,7 @@ function drawRank(){ const el=$('#rank'); if(!el||!G) return; const R=G.teams.ma
   if(pj!=null&&pj!==j){ const mv=e.querySelector('.mv'); mv.textContent=j<pj?'▲':'▼'; mv.className='mv '+(j<pj?'up':'dn'); e.animate([{background:j<pj?'#d3f9d8':'#ffe3e3'},{background:'transparent'}],{duration:1500}); }
   rankPrev[k]=j; }); }
 function drawMkt(){ const m=$('#mkt'); if(!m||!G) return; m.innerHTML=(G.market?`📰 ${G.market.e} ${G.market.text}`:'')+(G.fest?'<br><b style="color:#e8590c">🎉 豐收祭：過路費、收成 ×2</b>':''); document.body.classList.toggle('fest',!!G.fest); }
-function markMarket(){ if(!G||!G.market) return; const g=tileEl(G.market.i); if(!g) return; const bb=g.querySelector('.top').getBBox(); g.querySelector('.deco').insertAdjacentHTML('beforeend',`<g class="mkb"><circle cx="${bb.x+bb.width*.18}" cy="${bb.y-6}" r="19" fill="#fff" stroke="#e8590c" stroke-width="4"/><text x="${bb.x+bb.width*.18}" y="${bb.y+2}" font-size="22" text-anchor="middle">${G.market.e}</text></g>`); }
+function markMarket(){ if(!G||!G.market) return; const g=tileEl(G.market.i); if(!g) return; const bb=g.querySelector('.top').getBBox(); g.querySelector('.deco').insertAdjacentHTML('beforeend',`<g class="mkb"><circle cx="${bb.x+bb.width*.86}" cy="${bb.y+bb.height*.3}" r="19" fill="#fff" stroke="#e8590c" stroke-width="4"/><text x="${bb.x+bb.width*.86}" y="${bb.y+bb.height*.3+8}" font-size="22" text-anchor="middle">${G.market.e}</text></g>`); }
 async function forcedSale(k){
  const t=G.teams[k];
  while(t.money<0&&G.owner.includes(k)){
