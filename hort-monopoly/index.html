@@ -578,7 +578,7 @@ function ask(purpose,lv=2){ return new Promise(res=>{
 /* ---------- 金錢 ---------- */
 function teamPt(k){ return rect(document.getElementById('tm'+k)); }
 function tilePt(i){ return rect(tileEl(i).querySelector('.top')); }
-async function money(k,delta,from){ const t=G.teams[k]; const to=teamPt(k); if(!ov.classList.contains('on')) say(k,delta<0?'fine':'reward');
+async function money(k,delta,from,line){ const t=G.teams[k]; const to=teamPt(k); if(line!==false&&!ov.classList.contains('on')) say(k,line||(delta<0?'fine':'reward'));
  if(from&&delta>0) await coins(from,to,Math.min(10,Math.max(3,Math.round(delta/50))));
  if(from&&delta<0) await coins(to,from,Math.min(10,Math.max(3,Math.round(-delta/50))));
  const a=t.money; t.money+=delta; const el=document.querySelector(`#tm${k} .mo`); const t0=performance.now();
@@ -587,7 +587,7 @@ async function money(k,delta,from){ const t=G.teams[k]; const to=teamPt(k); if(!
  if(!from) sfx(delta>0?'coin':'pay');
  await sleep(650);
 }
-async function transfer(from,to,amt){ const a=teamPt(from), b=teamPt(to); sfx('pay'); say(from,'pay'); setTimeout(()=>say(to,'rent'),500); await coins(a,b,Math.min(12,Math.max(4,Math.round(amt/40))));
+async function transfer(from,to,amt,lines){ const a=teamPt(from), b=teamPt(to); sfx('pay'); say(from,(lines&&lines[0])||'pay'); setTimeout(()=>say(to,(lines&&lines[1])||'rent'),500); await coins(a,b,Math.min(12,Math.max(4,Math.round(amt/40))));
  G.teams[from].money-=amt; G.teams[to].money+=amt; drawTeams(); floatAt(a.x,a.y,'−$'+amt,'#c92a2a'); floatAt(b.x,b.y,'+$'+amt,'#2b8a3e'); await sleep(700); }
 
 /* ---------- 回合流程 ---------- */
@@ -635,7 +635,7 @@ async function landOn(){
    const pr=buyPrice(k,i);
    const ok=await ask(`答對才能購買「${d.e} ${d.n}」（$${pr}${pr<d.p?'，角色折扣':''}）`,lvQ);
    if(ok){ const v=await buttons([{t:`💰 購買 ${d.n}（$${pr}）`,cls:'pri',v:1,dis:t.money<pr},{t:'先不要',v:0}]);
-    if(v){ hide(); await money(k,-pr,tilePt(i)); await gainLand(k,i,'買下了！'); logMsg(`${tname(t)} 答對，買下 ${d.e}${d.n}`); }
+    if(v){ hide(); await money(k,-pr,tilePt(i),false); await gainLand(k,i,'買下了！'); logMsg(`${tname(t)} 答對，買下 ${d.e}${d.n}`); }
     else { hide(); logMsg(`${tname(t)} 答對，但沒有買 ${d.n}`); } }
    else { await buttons([{t:'失去這次購買資格',v:1}]); hide(); logMsg(`${tname(t)} 答錯，不能買 ${d.n}`); }
   } else if(o===k){
@@ -648,7 +648,7 @@ async function landOn(){
     if(ok){ await buttons([{t:'答對了！挑戰第 2 題 →',cls:'pri',v:1}]); ok=await ask(`升級觀光農場：第 2 / 2 題`,3); } }
    else ok=await ask(`答對才能把「${d.n}」升級為${LV[lv+1].e}${LV[lv+1].n}（$${c}${note}）`,lvQ);
    if(ok){ const v=await buttons([{t:`🔨 升級為${LV[lv+1].n}（$${c}）`,cls:'pri',v:1,dis:t.money<c},{t:'先不要',v:0}]);
-    if(v){ hide(); if(t.items.fert>0){ t.items.fert--; logMsg(`${tname(t)} 用了有機肥，升級半價`); } await money(k,-c,tilePt(i)); await upgradeAnim(k,i); logMsg(`${tname(t)} 把 ${d.n} 升級為${LV[G.level[i]].n}`); }
+    if(v){ hide(); if(t.items.fert>0){ t.items.fert--; logMsg(`${tname(t)} 用了有機肥，升級半價`); } await money(k,-c,tilePt(i),false); await upgradeAnim(k,i); logMsg(`${tname(t)} 把 ${d.n} 升級為${LV[G.level[i]].n}`); }
     else hide(); }
    else { await buttons([{t:'這次不能升級',v:1}]); hide(); }
   } else {
@@ -731,7 +731,7 @@ async function auction(i,seller,start,forced){
  if(who==null){ if(forced) return false; md.innerHTML=`<div class="big"><div class="e">🍂</div><h2>流標</h2><p>${d.n} 沒有成交，仍然屬於 ${esc(st.name)}。</p></div>`; await buttons([{t:'繼續',cls:'pri',v:1}]); hide(); logMsg(`${tname(st)} 拍賣 ${d.n} 流標`); return false; }
  const w=G.teams[who];
  md.innerHTML=`<div class="big"><div class="e">🔨</div><h2>成交！</h2><p><b style="color:${w.color}">${esc(w.name)}</b> 以 <b>$${bid}</b> 標下 ${esc(st.name)} 的 ${d.e}${d.n}</p></div>`; sfx('slam'); md.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:300});
- await buttons([{t:'好！',cls:'pri',v:1}]); hide(); await transfer(who,seller,bid);
+ await buttons([{t:'好！',cls:'pri',v:1}]); hide(); await transfer(who,seller,bid,['bid','sold']);
  const before=groupOwner(d.g); G.owner[i]=who; G.level[i]=lv; paintTiles(); drawTeams();
  const p=tilePt(i); burst(p.x,p.y,50,[w.color,'#fff','#ffd43b']); sfx('buy'); floatAt(p.x,p.y-20,'標下了！',w.color); await sleep(600);
  logMsg(`${tname(w)} 以 $${bid} 標下 ${tname(st)} 的 ${d.n}`);
@@ -821,7 +821,7 @@ async function temple(){ const k=G.turn, t=T(); say(k,'temple');
  else { jr.innerHTML=res==='xiao'?'<b style="color:#e8590c;font-size:1.3em">😄 笑筊</b>　土地公笑一笑，這次沒有獎勵。':'<b style="color:#495057;font-size:1.3em">😶 陰筊</b>　土地公不同意，這次沒有獎勵。'; sfx('bad');
   await buttons([{t:'下次再來',v:1}]); hide(); logMsg(`${tname(t)} 擲出${res==='xiao'?'笑筊':'陰筊'}，沒有獎勵`); }
 }
-const LINES={buy:['買到了！讚啦～','這塊地我包了！','以後收租金囉～'],pay:['蝦米！又要付錢喔！','哀～荷包失血了','好啦好啦，給你啦'],fine:['蝦米！又罰錢喔！','夭壽喔～','我的錢啊～'],reward:['哇～豐收啦！','賺到了！','今天手氣真好！'],typhoon:['颱風來了快跑！','我的斗笠飛走了～'],up:['蓋起來了！','越來越氣派囉～'],rent:['收租金囉～','謝謝光臨～'],temple:['土地公保佑～','拜託拜託～'],combo:['手感正熱！','停不下來啦！']};
+const LINES={buy:['買到了！讚啦～','這塊地我包了！','以後收租金囉～'],pay:['蝦米！又要付錢喔！','哀～荷包失血了','好啦好啦，給你啦'],fine:['蝦米！又罰錢喔！','夭壽喔～','我的錢啊～'],reward:['哇～豐收啦！','賺到了！','今天手氣真好！'],typhoon:['颱風來了快跑！','我的斗笠飛走了～'],up:['蓋起來了！','越來越氣派囉～'],rent:['收租金囉～','謝謝光臨～'],bid:['標到了！讚啦～','這塊地歸我了！'],sold:['賣掉了，現金入袋！','謝謝惠顧～'],temple:['土地公保佑～','拜託拜託～'],combo:['手感正熱！','停不下來啦！']};
 function say(k,key){ if(k==null||k<0) return; const arr=LINES[key]||[key], txt=arr[Math.floor(Math.random()*arr.length)], tk=document.getElementById('tok'+k); if(!tk||!G.teams[k]) return; const r=tk.getBoundingClientRect(); if(!r.width) return;
  document.getElementById('say'+k)?.remove(); const b=document.createElement('div'); b.className='say'; b.id='say'+k; b.textContent=txt; b.style.left=(r.left+r.width/2)+'px'; b.style.top=(r.top-4)+'px'; b.style.setProperty('--c',G.teams[k].color); document.body.appendChild(b);
  b.animate([{transform:'translate(-50%,-100%) scale(.3)',opacity:0},{transform:'translate(-50%,-100%) scale(1.1)',opacity:1,offset:.1},{transform:'translate(-50%,-100%) scale(1)',opacity:1,offset:.18},{transform:'translate(-50%,-100%) scale(1)',opacity:1,offset:.85},{transform:'translate(-50%,-115%) scale(.9)',opacity:0}],{duration:2400}).onfinish=()=>b.remove(); }
