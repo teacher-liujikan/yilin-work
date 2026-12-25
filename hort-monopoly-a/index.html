@@ -409,9 +409,10 @@ const SVGNS='http://www.w3.org/2000/svg';
 const IMG=n=>`img/${n}.webp`;
 const SZ={}; // 素材尺寸（w/h）
 Object.assign(SZ,{"tile_chance": [364, 344], "crop_cabbage": [307, 249], "lv2_greenhouse": [520, 354], "ev_cold": [231, 203], "ui_coin": [379, 387], "item_remote": [420, 410], "crop_sugarcane": [299, 313], "ev_watermelon": [240, 210], "avatar_fruit": [256, 264], "ev_quarantine": [237, 190], "crop_strawberry": [307, 228], "crop_peanut": [307, 272], "lv1_nethouse": [520, 371], "tile_go": [370, 384], "item_shield": [420, 382], "crop_pineapple": [304, 281], "tile_fate": [319, 403], "pawn_farmer": [223, 420], "ui_podium": [503, 311], "tile_rest": [370, 338], "card_back_item": [284, 382], "crop_poinsettia": [297, 282], "ev_snail": [238, 203], "avatar_farmer": [241, 267], "bg_island": [1536, 1024], "avatar_agent": [256, 268], "tile_item": [366, 374], "ev_coop": [238, 205], "pawn_agent": [240, 420], "card_back_chance": [283, 383], "ev_backtostart": [230, 212], "crop_orchid": [294, 292], "ev_harvest": [235, 203], "crop_banana": [268, 325], "pawn_florist": [218, 420], "crop_tomato": [295, 289], "card_back_fate": [271, 379], "ev_tractor": [246, 210], "ev_wind": [250, 200], "ui_trophy": [356, 420], "ev_subsidy": [236, 203], "avatar_breeder": [243, 269], "item_fert": [409, 420], "ui_dice": [329, 345], "pawn_fruit": [224, 420], "ui_logo": [520, 287], "ev_cert": [239, 200], "ev_wrongpath": [241, 208], "crop_rose": [307, 260], "ev_contest": [239, 203], "crop_chrysanthemum": [307, 276], "tile_tax": [365, 381], "ev_upgrade": [241, 192], "avatar_florist": [233, 263], "crop_mango": [289, 332], "pawn_breeder": [220, 420], "lv0_farmland": [520, 368], "crop_tea": [295, 264], "avatar_doctor": [256, 263], "crop_citrus": [297, 304], "lv3_farm": [520, 352], "ui_gavel": [420, 344], "tile_market": [366, 396], "crop_rice": [297, 273], "pawn_doctor": [214, 420], "tile_typhoon": [353, 420]});
-const X0=345, X1=1190, Y0=300, Y1=805;            // 棋盤四角格子中心（以島嶼圖 1536×1024 為座標）
-const CW=(X1-X0)/7, CH=(Y1-Y0)/6;
-const P=(r,c)=>({x:X0+c*CW,y:Y0+r*CH});
+// 菱形（等角）棋盤：以島嶼圖 1536×1024 為座標
+const CX=772, CY=540, IA=101, IB=53;              // 每走一格：x 方向 IA、y 方向 IB
+const CW=128, CH=86;                               // 素材大小基準
+const P=(r,c)=>({x:CX+(c-r-.5)*IA,y:CY+(c+r-6.5)*IB});
 const board={};
 const tileEls=[];
 const tileEl=i=>tileEls[i];
@@ -431,16 +432,16 @@ function avatar(col,n,role){ return `<img src="${IMG('avatar_'+(role||'farmer'))
 function buildBoard(){
  const sc=$('#scene'); sc.innerHTML='';
  svgRoot=S('svg',{viewBox:'0 0 1536 1024',preserveAspectRatio:'xMidYMid meet',id:'world'}); sc.appendChild(svgRoot);
- svgRoot.innerHTML=`<image href="${IMG('bg_island')}" x="0" y="0" width="1536" height="1024"/>`;
+ const BS=1.24; svgRoot.innerHTML=`<image href="${IMG('bg_island')}" x="${768-768*BS}" y="${512-512*BS-20}" width="${1536*BS}" height="${1024*BS}"/>`;
  // 中央招牌
- svgRoot.insertAdjacentHTML('beforeend',`<g class="logo">${spr('ui_logo',768,640,330)}<text x="768" y="585" font-size="40" font-weight="900" text-anchor="middle" fill="#fff" stroke="#7a4e2a" stroke-width="8" paint-order="stroke">園藝科大富翁</text></g>`);
+ svgRoot.insertAdjacentHTML('beforeend',`<g class="logo">${spr('ui_logo',772,628,300)}<text x="772" y="578" font-size="36" font-weight="900" text-anchor="middle" fill="#fff" stroke="#7a4e2a" stroke-width="8" paint-order="stroke">園藝科大富翁</text></g>`);
  tileEls.length=0; const gT=S('g'); svgRoot.appendChild(gT); const gL=S('g',{class:'labels'});
  TILES.forEach((d,i)=>{ const [r,c]=rc(i), p=P(r,c);
   const g=S('g',{class:'tl','data-i':i}); g.style.transformOrigin=`${p.x}px ${p.y}px`; g.style.transformBox='view-box';
   const col=d.t==='land'?GRP[d.g].c:'#ffffff';
   g.innerHTML=`<ellipse class="top" cx="${p.x}" cy="${p.y+CH*.28}" rx="${CW*.52}" ry="${CH*.34}" fill="${col}" fill-opacity="${d.t==='land'?.55:.35}" stroke="${col}" stroke-width="4"/>
    <g class="deco"></g>`;
-  gL.insertAdjacentHTML('beforeend',`<text x="${p.x}" y="${p.y+CH*.62}" font-size="17" font-weight="900" text-anchor="middle" fill="#2b1d0e" stroke="#fff" stroke-width="5" paint-order="stroke" pointer-events="none">${d.n}</text>`);
+  gL.insertAdjacentHTML('beforeend',`<text class="lbl" data-i="${i}" x="${p.x}" y="${p.y+CH*.62}" font-size="20" font-weight="900" text-anchor="middle" fill="#2b1d0e" stroke="#fff" stroke-width="6" paint-order="stroke" pointer-events="none">${d.n}</text>`);
   g.onclick=()=>tileInfo(i); tileEls[i]=g; });
  // 依高度排序：下方（靠近畫面前方）的格子後畫
  [...tileEls].sort((a,b)=>P(...rc(+a.dataset.i)).y-P(...rc(+b.dataset.i)).y).forEach(g=>gT.appendChild(g));
@@ -449,13 +450,14 @@ function buildBoard(){
 }
 function flag(p,o,crown){ const col=G.teams[o].color;
  return `<line x1="${p.x+CW*.42}" y1="${p.y+CH*.3}" x2="${p.x+CW*.42}" y2="${p.y-CH*.55}" stroke="#5c3a1e" stroke-width="3"/><path d="M${p.x+CW*.42} ${p.y-CH*.55} l28 9 l-28 10z" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${p.x+CW*.42+9}" y="${p.y-CH*.55+14}" font-size="11" font-weight="900" fill="#fff">${o+1}</text>${crown?`<text x="${p.x+CW*.42}" y="${p.y-CH*.62}" font-size="22" text-anchor="middle">👑</text>`:''}`; }
-function tileDeco(i){ const d=TILES[i], [r,c]=rc(i), p=P(r,c), yb=p.y+CH*.5, w=CW*((c===0||c===7)&&r>0&&r<6?.98:1.12);
+function tileDeco(i){ const d=TILES[i], [r,c]=rc(i), p=P(r,c), yb=p.y+CH*.5, w=CW*1.04;
  if(d.t!=='land') return spr(TILEIMG[d.t],p.x,yb,w);
  const o=G.owner[i], lv=G.level[i], crop=cropOf(i);
- if(o==null) return spr(crop,p.x,yb,w)+`<g><rect x="${p.x+CW*.12}" y="${p.y-CH*.72}" width="48" height="22" rx="6" fill="#fff" stroke="${GRP[d.g].c}" stroke-width="3"/><text x="${p.x+CW*.12+24}" y="${p.y-CH*.72+16}" font-size="13" font-weight="900" text-anchor="middle" fill="#495057">$${d.p}</text></g>`;
+ if(o==null) return spr(crop,p.x,yb,w);
  let s=lv===0?spr(crop,p.x,yb,w):spr(LVIMG[lv],p.x,yb,w*1.05)+spr(crop,p.x-CW*.38,yb+4,w*.42);
  return s+flag(p,o,groupOwner(d.g)===o); }
 function paintTiles(){ TILES.forEach((d,i)=>{ const g=tileEls[i]; g.querySelector('.deco').innerHTML=tileDeco(i);
+ const lb=document.querySelector(`.lbl[data-i="${i}"]`); if(lb){ const o=d.t==='land'?G.owner[i]:null; lb.innerHTML=d.t==='land'&&o==null?`${d.n} <tspan fill="#c92a2a">$${d.p}</tspan>`:d.n; }
  if(d.t==='land'){ const top=g.querySelector('.top'), o=G.owner[i]; top.setAttribute('fill',o==null?GRP[d.g].c:G.teams[o].color); top.setAttribute('stroke',o==null?GRP[d.g].c:G.teams[o].color); top.setAttribute('fill-opacity',o==null?.45:.8); } }); }
 function setDie(n,id='#die'){ const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]; const d=$(id); if(d) d.innerHTML=Array.from({length:9},(_,k)=>`<i class="${P.includes(k)?'on':''}"></i>`).join(''); }
 function fit(){ fitFx(); }
@@ -467,7 +469,7 @@ function drawTeams(){
  const t=T(); const w=$('#who'); if(w){ w.innerHTML=G.over?'比賽結束':`輪到 <b style="color:${t.color}">${esc(t.name)}</b>`; }
 }
 function tokEl(k){ let e=document.getElementById('tok'+k); if(!e){ const t=G.teams[k]; e=S('g',{id:'tok'+k,class:'tok'});
-  e.innerHTML=`<ellipse cx="0" cy="2" rx="26" ry="10" fill="#0005"/><ellipse cx="0" cy="0" rx="24" ry="9" fill="none" stroke="${t.color}" stroke-width="5"/><g class="bob">${spr('pawn_'+t.role,0,4,52)}<circle cx="19" cy="-74" r="11" fill="${t.color}" stroke="#fff" stroke-width="3"/><text x="19" y="-69" font-size="13" font-weight="900" fill="#fff" text-anchor="middle">${k+1}</text></g>`;
+  e.innerHTML=`<ellipse cx="0" cy="2" rx="26" ry="10" fill="#0005"/><ellipse cx="0" cy="0" rx="24" ry="9" fill="none" stroke="${t.color}" stroke-width="5"/><g class="bob">${spr('pawn_'+t.role,0,4,62)}<circle cx="22" cy="-88" r="11" fill="${t.color}" stroke="#fff" stroke-width="3"/><text x="22" y="-83" font-size="13" font-weight="900" fill="#fff" text-anchor="middle">${k+1}</text></g>`;
   gTok.appendChild(e); } return e; }
 const OFF=[[-.12,-.2],[.12,.2],[-.12,.2],[.12,-.2],[0,0],[.18,0]];
 function tilePos(i,k){ const [r,c]=rc(i); const p=P(r+OFF[k][0],c+OFF[k][1]); return {x:p.x,y:p.y+CH*.15}; }
