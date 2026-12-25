@@ -238,6 +238,12 @@ body.boosting .hud::after{content:"⚡ 加速中：過路費 ×2";display:block;
 body.fest #bar{background:linear-gradient(180deg,#ffd43b,#f08c00)!important}
 @media (max-width:760px){#rank{display:none}}
 
+.dbl{position:fixed;left:50%;top:44%;z-index:46;text-align:center;pointer-events:none;background:radial-gradient(circle,#fff8e6 55%,#fff8e600 72%);padding:40px 70px}
+.dbl .d1{font-size:clamp(44px,7vw,92px);font-weight:900;color:#fff;-webkit-text-stroke:8px #e8590c;paint-order:stroke fill;text-shadow:0 8px 0 #a8460a,0 0 30px #ffd43b;white-space:nowrap}
+.dbl .d2{font-size:clamp(30px,4vw,52px);font-weight:900;color:#c92a2a;margin-top:4px}
+.dbl .d3{font-size:clamp(20px,2.4vw,30px);font-weight:900;color:#3b2a14}.dbl .d3 b{color:#2b8a3e;font-size:1.3em}
+.die.gold{box-shadow:0 0 0 5px #ffd43b,0 0 28px #ffd43b,0 5px 0 #0003!important}
+
 /* ===== A 版插圖覆寫 ===== */
 html,body{background:#3fa9e8}
 #scene{background:radial-gradient(circle at 50% 45%,#7fd3ff,#3fa9e8 70%)}
@@ -316,7 +322,7 @@ html,body{background:#3fa9e8}
     ① 輪到的組按「擲骰子」，前進點數格，經過「起點」領 $200。<br>
     ② 走到<b>沒人的土地</b>：先答題，答對才能買地；答錯這次失去購買資格。<br>
     ②-1 現金不夠繳罰款或過路費時，必須<b>強制拍賣</b>自己的土地（起標價為價值一半，沒人買就由農會半價收購）；土地賣光還不夠才破產。<br>③ 走到<b>自己的土地</b>：答對可以升級（農地 → 網室 → 溫室 → 觀光農場），<b>觀光農場要連續答對 2 題</b>。<br>
-    ④ 走到<b>別組的土地</b>：也要答題，答對過路費打 <b>7 折</b>，答錯付全額。<br>
+    ③-1 用 2 顆骰子擲出<b>雙骰同點</b>，獎金＝點數 × $100（6＋6 給 $600）。<br>④ 走到<b>別組的土地</b>：也要答題，答對過路費打 <b>7 折</b>，答錯付全額。<br>
     ⑤ 題目難度：蔬菜區基礎題、農藝與果樹區進階題、花卉區挑戰題。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡。<b>抽到獎勵卡或道具要答對才能領取；抽到罰款卡答錯，罰款加倍</b>。颱風會把你吹到休耕地。<br>⑦-1 每回合公布「📰 今日行情」，某塊地的過路費或收成會漲跌；<b>最後一回合是豐收祭</b>，過路費和收成翻倍。停在<b>🛕 土地公廟</b>可以擲筊，聖筊有好運。連續答對 3 題起有 🔥 連擊獎勵。<br>⑧ 右下角可切換 <b>1 顆／2 顆骰子</b>；按「⚡ 加速」後<b>所有過路費翻倍</b>，讓遊戲更快分出勝負。<br>⑨ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標，價高者得。<br>
     ⑩ 回合數到了，或只剩一組沒破產，就結算：<b>總資產＝現金＋土地與建設價值</b>，最高的組獲勝。
   </div>
@@ -411,6 +417,7 @@ function sfx(k,p=0){ if(!sfxOn) return; const a=ac(); if(!a) return; const t=a.c
   case 'wind': noise(t,1.2,.18,400); tone(200,t,1.2,'sawtooth',.03,600); break;
   case 'bust': arp([67,63,60,55,48],t,.15,'square',.08); break;
   case 'tick': tone(1200,t,.03,'square',.04); break;
+  case 'dbl': arp([72,76,79,84,79,84,88,91],t,.07,'square',.08); arp([48,55,60,67],t,.14,'triangle',.1); noise(t+.6,.3,.08,5000); break;
   case 'chance': arp([79,83,86,91],t,.06,'square',.06); break;
   case 'slam': noise(t,.3,.25,300); tone(150,t,.25,'square',.12,60); break;
   case 'fan': { const m=[[72,.15],[72,.15],[72,.15],[76,.45],[74,.15],[76,.15],[79,.8]]; let x=t; m.forEach(([n,d])=>{ tone(N(n),x,d,'square',.08); tone(N(n-12),x,d,'triangle',.09); x+=d; }); break; }
@@ -635,6 +642,7 @@ async function roll(){
  dies.forEach((id,j)=>{ setDie(vals[j],id); $(id).animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'}); }); sfx('land');
  const r=rect(die); burst(r.x,r.y,18,['#fff','#ffd43b']);
  setMsg(nd===2?`擲出 ${vals[0]} ＋ ${vals[1]} ＝ <b style="font-size:1.4em;color:#e8590c">${n}</b> 點！${vals[0]===vals[1]?' 🎉 雙骰同點！':''}`:`擲出 <b style="font-size:1.4em;color:#e8590c">${n}</b> 點！`); await sleep(500);
+ if(nd===2&&vals[0]===vals[1]) await doubles(G.turn,vals[0]);
  await move(n); await landOn(); await endTurn();
 }
 async function move(n){ const k=G.turn, t=T(), e=tokEl(k), dir=n>0?1:-1;
@@ -643,6 +651,14 @@ async function move(n){ const k=G.turn, t=T(), e=tokEl(k), dir=n>0?1:-1;
   if(t.pos===0&&dir>0){ logMsg(`${tname(t)} 經過起點，領 $200`); await money(k,200,tilePt(0)); await harvest(k); } }
  const tp=tilePt(t.pos); burst(tp.x,tp.y,12,[t.color,'#fff']); sfx('land');
  tileEl(t.pos).classList.add('hl'); await sleep(250); }
+async function doubles(k,v){ const t=G.teams[k], bonus=v*100; sfx('dbl');
+ ['#die','#die2'].forEach(id=>{ const e=$(id); e.classList.add('gold'); e.animate([{transform:'scale(1)'},{transform:'scale(1.5) rotate(15deg)'},{transform:'scale(1)'}],{duration:700,easing:'ease-out'}); setTimeout(()=>e.classList.remove('gold'),2200); });
+ const d=document.createElement('div'); d.className='dbl'; d.style.setProperty('--c',t.color);
+ d.innerHTML=`<div class="d1">🎉 雙骰同點！</div><div class="d2">${v} ＋ ${v}</div><div class="d3">${esc(t.name)} 獲得獎金 <b>$${bonus}</b></div>`; document.body.appendChild(d);
+ d.animate([{transform:'translate(-50%,-50%) scale(.2) rotate(-12deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1.15) rotate(3deg)',opacity:1,offset:.25},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.35},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.85},{transform:'translate(-50%,-60%) scale(.9)',opacity:0}],{duration:2600,easing:'ease-out'}).onfinish=()=>d.remove();
+ confetti(180); setTimeout(()=>{ burst(innerWidth/2,innerHeight/2,70,['#ffd43b','#fff',t.color,'#ff6b6b'],12); },300);
+ logMsg(`${tname(t)} 擲出雙骰同點 ${v}＋${v}，獲得 $${bonus}`);
+ await sleep(1200); await money(k,bonus,null,false); say(k,'dbl'); await sleep(900); }
 async function harvest(k){ const t=G.teams[k]; const L=G.owner.map((o,i)=>o===k?i:-1).filter(i=>i>=0); if(!L.length) return;
  const mul=t.role==='farmer'?2:1; let sum=0; sfx('up');
  for(const i of L){ const v=HARV[G.level[i]]*mul*mktMul(i,'harv')*(G.fest?2:1); sum+=v; const p=tilePt(i); floatAt(p.x,p.y-30,`${TILES[i].e} +$${v}`,'#2b8a3e'); burst(p.x,p.y,16,['#ffd43b','#69db7c','#fff'],5); tileEl(i).animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:400}); await sleep(160); }
@@ -845,7 +861,7 @@ async function temple(){ const k=G.turn, t=T(); say(k,'temple');
  else { jr.innerHTML=res==='xiao'?'<b style="color:#e8590c;font-size:1.3em">😄 笑筊</b>　土地公笑一笑，這次沒有獎勵。':'<b style="color:#495057;font-size:1.3em">😶 陰筊</b>　土地公不同意，這次沒有獎勵。'; sfx('bad');
   await buttons([{t:'下次再來',v:1}]); hide(); logMsg(`${tname(t)} 擲出${res==='xiao'?'笑筊':'陰筊'}，沒有獎勵`); }
 }
-const LINES={buy:['買到了！讚啦～','這塊地我包了！','以後收租金囉～'],pay:['蝦米！又要付錢喔！','哀～荷包失血了','好啦好啦，給你啦'],fine:['蝦米！又罰錢喔！','夭壽喔～','我的錢啊～'],reward:['哇～豐收啦！','賺到了！','今天手氣真好！'],typhoon:['颱風來了快跑！','我的斗笠飛走了～'],up:['蓋起來了！','越來越氣派囉～'],rent:['收租金囉～','謝謝光臨～'],bid:['標到了！讚啦～','這塊地歸我了！'],sold:['賣掉了，現金入袋！','謝謝惠顧～'],temple:['土地公保佑～','拜託拜託～'],combo:['手感正熱！','停不下來啦！']};
+const LINES={buy:['買到了！讚啦～','這塊地我包了！','以後收租金囉～'],pay:['蝦米！又要付錢喔！','哀～荷包失血了','好啦好啦，給你啦'],fine:['蝦米！又罰錢喔！','夭壽喔～','我的錢啊～'],reward:['哇～豐收啦！','賺到了！','今天手氣真好！'],typhoon:['颱風來了快跑！','我的斗笠飛走了～'],up:['蓋起來了！','越來越氣派囉～'],rent:['收租金囉～','謝謝光臨～'],bid:['標到了！讚啦～','這塊地歸我了！'],sold:['賣掉了，現金入袋！','謝謝惠顧～'],temple:['土地公保佑～','拜託拜託～'],combo:['手感正熱！','停不下來啦！'],dbl:['哇！同點耶！','今天運氣爆棚！','發財啦～']};
 function say(k,key){ if(k==null||k<0) return; const arr=LINES[key]||[key], txt=arr[Math.floor(Math.random()*arr.length)], tk=document.getElementById('tok'+k); if(!tk||!G.teams[k]) return; const r=tk.getBoundingClientRect(); if(!r.width) return;
  document.getElementById('say'+k)?.remove(); const b=document.createElement('div'); b.className='say'; b.id='say'+k; b.textContent=txt; b.style.left=(r.left+r.width/2)+'px'; b.style.top=(r.top-4)+'px'; b.style.setProperty('--c',G.teams[k].color); document.body.appendChild(b);
  b.animate([{transform:'translate(-50%,-100%) scale(.3)',opacity:0},{transform:'translate(-50%,-100%) scale(1.1)',opacity:1,offset:.1},{transform:'translate(-50%,-100%) scale(1)',opacity:1,offset:.18},{transform:'translate(-50%,-100%) scale(1)',opacity:1,offset:.85},{transform:'translate(-50%,-115%) scale(.9)',opacity:0}],{duration:2400}).onfinish=()=>b.remove(); }
@@ -857,7 +873,7 @@ function drawRank(){ const el=$('#rank'); if(!el||!G) return; const R=G.teams.ma
   if(pj!=null&&pj!==j){ const mv=e.querySelector('.mv'); mv.textContent=j<pj?'▲':'▼'; mv.className='mv '+(j<pj?'up':'dn'); e.animate([{background:j<pj?'#d3f9d8':'#ffe3e3'},{background:'transparent'}],{duration:1500}); }
   rankPrev[k]=j; }); }
 function drawMkt(){ const m=$('#mkt'); if(!m||!G) return; m.innerHTML=(G.market?`📰 ${G.market.e} ${G.market.text}`:'')+(G.fest?'<br><b style="color:#e8590c">🎉 豐收祭：過路費、收成 ×2</b>':''); document.body.classList.toggle('fest',!!G.fest); }
-function markMarket(){ if(!G||!G.market) return; const g=tileEl(G.market.i); if(!g) return; const bb=g.querySelector('.top').getBBox(); g.querySelector('.deco').insertAdjacentHTML('beforeend',`<g class="mkb"><circle cx="${bb.x+bb.width*.18}" cy="${bb.y-6}" r="19" fill="#fff" stroke="#e8590c" stroke-width="4"/><text x="${bb.x+bb.width*.18}" y="${bb.y+2}" font-size="22" text-anchor="middle">${G.market.e}</text></g>`); }
+function markMarket(){ if(!G||!G.market) return; const g=tileEl(G.market.i); if(!g) return; const bb=g.querySelector('.top').getBBox(); g.querySelector('.deco').insertAdjacentHTML('beforeend',`<g class="mkb"><circle cx="${bb.x+bb.width*.86}" cy="${bb.y+bb.height*.3}" r="19" fill="#fff" stroke="#e8590c" stroke-width="4"/><text x="${bb.x+bb.width*.86}" y="${bb.y+bb.height*.3+8}" font-size="22" text-anchor="middle">${G.market.e}</text></g>`); }
 async function forcedSale(k){
  const t=G.teams[k];
  while(t.money<0&&G.owner.includes(k)){
