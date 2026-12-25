@@ -38,10 +38,6 @@
         "agri-exam2",
         "agri-quest345",
         "agri-mock2",
-        "plant-family-flip",
-        "zombie-battle",
-        "hort-monopoly",
-        "hort-monopoly-a",
         "agri-quest",
         "agri-review"
       ]
@@ -68,6 +64,16 @@
       "items": [
         "hort-exam",
         "chalk"
+      ]
+    },
+    {
+      "name": "園藝小遊戲",
+      "open": true,
+      "items": [
+        "plant-family-flip",
+        "zombie-battle",
+        "hort-monopoly",
+        "hort-monopoly-a"
       ]
     },
     {
