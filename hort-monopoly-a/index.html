@@ -465,9 +465,15 @@ const IMG=n=>`img/${n}.webp`;
 const SZ={}; // 素材尺寸（w/h）
 Object.assign(SZ,{"tile_chance": [364, 344], "crop_cabbage": [307, 249], "lv2_greenhouse": [520, 354], "ev_cold": [231, 203], "ui_coin": [379, 387], "item_remote": [420, 410], "crop_sugarcane": [299, 313], "ev_watermelon": [240, 210], "tile_temple": [235, 205], "avatar_fruit": [256, 264], "ev_quarantine": [237, 190], "crop_strawberry": [307, 228], "fx_egret": [92, 110], "crop_peanut": [307, 272], "lv1_nethouse": [520, 371], "tile_go": [370, 384], "item_shield": [420, 382], "crop_pineapple": [304, 281], "tile_fate": [319, 403], "pawn_farmer": [223, 420], "ui_podium": [503, 311], "tile_rest": [370, 338], "card_back_item": [284, 382], "crop_poinsettia": [297, 282], "ev_snail": [238, 203], "avatar_farmer": [241, 267], "bg_island": [1536, 1024], "avatar_agent": [256, 268], "tile_item": [366, 374], "ev_coop": [238, 205], "pawn_agent": [240, 420], "card_back_chance": [283, 383], "ev_backtostart": [230, 212], "crop_orchid": [294, 292], "ev_harvest": [235, 203], "crop_banana": [268, 325], "pawn_florist": [218, 420], "crop_tomato": [295, 289], "card_back_fate": [271, 379], "ev_tractor": [246, 210], "ev_wind": [250, 200], "ui_trophy": [356, 420], "ev_subsidy": [236, 203], "avatar_breeder": [243, 269], "item_fert": [409, 420], "ui_dice": [329, 345], "pawn_fruit": [224, 420], "ui_logo": [520, 287], "ev_cert": [239, 200], "ev_wrongpath": [241, 208], "fx_tractor": [260, 160], "crop_rose": [307, 260], "ev_contest": [239, 203], "crop_chrysanthemum": [307, 276], "fx_boat": [185, 125], "tile_tax": [365, 381], "ev_upgrade": [241, 192], "avatar_florist": [233, 263], "crop_mango": [289, 332], "pawn_breeder": [220, 420], "lv0_farmland": [520, 368], "crop_tea": [295, 264], "avatar_doctor": [256, 263], "crop_citrus": [297, 304], "lv3_farm": [520, 352], "ui_gavel": [420, 344], "tile_market": [366, 396], "crop_rice": [297, 273], "pawn_doctor": [214, 420], "tile_typhoon": [353, 420]});
 // 菱形（等角）棋盤：以島嶼圖 1536×1024 為座標
-const CX=772, CY=556, IA=110, IB=58;              // 每走一格：x 方向 IA、y 方向 IB
+// 棋盤順著背景小島的道路走：用四個角（島嶼原圖座標）做透視四邊形
+const BS=1.2, OX=0, OY=10;
+const O2V=(x,y)=>({x:x*BS+768-768*BS+OX,y:y*BS+512-512*BS-20+OY});
+const QC=window.__QC||{TL:[330,305],TR:[1205,315],BL:[288,852],BR:[1182,858]};
+const Q={TL:O2V(...QC.TL),TR:O2V(...QC.TR),BL:O2V(...QC.BL),BR:O2V(...QC.BR)};
+function BLN(u,v){ return {x:(1-u)*(1-v)*Q.TL.x+u*(1-v)*Q.TR.x+(1-u)*v*Q.BL.x+u*v*Q.BR.x, y:(1-u)*(1-v)*Q.TL.y+u*(1-v)*Q.TR.y+(1-u)*v*Q.BL.y+u*v*Q.BR.y}; }
+const P=(r,c)=>BLN(c/7,r/6);
+const cellQ=(r,c,s)=>[[c-.5*s,r-.5*s],[c+.5*s,r-.5*s],[c+.5*s,r+.5*s],[c-.5*s,r+.5*s]].map(([cc,rr])=>{ const q=BLN(cc/7,rr/6); return [q.x,q.y]; });
 const CW=132, CH=88;                               // 素材大小基準
-const P=(r,c)=>({x:CX+(c-r-.5)*IA,y:CY+(c+r-6.5)*IB});
 const board={};
 const tileEls=[];
 const tileEl=i=>tileEls[i];
@@ -511,13 +517,12 @@ function sceneFX(BS,OX=0,OY=0){
 function buildBoard(){
  const sc=$('#scene'); sc.innerHTML='';
  svgRoot=S('svg',{viewBox:'0 0 1536 1024',preserveAspectRatio:'xMidYMid meet',id:'world'}); sc.appendChild(svgRoot);
- const BS=1.1, OX=85, OY=60; svgRoot.innerHTML=`<image href="${IMG('bg_island')}" x="${768-768*BS+OX}" y="${512-512*BS-20+OY}" width="${1536*BS}" height="${1024*BS}"/>`+sceneFX(BS,OX,OY);
+ svgRoot.innerHTML=`<image href="${IMG('bg_island')}" x="${768-768*BS+OX}" y="${512-512*BS-20+OY}" width="${1536*BS}" height="${1024*BS}"/>`+sceneFX(BS,OX,OY);
  // 中央招牌
- svgRoot.insertAdjacentHTML('beforeend',`<g class="logo">${spr('ui_logo',772,690,440)}<text x="772" y="624" font-size="54" font-weight="900" text-anchor="middle" fill="#fff" stroke="#7a4e2a" stroke-width="8" paint-order="stroke">園藝科大富翁</text></g>`);
+ svgRoot.insertAdjacentHTML('beforeend',`<g class="logo">${spr('ui_logo',BLN(.5,.5).x,BLN(.5,.5).y+120,440)}<text x="${BLN(.5,.5).x}" y="${BLN(.5,.5).y+54}" font-size="54" font-weight="900" text-anchor="middle" fill="#fff" stroke="#7a4e2a" stroke-width="8" paint-order="stroke">園藝科大富翁</text></g>`);
  // 路徑：每格一塊立體方磚＋行進方向箭頭
  const gP=S('g',{class:'path'}); svgRoot.appendChild(gP);
- const dia=(p,s)=>[[p.x,p.y-IB*s],[p.x+IA*s,p.y],[p.x,p.y+IB*s],[p.x-IA*s,p.y]];
- TILES.forEach((d,i)=>{ const [r,c]=rc(i), p=P(r,c), s=.95, D=16, v=dia(p,s);
+ TILES.forEach((d,i)=>{ const [r,c]=rc(i), p=P(r,c), s=.94, D=14, v=cellQ(r,c,s);
   gP.insertAdjacentHTML('beforeend',`<polygon points="${[v[3],v[2],[v[2][0],v[2][1]+D],[v[3][0],v[3][1]+D]].map(q=>q.join(',')).join(' ')}" fill="#b08a5a"/><polygon points="${[v[2],v[1],[v[1][0],v[1][1]+D],[v[2][0],v[2][1]+D]].map(q=>q.join(',')).join(' ')}" fill="#8a6a42"/><polygon id="pl${i}" points="${v.map(q=>q.join(',')).join(' ')}" fill="#fff4d6" stroke="#e9b949" stroke-width="9" stroke-linejoin="round"/>`); });
  TILES.forEach((d,i)=>{ const a=P(...rc(i)), b=P(...rc((i+1)%NT)), mx=(a.x+b.x)/2, my=(a.y+b.y)/2, ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
   gP.insertAdjacentHTML('beforeend',`<g transform="translate(${mx} ${my}) rotate(${ang})"><path d="M-9 -10 L9 0 L-9 10 Z" fill="#fff" stroke="#7a4e2a" stroke-width="3" stroke-linejoin="round"/></g>`); });
@@ -525,9 +530,10 @@ function buildBoard(){
  TILES.forEach((d,i)=>{ const [r,c]=rc(i), p=P(r,c);
   const g=S('g',{class:'tl','data-i':i}); g.style.transformOrigin=`${p.x}px ${p.y}px`; g.style.transformBox='view-box';
   const col=d.t==='land'?GRP[d.g].c:'#ffffff';
-  g.innerHTML=`<polygon class="top" points="${dia(p,.95).map(q=>q.join(',')).join(' ')}" fill="transparent" stroke="none" stroke-linejoin="round"/>
+  g.innerHTML=`<polygon class="top" points="${cellQ(r,c,.94).map(q=>q.join(',')).join(' ')}" fill="transparent" stroke="none" stroke-linejoin="round"/>
    <g class="deco"></g>`;
-  gL.insertAdjacentHTML('beforeend',`<text class="lbl" data-i="${i}" x="${p.x}" y="${p.y+IB*.86}" font-size="27" font-weight="900" text-anchor="middle" fill="#2b1d0e" stroke="#fff" stroke-width="8" paint-order="stroke" pointer-events="none">${d.n}</text>`);
+  const side=r>0&&r<6&&(c===0||c===7), cq=cellQ(r,c,.94), lx=side?(c===0?Math.min(cq[0][0],cq[3][0])-6:Math.max(cq[1][0],cq[2][0])+6):p.x, ly=side?p.y+10:BLN(c/7,(r+.44)/6).y-2;
+  gL.insertAdjacentHTML('beforeend',`<text class="lbl" data-i="${i}" x="${lx}" y="${ly}" font-size="27" font-weight="900" text-anchor="${side?(c===0?'end':'start'):'middle'}" fill="#2b1d0e" stroke="#fff" stroke-width="8" paint-order="stroke" pointer-events="none">${d.n}</text>`);
   g.onclick=()=>tileInfo(i); tileEls[i]=g; });
  // 依高度排序：下方（靠近畫面前方）的格子後畫
  [...tileEls].sort((a,b)=>P(...rc(+a.dataset.i)).y-P(...rc(+b.dataset.i)).y).forEach(g=>gT.appendChild(g));
@@ -536,7 +542,7 @@ function buildBoard(){
 }
 function flag(p,o,crown){ const col=G.teams[o].color;
  return `<line x1="${p.x+CW*.42}" y1="${p.y+CH*.3}" x2="${p.x+CW*.42}" y2="${p.y-CH*.55}" stroke="#5c3a1e" stroke-width="3"/><path d="M${p.x+CW*.42} ${p.y-CH*.55} l28 9 l-28 10z" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${p.x+CW*.42+9}" y="${p.y-CH*.55+14}" font-size="11" font-weight="900" fill="#fff">${o+1}</text>${crown?`<text x="${p.x+CW*.42}" y="${p.y-CH*.62}" font-size="22" text-anchor="middle">👑</text>`:''}`; }
-function tileDeco(i){ const d=TILES[i], [r,c]=rc(i), p=P(r,c), yb=p.y+CH*.5, w=CW*1.04;
+function tileDeco(i){ const d=TILES[i], [r,c]=rc(i), p=P(r,c), cq=cellQ(r,c,1), ch=cq[3][1]-cq[0][1], cw=cq[1][0]-cq[0][0], yb=p.y+ch*.46, w=Math.min(cw*.92,ch*1.35,CW*1.1);
  if(d.t!=='land') return spr(TILEIMG[d.t],p.x,yb,w);
  const o=G.owner[i], lv=G.level[i], crop=cropOf(i);
  if(o==null) return spr(crop,p.x,yb,w);
