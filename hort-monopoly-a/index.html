@@ -261,6 +261,36 @@ html,body{background:#3fa9e8}
 .slogo span{position:absolute;left:0;right:0;top:57%;transform:translateY(-50%);text-align:center;font-size:clamp(28px,5vw,46px);font-weight:900;color:#fff;-webkit-text-stroke:7px #7a4e2a;paint-order:stroke fill;text-shadow:0 4px 0 #5c3a1e}
 .names .roles button{padding:3px 4px}
 .tok .bob image{filter:drop-shadow(0 3px 2px #0005)}
+/* 背景小動畫 */
+.fx .wv{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:0;animation:wv2 4s ease-in-out infinite}
+@keyframes wv2{0%{opacity:0;transform:translateX(-12px)}40%{opacity:.85}100%{opacity:0;transform:translateX(16px)}}
+.fx .sp{fill:#fff;opacity:0;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+.fx .shim{animation:sh 6s linear infinite;transform:skewX(-25deg)}
+.fx .shim.s2{animation-delay:-3s}
+@keyframes sh{0%{transform:translateX(0) skewX(-25deg)}100%{transform:translateX(760px) skewX(-25deg)}}
+.fx .rip{fill:none;stroke:#fff;stroke-width:2.5;opacity:0;animation:rp2 3.3s ease-out infinite}
+@keyframes rp2{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(2.4)}}
+.fx .boat{transform-box:fill-box;transform-origin:50% 80%;animation:boat 3.6s ease-in-out infinite}
+@keyframes boat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(5px) rotate(2deg)}}
+.fx .egret{transform-box:fill-box;transform-origin:50% 100%;animation:eg 4s ease-in-out infinite}
+@keyframes eg{0%,70%,100%{transform:none}78%{transform:rotate(-4deg) translateY(1px)}86%{transform:rotate(3deg)}}
+.fx .tractor{transform-box:fill-box;transform-origin:50% 100%;animation:tr .25s steps(2) infinite}
+@keyframes tr{0%{transform:translateY(0)}100%{transform:translateY(-1.5px)}}
+.fx .smk{fill:#dee2e6;opacity:0;animation:smk 3.2s ease-out infinite}
+@keyframes smk{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.8}100%{opacity:0;transform:translate(10px,-60px) scale(2.2)}}
+.fx .bird{animation:bird 16s linear infinite}
+@keyframes bird{0%{transform:translate(-120px,0)}100%{transform:translate(1700px,-80px)}}
+.fx .wing{transform-box:fill-box;transform-origin:50% 50%;animation:flap .5s ease-in-out infinite}
+@keyframes flap{50%{transform:scaleY(-.6)}}
+.fx .bfly{transform-box:fill-box;transform-origin:50% 50%;animation:bf .25s ease-in-out infinite}
+@keyframes bf{50%{transform:scaleX(.25)}}
+.fx .cloud{opacity:.55}
+.fx .c1{animation:cl1 60s linear infinite}.fx .c2{animation:cl2 80s linear infinite}
+@keyframes cl1{0%{transform:translate(-200px,150px)}100%{transform:translate(1800px,130px)}}
+@keyframes cl2{0%{transform:translate(1800px,60px)}100%{transform:translate(-200px,90px)}}
+@media (prefers-reduced-motion:reduce){.fx *{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -433,7 +463,7 @@ const tname=(t)=>`<b style="color:${t.color}">${esc(t.name)}</b>`;
 const SVGNS='http://www.w3.org/2000/svg';
 const IMG=n=>`img/${n}.webp`;
 const SZ={}; // 素材尺寸（w/h）
-Object.assign(SZ,{"tile_chance": [364, 344], "crop_cabbage": [307, 249], "lv2_greenhouse": [520, 354], "ev_cold": [231, 203], "ui_coin": [379, 387], "item_remote": [420, 410], "crop_sugarcane": [299, 313], "ev_watermelon": [240, 210], "tile_temple": [235, 205], "avatar_fruit": [256, 264], "ev_quarantine": [237, 190], "crop_strawberry": [307, 228], "crop_peanut": [307, 272], "lv1_nethouse": [520, 371], "tile_go": [370, 384], "item_shield": [420, 382], "crop_pineapple": [304, 281], "tile_fate": [319, 403], "pawn_farmer": [223, 420], "ui_podium": [503, 311], "tile_rest": [370, 338], "card_back_item": [284, 382], "crop_poinsettia": [297, 282], "ev_snail": [238, 203], "avatar_farmer": [241, 267], "bg_island": [1536, 1024], "avatar_agent": [256, 268], "tile_item": [366, 374], "ev_coop": [238, 205], "pawn_agent": [240, 420], "card_back_chance": [283, 383], "ev_backtostart": [230, 212], "crop_orchid": [294, 292], "ev_harvest": [235, 203], "crop_banana": [268, 325], "pawn_florist": [218, 420], "crop_tomato": [295, 289], "card_back_fate": [271, 379], "ev_tractor": [246, 210], "ev_wind": [250, 200], "ui_trophy": [356, 420], "ev_subsidy": [236, 203], "avatar_breeder": [243, 269], "item_fert": [409, 420], "ui_dice": [329, 345], "pawn_fruit": [224, 420], "ui_logo": [520, 287], "ev_cert": [239, 200], "ev_wrongpath": [241, 208], "crop_rose": [307, 260], "ev_contest": [239, 203], "crop_chrysanthemum": [307, 276], "tile_tax": [365, 381], "ev_upgrade": [241, 192], "avatar_florist": [233, 263], "crop_mango": [289, 332], "pawn_breeder": [220, 420], "lv0_farmland": [520, 368], "crop_tea": [295, 264], "avatar_doctor": [256, 263], "crop_citrus": [297, 304], "lv3_farm": [520, 352], "ui_gavel": [420, 344], "tile_market": [366, 396], "crop_rice": [297, 273], "pawn_doctor": [214, 420], "tile_typhoon": [353, 420]});
+Object.assign(SZ,{"tile_chance": [364, 344], "crop_cabbage": [307, 249], "lv2_greenhouse": [520, 354], "ev_cold": [231, 203], "ui_coin": [379, 387], "item_remote": [420, 410], "crop_sugarcane": [299, 313], "ev_watermelon": [240, 210], "tile_temple": [235, 205], "avatar_fruit": [256, 264], "ev_quarantine": [237, 190], "crop_strawberry": [307, 228], "fx_egret": [92, 110], "crop_peanut": [307, 272], "lv1_nethouse": [520, 371], "tile_go": [370, 384], "item_shield": [420, 382], "crop_pineapple": [304, 281], "tile_fate": [319, 403], "pawn_farmer": [223, 420], "ui_podium": [503, 311], "tile_rest": [370, 338], "card_back_item": [284, 382], "crop_poinsettia": [297, 282], "ev_snail": [238, 203], "avatar_farmer": [241, 267], "bg_island": [1536, 1024], "avatar_agent": [256, 268], "tile_item": [366, 374], "ev_coop": [238, 205], "pawn_agent": [240, 420], "card_back_chance": [283, 383], "ev_backtostart": [230, 212], "crop_orchid": [294, 292], "ev_harvest": [235, 203], "crop_banana": [268, 325], "pawn_florist": [218, 420], "crop_tomato": [295, 289], "card_back_fate": [271, 379], "ev_tractor": [246, 210], "ev_wind": [250, 200], "ui_trophy": [356, 420], "ev_subsidy": [236, 203], "avatar_breeder": [243, 269], "item_fert": [409, 420], "ui_dice": [329, 345], "pawn_fruit": [224, 420], "ui_logo": [520, 287], "ev_cert": [239, 200], "ev_wrongpath": [241, 208], "fx_tractor": [260, 160], "crop_rose": [307, 260], "ev_contest": [239, 203], "crop_chrysanthemum": [307, 276], "fx_boat": [185, 125], "tile_tax": [365, 381], "ev_upgrade": [241, 192], "avatar_florist": [233, 263], "crop_mango": [289, 332], "pawn_breeder": [220, 420], "lv0_farmland": [520, 368], "crop_tea": [295, 264], "avatar_doctor": [256, 263], "crop_citrus": [297, 304], "lv3_farm": [520, 352], "ui_gavel": [420, 344], "tile_market": [366, 396], "crop_rice": [297, 273], "pawn_doctor": [214, 420], "tile_typhoon": [353, 420]});
 // 菱形（等角）棋盤：以島嶼圖 1536×1024 為座標
 const CX=772, CY=540, IA=101, IB=53;              // 每走一格：x 方向 IA、y 方向 IB
 const CW=128, CH=86;                               // 素材大小基準
@@ -454,10 +484,34 @@ const LVIMG=['lv0_farmland','lv1_nethouse','lv2_greenhouse','lv3_farm'];
 const EVIMG=['ev_harvest','ev_subsidy','ev_contest','ev_wind','ev_snail','ev_cold','ev_cert','ev_coop','ev_watermelon','ev_tractor','ev_wrongpath','ev_backtostart','ev_quarantine','ev_upgrade'];
 function avatar(col,n,role){ return `<img src="${IMG('avatar_'+(role||'farmer'))}" alt="" style="width:100%;height:100%;object-fit:cover">`; }
 
+
+// ===== 背景小動畫（座標用島嶼原圖 1536×1024） =====
+function sceneFX(BS){
+ const T=`translate(${768-768*BS} ${512-512*BS-20}) scale(${BS})`;
+ const W=[[180,905],[330,925],[520,915],[700,930],[880,920],[1060,925],[1240,905],[1380,880],[1470,820],[1500,700],[1490,560],[1480,420],[1460,300],[1380,230],[1300,250],[1470,160],[40,820],[30,690],[50,560],[60,450],[260,960],[620,965],[980,960],[1180,950]];
+ const SP=[[420,945],[800,950],[1120,940],[1500,620],[1440,200],[25,620],[1350,120],[600,960]];
+ const RIP=[[1255,655],[1215,630],[1300,675]];
+ return `<defs><linearGradient id="shimG" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fffbe0" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <clipPath id="riceClip"><polygon points="760,215 900,150 1150,235 1000,305"/><polygon points="1040,295 1110,250 1340,320 1210,385"/></clipPath>
+  <radialGradient id="cloudG"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+ <g class="fx" transform="${T}" pointer-events="none">
+  ${W.map(([x,y],i)=>`<path class="wv" style="animation-delay:-${(i*0.7)%4}s" d="M${x-20} ${y} q10 -7 20 0 t20 0"/>`).join('')}
+  ${SP.map(([x,y],i)=>`<path class="sp" style="animation-delay:-${(i*0.9)%3}s;transform-origin:${x}px ${y}px" d="M${x} ${y-8} L${x+2} ${y-2} L${x+8} ${y} L${x+2} ${y+2} L${x} ${y+8} L${x-2} ${y+2} L${x-8} ${y} L${x-2} ${y-2}Z"/>`).join('')}
+  <g clip-path="url(#riceClip)"><rect class="shim" x="640" y="120" width="180" height="300" fill="url(#shimG)"/><rect class="shim s2" x="640" y="120" width="140" height="300" fill="url(#shimG)"/></g>
+  ${RIP.map(([x,y],i)=>`<ellipse class="rip" style="animation-delay:-${i*1.1}s;transform-origin:${x}px ${y}px" cx="${x}" cy="${y}" rx="16" ry="6"/>`).join('')}
+  <image class="boat" href="${IMG('fx_boat')}" x="1235" y="85" width="185" height="125"/>
+  <image class="egret" href="${IMG('fx_egret')}" x="1318" y="590" width="92" height="110"/>
+  <image class="tractor" href="${IMG('fx_tractor')}" x="995" y="720" width="260" height="160"/>
+  ${[0,1,2,3].map(i=>`<circle class="smk" style="animation-delay:-${i*0.8}s" cx="${1288+i%2*4}" cy="452" r="6"/>`).join('')}
+  ${[[0,1],[1,.8],[2,1.1]].map(([i,s])=>`<g class="bird" style="animation-delay:-${i*5}s"><g transform="translate(0 ${160+i*40}) scale(${s})"><path class="wing" d="M-12 0 Q-6 -8 0 0 Q6 -8 12 0" fill="none" stroke="#3d3d3d" stroke-width="3" stroke-linecap="round"/></g></g>`).join('')}
+  ${[['#ff8cc6','M300 640 C340 600 380 660 420 620 S500 600 460 680 S340 700 300 640'],['#ffd43b','M1150 560 C1190 520 1240 560 1210 600 S1120 620 1150 560'],['#a5d8ff','M560 330 C600 300 660 340 620 370 S540 380 560 330']].map(([c,p],i)=>`<g><g class="bfly"><ellipse cx="-4" cy="0" rx="6" ry="4" fill="${c}"/><ellipse cx="4" cy="0" rx="6" ry="4" fill="${c}"/><rect x="-1" y="-4" width="2" height="8" fill="#5c3a1e"/></g><animateMotion dur="${9+i*3}s" repeatCount="indefinite" path="${p}"/></g>`).join('')}
+  <g class="cloud c1"><ellipse cx="0" cy="0" rx="90" ry="34" fill="url(#cloudG)"/><ellipse cx="50" cy="-14" rx="60" ry="28" fill="url(#cloudG)"/><ellipse cx="-50" cy="-8" rx="55" ry="24" fill="url(#cloudG)"/></g>
+  <g class="cloud c2"><ellipse cx="0" cy="0" rx="70" ry="26" fill="url(#cloudG)"/><ellipse cx="40" cy="-10" rx="46" ry="22" fill="url(#cloudG)"/></g>
+ </g>`; }
 function buildBoard(){
  const sc=$('#scene'); sc.innerHTML='';
  svgRoot=S('svg',{viewBox:'0 0 1536 1024',preserveAspectRatio:'xMidYMid meet',id:'world'}); sc.appendChild(svgRoot);
- const BS=1.24; svgRoot.innerHTML=`<image href="${IMG('bg_island')}" x="${768-768*BS}" y="${512-512*BS-20}" width="${1536*BS}" height="${1024*BS}"/>`;
+ const BS=1.24; svgRoot.innerHTML=`<image href="${IMG('bg_island')}" x="${768-768*BS}" y="${512-512*BS-20}" width="${1536*BS}" height="${1024*BS}"/>`+sceneFX(BS);
  // 中央招牌
  svgRoot.insertAdjacentHTML('beforeend',`<g class="logo">${spr('ui_logo',772,628,300)}<text x="772" y="578" font-size="36" font-weight="900" text-anchor="middle" fill="#fff" stroke="#7a4e2a" stroke-width="8" paint-order="stroke">園藝科大富翁</text></g>`);
  tileEls.length=0; const gT=S('g'); svgRoot.appendChild(gT); const gL=S('g',{class:'labels'});
