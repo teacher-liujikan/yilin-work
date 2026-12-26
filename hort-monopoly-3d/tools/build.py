@@ -3,6 +3,12 @@
 import sys, re, json, colorsys
 src, out = sys.argv[1], sys.argv[2]
 t = open(src, encoding='utf8').read()
+# A 版自己的班級連線（包在 A-CLS 記號裡）先拿掉，3D 版用自己的 class.js
+t = re.sub(r'/\*A-CLS\*/\n.*?/\*/A-CLS\*/\n', '', t, flags=re.S)
+t = re.sub(r'<!--A-CLS--><script>const STUDENT.*?<!--/A-CLS-->\n', '', t, flags=re.S)
+t = re.sub(r'\n<!--A-CLS--><script src.*?<!--/A-CLS-->', '', t, flags=re.S)
+t = re.sub(r'<!--A-CLS-->.*?<!--/A-CLS-->', '', t, flags=re.S)
+t = re.sub(r'/\*A-CLS\*/.*?/\*/A-CLS\*/', '', t, flags=re.S)
 
 def R(a, b, n=1):
     global t
