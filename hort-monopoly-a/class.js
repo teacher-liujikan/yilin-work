@@ -11,8 +11,8 @@ const PAGE=location.origin+location.pathname.replace(/index\.html$/,'');
 const TEACHER_ONLY=new Set(['aDone','aCancel','sGo','sNo','tOk','tNo']);
 const btnsOf=root=>[...root.querySelectorAll('button')];
 // 哪一組可以按這個按鈕：拍賣出價看按鈕是哪一組的；老師專用的按鈕學生不能按；其餘由「這個對話框屬於哪一組」決定
-function allowed(b,tk,own,over,lock){ if(lock||over||b.disabled) return false; if(b.closest('.bd')) return +b.dataset.k===tk;
- if(TEACHER_ONLY.has(b.id)||b.dataset.s!=null||b.dataset.l!=null||b.dataset.b!=null) return false; return tk===own; }
+// 學生平板只能按「答題選項」（和另外的擲骰子鈕）；買地、抽卡、拍賣、刪去卡等其他按鈕一律由老師在黑板上操作
+function allowed(b,tk,own,over,lock){ if(lock||over||b.disabled) return false; if(!b.classList.contains('opt')||b.closest('.bd')) return false; return tk===own; }
 
 /* ================= 老師端 ================= */
 if(!STUDENT){
@@ -145,8 +145,9 @@ function draw(){ const tk=S.team-1, st=S.st, y=scrollY;
  const box=document.getElementById('sMd');
  if(box){ box.querySelectorAll('.bar').forEach(b=>{ if(b.dataset.h) b.style.height=b.dataset.h+'px'; });
   const tb=box.querySelector('.tbar'); if(tb) tb.outerHTML='<div class="snote" style="margin:4px 0">⏱ 這一題有限時，倒數請看老師的螢幕</div>';
-  btnsOf(box).forEach((b,i)=>{ const ok=allowed(b,tk,st.own,over,st.lock)&&S.sent!==st.pid; if(!ok){ b.disabled=true; return; }
-   b.onclick=()=>{ S.sent=st.pid; send('c'+st.pid,{i}); btnsOf(box).forEach(x=>x.disabled=true); b.classList.add('on'); setTimeout(()=>{ if(S.sent===st.pid&&S.st&&S.st.pid===st.pid){ S.sent=null; draw(); } },2500); }; }); }
+  let nOk=0; btnsOf(box).forEach((b,i)=>{ const ok=allowed(b,tk,st.own,over,st.lock)&&S.sent!==st.pid; if(!ok){ b.disabled=true; return; } nOk++;
+   b.onclick=()=>{ S.sent=st.pid; send('c'+st.pid,{i}); btnsOf(box).forEach(x=>x.disabled=true); b.classList.add('on'); setTimeout(()=>{ if(S.sent===st.pid&&S.st&&S.st.pid===st.pid){ S.sent=null; draw(); } },2500); }; });
+  if(!nOk&&mine&&!over&&!st.lock) box.insertAdjacentHTML('afterend','<div class="snote">👩‍🏫 這一步請看黑板，由老師操作</div>'); }
  scrollTo(0,y);
 }
 draw(); if(S.team) connect();
