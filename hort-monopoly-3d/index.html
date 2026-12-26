@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>園藝科大富翁 3D</title>
+<meta name="claude:search" content="園藝科大富翁 3D 是高職農業概論的分組複習遊戲。各組擲骰子繞一座低彩度的 3D 台灣農村小島，答統測歷屆試題才能買地、升級、打折過路費，還有機會命運卡、拍賣和土地公廟。老師可以開班級，學生掃 QR code 用平板擲骰子、選角色和作答。">
+<style>
+:root{--ink:#392e20;--paper:#f8efd6;--wood:#775c40;--wood2:#533f2d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);overflow:hidden;background:#74a5c3}
+button{font:inherit;cursor:pointer;color:inherit}
+#scene{position:fixed;left:0;right:0;top:0;bottom:118px}
+#world{width:100%;height:100%;display:block}
+.waves{animation:wv 6s linear infinite}
+@keyframes wv{to{transform:translateX(120px)}}
+.spin{animation:sp 5s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tl{cursor:pointer}
+.tl.hl .top{animation:hl .8s infinite}
+@keyframes hl{50%{stroke:#d1b362;stroke-width:12;filter:drop-shadow(0 0 10px #d1b362)}}
+.tok .bob{animation:none}
+.tok.act .bob{animation:bob .9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+/* HUD */
+.hud{position:fixed;left:12px;top:10px;z-index:20;background:linear-gradient(180deg,#e4eeeaee,#b5d1dbee);border:3px solid #fff;border-radius:18px;box-shadow:0 6px 18px #0003;padding:8px 14px;min-width:230px}
+.hud .r1{font-size:20px;font-weight:900;color:#3d6583}
+.hud .r2{font-size:24px;font-weight:900}
+.hud .r3{font-size:13px;color:#3d6583;font-weight:700}
+.tools{position:fixed;right:10px;top:10px;z-index:20;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+.pb{background:#ffffffe8;border:3px solid #fff;border-radius:12px;padding:6px 10px;font-weight:900;font-size:14px;box-shadow:0 3px 0 #0003;white-space:nowrap}
+.pb.warn{background:#e29e96;color:#fff}
+#logBox{position:fixed;right:10px;top:58px;z-index:19;width:min(320px,60vw);max-height:40vh;overflow:auto;background:#f8efd6f0;border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.5;box-shadow:0 6px 18px #0003;display:none;border:3px solid #fff}
+#logBox.on{display:block}
+#logBox div{border-bottom:1px dashed #c9bc9d}
+#bar{position:fixed;left:0;right:0;bottom:0;height:118px;z-index:20;background:linear-gradient(180deg,#74a5c3,#437093);border-top:4px solid #b5d1db;display:flex;align-items:center;gap:10px;padding:8px 12px;box-shadow:0 -6px 20px #0003}
+#teams{flex:1;display:flex;gap:8px;overflow-x:auto;height:100%;align-items:center}
+.team{flex:1;min-width:170px;max-width:290px;height:96px;background:#ffffff26;border-radius:16px;padding:6px 10px 6px 6px;display:grid;grid-template-columns:72px 1fr;grid-template-rows:auto auto auto;column-gap:8px;align-items:center;color:#fff;border:3px solid transparent;transition:transform .3s,background .3s}
+.team .av{grid-row:1/4;width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:#fff;overflow:hidden;box-shadow:0 3px 0 #0003}
+.team .tn{font-weight:900;font-size:18px;text-shadow:0 2px 0 #0004;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .mo{font-weight:900;font-size:24px;color:#efe3bc;text-shadow:0 2px 0 #0005;font-variant-numeric:tabular-nums}
+.team .mo.neg{color:#eab5ac}
+.team .st{font-size:13px;font-weight:700;white-space:nowrap;opacity:.95}
+.team.act{background:#ffffff4d;border-color:#d1b362;transform:translateY(-14px);box-shadow:0 0 22px #d1b362}
+.team.out{opacity:.4;filter:grayscale(1)}
+#dicebox{flex:none;display:flex;align-items:center;gap:10px;background:#ffffff26;border-radius:16px;padding:8px 12px;height:96px}
+.die{width:70px;height:70px;background:#fff;border-radius:16px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;box-shadow:inset 0 -5px 0 #ddd,0 5px 0 #0003}
+.die i{border-radius:50%;margin:16%}
+.die i.on{background:#b75a56}
+.roll{font-size:24px;font-weight:900;padding:12px 20px;border-radius:40px;border:4px solid #fff;background:linear-gradient(180deg,#dbc47f,#bd8b38);box-shadow:0 6px 0 #7f5a26;color:#412f13;white-space:nowrap}
+.roll:not(:disabled){animation:rp 1.2s infinite}
+@keyframes rp{50%{transform:scale(1.06)}}
+.roll:active{transform:translateY(4px)}
+.roll:disabled{filter:grayscale(.7);opacity:.6;cursor:default}
+#msg{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:18;background:#f8efd6ee;border:3px solid #fff;border-radius:40px;padding:6px 22px;font-weight:900;font-size:20px;box-shadow:0 4px 14px #0003;white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
+#msg:empty{display:none}
+#yl-sign{position:fixed;left:50%;bottom:121px;transform:translateX(-50%);z-index:15;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000a}
+@media (max-width:760px){
+ #scene{bottom:200px}
+ #bar{height:200px;flex-direction:column;align-items:stretch;padding:6px}
+ #teams{height:auto;flex:1}
+ .team{min-width:190px;height:84px;grid-template-columns:56px 1fr}
+ .team .av{width:56px;height:56px}
+ #dicebox{height:auto;justify-content:center;padding:4px}
+ .die{width:50px;height:50px;padding:6px}
+ .roll{font-size:18px;padding:8px 16px}
+ #yl-sign{bottom:203px}
+ #msg{top:auto;bottom:212px;font-size:15px;max-width:94vw}
+ .hud{min-width:0;padding:6px 10px}.hud .r2{font-size:18px}.hud .r1{font-size:15px}
+ .tools{top:auto;bottom:250px;right:6px}.pb{font-size:12px;padding:4px 7px}
+}
+/* modal */
+.ov{position:fixed;inset:0;background:#1e181099;display:none;align-items:center;justify-content:center;z-index:40;padding:14px}
+.ov.on{display:flex}
+.md{width:min(860px,100%);max-height:96vh;overflow:auto;background:var(--paper);border-radius:20px;border:6px solid var(--wood);box-shadow:0 12px 0 var(--wood2),0 30px 60px #0007;padding:20px clamp(14px,3vw,30px)}
+.purpose{display:inline-block;background:var(--c,#44764a);color:#fff;font-weight:900;padding:5px 14px;border-radius:30px;font-size:clamp(15px,1.8vw,20px)}
+.badge{display:inline-block;margin-left:8px;background:#efe3bc;border:2px solid #bd8b38;color:#7f5a26;font-weight:900;border-radius:8px;padding:2px 8px;font-size:15px}
+.qt{font-size:clamp(20px,2.6vw,30px);font-weight:900;margin:14px 0;white-space:pre-line;line-height:1.45}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;padding:12px 14px;border-radius:12px;border:3px solid #c9bc9d;background:#fff;font-size:clamp(17px,2.1vw,24px);font-weight:700;transition:.2s}
+.opt b{flex:none;width:1.6em;height:1.6em;border-radius:50%;background:#775c40;color:#fff;display:grid;place-items:center;font-size:.85em}
+.opt:hover:not(:disabled){border-color:#bd8b38;transform:translateY(-2px)}
+.opt.ok{border-color:#44764a;background:#d6eccc}
+.opt.ok b{background:#44764a}
+.opt.bad{border-color:#a5504c;background:#f7dfd4}
+.opt.bad b{background:#a5504c}
+.opt:disabled{cursor:default}
+.tbar{height:8px;border-radius:6px;background:#dcd1b4;margin-top:12px;overflow:hidden}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,#bd8b38,#b75a56);width:100%}
+.fb{margin-top:14px;border-radius:14px;padding:12px 16px;display:none}
+.fb.ok{display:block;background:#e8f3dc;border:3px solid #44764a}
+.fb.bad{display:block;background:#fcece0;border:3px solid #a5504c}
+.fbh{display:flex;align-items:center;gap:10px;font-size:clamp(26px,3.4vw,38px);font-weight:900}
+.fb.ok .fbh{color:#44764a}.fb.bad .fbh{color:#a5504c}
+.fbh .ic{width:1.3em;height:1.3em;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.8em;flex:none}
+.fb.ok .ic{background:#44764a}.fb.bad .ic{background:#a5504c}
+.fb p{margin:8px 0 0;font-size:clamp(16px,1.9vw,21px);line-height:1.6}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.ab{padding:12px 22px;border-radius:14px;border:0;font-weight:900;font-size:clamp(17px,2vw,22px);box-shadow:0 5px 0 #0003;background:#dcd1b4}
+.ab.pri{background:linear-gradient(180deg,#83be85,#4b8552);color:#fff;box-shadow:0 5px 0 #2e532e}
+.ab.red{background:linear-gradient(180deg,#e29e96,#b75a56);color:#fff;box-shadow:0 5px 0 #743835}
+.ab:disabled{opacity:.45;cursor:default}
+.ab:active:not(:disabled){transform:translateY(3px)}
+.big{text-align:center}
+.big .e{font-size:clamp(60px,10vw,110px);line-height:1.1}
+.big h2{margin:6px 0;font-size:clamp(26px,3.6vw,42px)}
+.big p{font-size:clamp(17px,2.1vw,23px);margin:6px 0;line-height:1.6}
+.card3d{perspective:1000px;width:min(420px,80vw);height:min(260px,50vw);margin:0 auto}
+.card3d .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+.card3d.flip .in{transform:rotateY(180deg)}
+.card3d .f,.card3d .b{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;border:5px solid #fff;box-shadow:0 8px 0 #0003}
+.card3d .f{background:repeating-linear-gradient(45deg,var(--cc) 0 14px,color-mix(in srgb,var(--cc) 80%,#000) 14px 28px);color:#fff;font-size:clamp(40px,7vw,80px);font-weight:900;text-shadow:0 4px 0 #0005}
+.card3d .b{background:#fff;transform:rotateY(180deg);font-size:clamp(20px,2.6vw,28px);font-weight:900;color:var(--ink)}
+.card3d .b .ce{font-size:2em}
+.fly{position:fixed;width:22px;height:22px;margin:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#efe3bc,#c1953d 60%,#b27635);border:2px solid #7f5a26;z-index:60;pointer-events:none}
+.float{position:fixed;transform:translate(-50%,-50%);font-weight:900;font-size:26px;z-index:61;pointer-events:none;text-shadow:0 2px 0 #fff,0 0 8px #fff;white-space:nowrap}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
+/* setup */
+#setup{position:fixed;inset:0;z-index:50;overflow:auto;background:inherit;display:flex;justify-content:center;align-items:flex-start;padding:20px 12px}
+.sp{width:min(880px,100%);background:var(--paper);border-radius:22px;border:6px solid var(--wood);box-shadow:0 12px 0 var(--wood2);padding:20px clamp(14px,3vw,32px)}
+.sp h1{margin:0;font-size:clamp(32px,5vw,56px);font-weight:900;color:#4b8552;text-shadow:0 4px 0 #bce0b6}
+.sp .ds{color:#6c5a3f;margin:4px 0 12px;line-height:1.6}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.row>label{font-weight:900;min-width:84px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:3px solid #c9bc9d;background:#fff;border-radius:10px;padding:7px 14px;font-weight:900;font-size:16px}
+.seg button.on{border-color:#4b8552;background:#d6eccc;color:#2e532e}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;width:100%}
+.names div{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid #c9bc9d;border-radius:12px;padding:2px 2px 2px 10px}
+.names i{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 2px #0002}
+.names input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:18px;font-weight:900;padding:8px 4px;color:var(--ink)}
+.names input:focus{outline:none}
+.rules{background:#fff;border-radius:14px;padding:10px 16px;margin:10px 0;line-height:1.7;font-size:15px;border:2px dashed #c9bc9d}
+.rules b{color:#4b8552}
+.go{display:block;width:100%;margin-top:10px;padding:16px;border:0;border-radius:16px;font-size:26px;font-weight:900;letter-spacing:6px;color:#fff;background:linear-gradient(180deg,#83be85,#4b8552);box-shadow:0 7px 0 #2e532e}
+.go:active{transform:translateY(4px);box-shadow:0 3px 0 #2e532e}
+/* end */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:280px;margin:16px 0 6px}
+.pod{width:min(130px,22vw);text-align:center;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.pod .bar{background:var(--c);border-radius:12px 12px 0 0;border:4px solid #fff;border-bottom:0;box-shadow:0 0 0 3px #0002;height:0;display:flex;align-items:flex-start;justify-content:center;color:#fff;font-size:34px;font-weight:900;text-shadow:0 3px 0 #0005;padding-top:6px}
+.pod .pn{font-weight:900;font-size:18px;margin-bottom:4px}
+.pod .pa{font-weight:900;color:#44764a}
+.rank{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px}
+.rank td,.rank th{padding:6px;border-bottom:1px dashed #c9bc9d;text-align:center}
+
+#setup{background:radial-gradient(circle at 30% 20%,#c2d0a6,#7d9859 60%,#5c7843)}
+/* setup */
+#setup{position:fixed;inset:0;z-index:50;overflow:auto;background:inherit;display:flex;justify-content:center;align-items:flex-start;padding:20px 12px}
+.sp{width:min(880px,100%);background:var(--paper);border-radius:22px;border:6px solid var(--wood);box-shadow:0 12px 0 var(--wood2);padding:20px clamp(14px,3vw,32px)}
+.sp h1{margin:0;font-size:clamp(32px,5vw,56px);font-weight:900;color:#4b8552;text-shadow:0 4px 0 #bce0b6}
+.sp .ds{color:#6c5a3f;margin:4px 0 12px;line-height:1.6}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.row>label{font-weight:900;min-width:84px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:3px solid #c9bc9d;background:#fff;border-radius:10px;padding:7px 14px;font-weight:900;font-size:16px}
+.seg button.on{border-color:#4b8552;background:#d6eccc;color:#2e532e}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;width:100%}
+.names div{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid #c9bc9d;border-radius:12px;padding:2px 2px 2px 10px}
+.names i{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 2px #0002}
+.names input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:18px;font-weight:900;padding:8px 4px;color:var(--ink)}
+.names input:focus{outline:none}
+.rules{background:#fff;border-radius:14px;padding:10px 16px;margin:10px 0;line-height:1.7;font-size:15px;border:2px dashed #c9bc9d}
+.rules b{color:#4b8552}
+.go{display:block;width:100%;margin-top:10px;padding:16px;border:0;border-radius:16px;font-size:26px;font-weight:900;letter-spacing:6px;color:#fff;background:linear-gradient(180deg,#83be85,#4b8552);box-shadow:0 7px 0 #2e532e}
+.go:active{transform:translateY(4px);box-shadow:0 3px 0 #2e532e}
+/* end */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:280px;margin:16px 0 6px}
+.pod{width:min(130px,22vw);text-align:center;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.pod .bar{background:var(--c);border-radius:12px 12px 0 0;border:4px solid #fff;border-bottom:0;box-shadow:0 0 0 3px #0002;height:0;display:flex;align-items:flex-start;justify-content:center;color:#fff;font-size:34px;font-weight:900;text-shadow:0 3px 0 #0005;padding-top:6px}
+.pod .pn{font-weight:900;font-size:18px;margin-bottom:4px}
+.pod .pa{font-weight:900;color:#44764a}
+.rank{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px}
+.rank td,.rank th{padding:6px;border-bottom:1px dashed #c9bc9d;text-align:center}
+
+.team .tn{display:flex;align-items:center;gap:4px}
+.inv{margin-left:auto;font-size:15px;display:flex;gap:2px;align-items:center}
+.inv .hp{background:#ffffff40;border-radius:8px;padding:0 5px;font-size:13px}
+.helps{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;font-weight:700;color:#6c5a3f}
+.hb2{border:3px solid #cf8395;background:#fae9e3;color:#894054;border-radius:30px;padding:6px 14px;font-weight:900;font-size:16px}
+.hb2:disabled{opacity:.4;cursor:default}
+.callbox{display:none;align-items:center;justify-content:center;gap:14px;margin-top:10px;background:#efe3bc;border:3px solid #c1953d;border-radius:14px;padding:8px;font-weight:900;font-size:22px}
+.callbox b{font-size:44px;color:#b5693e;min-width:1.4em;text-align:center}
+.callbox .cc{font-size:34px;animation:ring .3s infinite}
+@keyframes ring{50%{transform:rotate(18deg)}}
+.opt.cut{opacity:.25;text-decoration:line-through}
+.auc{text-align:center;background:#fff;border-radius:14px;padding:10px;border:3px dashed #c9bc9d;margin:8px 0}
+.ab1{color:#6c5a3f;font-weight:700}.ab2{font-size:44px;font-weight:900;color:#b5693e}.ab3{font-size:20px;min-height:1.4em}.ab4{font-weight:900;color:#a5504c;min-height:1.4em;font-size:20px}
+.cd{height:10px;background:#dcd1b4;border-radius:6px;overflow:hidden;margin:6px 20px}.cd i{display:block;height:100%;background:linear-gradient(90deg,#c1953d,#b75a56);transition:width .9s linear}
+.bids{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.bd{display:flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--c);border-radius:12px;padding:6px 8px}
+.bd span{flex:1;font-weight:900;color:var(--c);display:flex;flex-direction:column}.bd small{color:#6c5a3f;font-size:13px}
+.bd button{border:0;border-radius:10px;padding:8px 10px;font-weight:900;background:var(--c);color:#fff;font-size:15px}
+.bd button:disabled{opacity:.35;cursor:default}
+.trow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.trow>label{font-weight:900;min-width:60px}
+.names{grid-template-columns:1fr!important}
+.names .nrow{flex-wrap:wrap;padding:6px 8px 8px 10px}
+.names .nrow input{flex:0 1 170px}
+.names .roles,.names .rdesc{border:0!important;background:none!important;padding:0!important}
+.names .roles{display:flex;gap:4px;flex-wrap:wrap}
+.names .roles button{border:2px solid #c9bc9d;background:#fff;border-radius:10px;padding:3px 7px;font-size:20px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.names .roles button small{font-size:11px;font-weight:900;color:#6c5a3f}
+.names .roles button.on{border-color:#4b8552;background:#d6eccc}
+.names .rdesc{width:100%;font-size:14px;color:#44764a;font-weight:700}
+
+.dice{display:flex;gap:6px}
+.mods{display:flex;flex-direction:column;gap:6px}
+.mb{border:3px solid #fff;background:#ffffffd9;border-radius:12px;padding:5px 10px;font-weight:900;font-size:15px;white-space:nowrap;box-shadow:0 3px 0 #0003}
+.mb.on{background:#d6eccc;color:#2e532e}
+.mb.boost{background:linear-gradient(90deg,#ce9257,#c66762);color:#fff;animation:bz .8s infinite}
+@keyframes bz{50%{box-shadow:0 0 18px #ce9257,0 3px 0 #0003;transform:scale(1.04)}}
+body.boosting #bar{background:linear-gradient(180deg,#ce9257,#b5693e);border-top-color:#ead1ac}
+body.boosting .hud::after{content:"⚡ 加速中：過路費 ×2";display:block;margin-top:4px;font-weight:900;color:#b5693e}
+@media (max-width:760px){.mods{flex-direction:row}.mb{font-size:12px;padding:4px 6px}}
+.sfs{position:fixed;right:14px;top:12px;z-index:55;background:#f8efd6;border:4px solid #775c40;border-radius:14px;padding:8px 16px;font-weight:900;font-size:18px;box-shadow:0 4px 0 #533f2d;cursor:pointer}
+.sfs:active{transform:translateY(3px);box-shadow:0 1px 0 #533f2d}
+
+.hud .r4{font-size:14px;font-weight:900;color:#a5504c;max-width:300px;margin-top:4px;line-height:1.35}
+#rank{position:fixed;right:10px;top:62px;z-index:18;width:190px;background:#f8efd6e8;border:3px solid #fff;border-radius:16px;padding:8px;box-shadow:0 6px 18px #0003}
+.rkh{font-weight:900;text-align:center;margin-bottom:4px;color:#6c5a3f}
+.rk{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:10px;border-left:6px solid var(--c);margin:3px 0;background:#fff;position:relative}
+.rk .rn{width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:13px}
+.rk .rnm{flex:1;font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk .ra{font-weight:900;font-size:13px;color:#44764a;font-variant-numeric:tabular-nums}
+.rk .mv{font-style:normal;font-size:12px;width:12px}.rk .mv.up{color:#44764a}.rk .mv.dn{color:#a5504c}
+.rk.out{opacity:.45}
+.say{position:fixed;z-index:39;background:#fff;border:3px solid var(--c);border-radius:16px;padding:6px 12px;font-weight:900;font-size:18px;white-space:nowrap;box-shadow:0 4px 10px #0003;pointer-events:none}
+.say::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--c)}
+.combo{margin-top:8px;font-size:clamp(20px,2.6vw,28px);font-weight:900;color:#b5693e;animation:cb .6s ease-out}
+@keyframes cb{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.fire{margin-left:4px;font-size:14px;background:#ce9257;color:#fff;border-radius:10px;padding:0 6px;animation:bz .8s infinite}
+.nw{font-size:clamp(22px,3vw,34px)!important;font-weight:900;color:#a5504c}
+.e.news{animation:np .8s ease-out}@keyframes np{0%{transform:rotate(-30deg) scale(.2)}70%{transform:rotate(8deg) scale(1.2)}100%{transform:none}}
+.jiao{display:flex;justify-content:center;gap:40px;margin:20px 0 6px;perspective:600px;min-height:70px}
+.jb{display:inline-block;width:90px;height:44px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:linear-gradient(180deg,#dc8a83,#a5504c);box-shadow:0 6px 0 #672f2c}
+.jb.flat{border-radius:50% 50% 50% 50%/30% 30% 70% 70%;background:linear-gradient(180deg,#eab5ac,#b75a56);box-shadow:inset 0 -6px 0 #fff3,0 4px 0 #672f2c}
+.jb.round{background:radial-gradient(ellipse at 50% 30%,#e29e96,#89403d 70%)}
+.jres{font-size:clamp(18px,2.2vw,24px)!important;min-height:3em}
+body.fest #bar{background:linear-gradient(180deg,#d1b362,#b98237)!important}
+@media (max-width:760px){#rank{display:none}}
+
+.dbl{position:fixed;left:50%;top:44%;z-index:46;text-align:center;pointer-events:none;background:radial-gradient(circle,#f8efd6 55%,#f8efd600 72%);padding:40px 70px}
+.dbl .d1{font-size:clamp(44px,7vw,92px);font-weight:900;color:#fff;-webkit-text-stroke:8px #b5693e;paint-order:stroke fill;text-shadow:0 8px 0 #87512f,0 0 30px #d1b362;white-space:nowrap}
+.dbl .d2{font-size:clamp(30px,4vw,52px);font-weight:900;color:#a5504c;margin-top:4px}
+.dbl .d3{font-size:clamp(20px,2.4vw,30px);font-weight:900;color:#392e20}.dbl .d3 b{color:#44764a;font-size:1.3em}
+.die.gold{box-shadow:0 0 0 5px #d1b362,0 0 28px #d1b362,0 5px 0 #0003!important}
+
+/* ===== A 版插圖覆寫 ===== */
+html,body{background:#679eb5}
+#scene{background:radial-gradient(circle at 50% 45%,#99c6d3,#679eb5 70%)}
+.waves{display:none}
+#bar{background:linear-gradient(180deg,#7eb3c2,#4a81a1)}
+.team .av{position:relative;overflow:visible;border:4px solid #fff;background:#fff}
+.team .av img{border-radius:50%}
+.team .av .num{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;color:#fff;font-size:14px;display:grid;place-items:center;border:2px solid #fff}
+.team .mo{display:flex;align-items:center;gap:4px}.team .mo .ci{width:24px;height:24px}
+.inv .ii{width:20px;height:20px;object-fit:contain}
+.die{background:linear-gradient(145deg,#e4cfab,#be9e79);box-shadow:inset 0 -5px 0 #a0815f,0 5px 0 #0003;border:2px solid #917152}
+.die i.on{background:radial-gradient(circle at 35% 30%,#e29e96,#a5504c)}
+.fly{background:url(img/ui_coin.webp) center/contain no-repeat;border:0;width:30px;height:30px;margin:-15px}
+.eimg{width:clamp(110px,16vw,180px);height:auto;filter:drop-shadow(0 6px 8px #0003)}
+.card3d{width:min(300px,70vw);height:min(420px,98vw)}
+.card3d .f{border:0;box-shadow:0 10px 24px #0005}
+.card3d .b{justify-content:flex-start;gap:8px;padding:14px}
+.card3d .cimg{width:100%;height:58%;object-fit:cover;border-radius:12px}
+.podium{height:300px}
+.slogo{position:relative;width:min(460px,90%);margin:0 auto 4px}.slogo img{width:100%;display:block}
+.slogo span{position:absolute;left:0;right:0;top:57%;transform:translateY(-50%);text-align:center;font-size:clamp(28px,5vw,46px);font-weight:900;color:#fff;-webkit-text-stroke:7px #6b533c;paint-order:stroke fill;text-shadow:0 4px 0 #533f2d}
+.names .roles button{padding:3px 4px}
+.tok .bob image{filter:drop-shadow(0 3px 2px #0005)}
+/* 背景小動畫 */
+.fx .wv{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:0;animation:wv2 4s ease-in-out infinite}
+@keyframes wv2{0%{opacity:0;transform:translateX(-12px)}40%{opacity:.85}100%{opacity:0;transform:translateX(16px)}}
+.fx .sp{fill:#fff;opacity:0;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+.fx .shim{animation:sh 6s linear infinite;transform:skewX(-25deg)}
+.fx .shim.s2{animation-delay:-3s}
+@keyframes sh{0%{transform:translateX(0) skewX(-25deg)}100%{transform:translateX(760px) skewX(-25deg)}}
+.fx .rip{fill:none;stroke:#fff;stroke-width:2.5;opacity:0;animation:rp2 3.3s ease-out infinite}
+@keyframes rp2{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(2.4)}}
+.fx .boat{transform-box:fill-box;transform-origin:50% 80%;animation:boat 3.6s ease-in-out infinite}
+@keyframes boat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(5px) rotate(2deg)}}
+.fx .egret{transform-box:fill-box;transform-origin:50% 100%;animation:eg 4s ease-in-out infinite}
+@keyframes eg{0%,70%,100%{transform:none}78%{transform:rotate(-4deg) translateY(1px)}86%{transform:rotate(3deg)}}
+.fx .tractor{transform-box:fill-box;transform-origin:50% 100%;animation:tr .25s steps(2) infinite}
+@keyframes tr{0%{transform:translateY(0)}100%{transform:translateY(-1.5px)}}
+.fx .smk{fill:#dcdcd3;opacity:0;animation:smk 3.2s ease-out infinite}
+@keyframes smk{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.8}100%{opacity:0;transform:translate(10px,-60px) scale(2.2)}}
+.fx .bird{animation:bird 16s linear infinite}
+@keyframes bird{0%{transform:translate(-120px,0)}100%{transform:translate(1700px,-80px)}}
+.fx .wing{transform-box:fill-box;transform-origin:50% 50%;animation:flap .5s ease-in-out infinite}
+@keyframes flap{50%{transform:scaleY(-.6)}}
+.fx .bfly{transform-box:fill-box;transform-origin:50% 50%;animation:bf .25s ease-in-out infinite}
+@keyframes bf{50%{transform:scaleX(.25)}}
+.fx .cloud{opacity:.55}
+.fx .c1{animation:cl1 60s linear infinite}.fx .c2{animation:cl2 80s linear infinite}
+@keyframes cl1{0%{transform:translate(-200px,150px)}100%{transform:translate(1800px,130px)}}
+@keyframes cl2{0%{transform:translate(1800px,60px)}100%{transform:translate(-200px,90px)}}
+@media (prefers-reduced-motion:reduce){.fx *{animation:none!important}}
+
+
+/* ===== 3D 版主題：低彩度、紙張感 ===== */
+:root{--ink:#4a3f35;--paper:#f8f2e2;--wood:#a98a62;--wood2:#7d6547;--line:#d9cdb0;--accent:#a85f4c}
+html,body{background:#cfdcd6;font-family:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.qt,.opt,.fb p,.rules{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+#scene{background:linear-gradient(#ece6d6,#cfdcd6);touch-action:none}
+#cv3d{width:100%;height:100%;display:block;touch-action:none}
+.hud{background:#f8f2e2ee;border-color:#fffaf0}
+.hud .r1,.hud .r3{color:#6a5d50}
+#bar{background:linear-gradient(180deg,#b7a685,#8f7d62);border-top-color:#d9cdb0}
+#setup{background:radial-gradient(circle at 30% 20%,#d5dcc0,#a9b78f 60%,#8a9a78)}
+#yl-sign{color:#fffaf0}
+.zm button{border-color:#fffaf0;background:#f8f2e2e6;color:var(--ink)}
+.ab.pri,.roll,.go{filter:saturate(.9)}
+/* 班級連線 */
+#clsBox{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.cbtn{font-size:18px;font-weight:900;padding:10px 16px;border-radius:14px;border:3px solid var(--line);background:#fffaf0;box-shadow:0 3px 0 #c9bd9f}
+.cbtn.pri{background:var(--accent);color:#fff;border-color:#8a4a3a;box-shadow:0 3px 0 #7a4031}
+.cqr{background:#fff;padding:6px;border-radius:12px;border:3px solid var(--line);line-height:0}
+.cqr svg{width:min(190px,38vw);height:auto;display:block}
+.cinfo{flex:1;min-width:220px;line-height:1.5}
+.ccode{font-size:clamp(30px,5vw,46px);font-weight:900;letter-spacing:.12em;color:var(--accent)}
+.curl{font-size:13px;word-break:break-all;opacity:.8}
+.cteams{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cteams span{padding:3px 10px;border-radius:20px;border:2px solid var(--c);font-weight:900;font-size:14px;opacity:.45}
+.cteams span.on{background:var(--c);color:#fff;opacity:1}
+.cst{font-size:14px;font-weight:700}
+#clsPanel{position:fixed;inset:0;z-index:45;background:#4a3f3588;display:none;align-items:center;justify-content:center;padding:14px}
+#clsPanel.on{display:flex}
+#clsPanel .cp{width:min(640px,100%);max-height:94vh;overflow:auto;background:var(--paper);border:6px solid var(--wood);border-radius:20px;box-shadow:0 10px 0 var(--wood2);padding:18px clamp(14px,3vw,26px)}
+#clsPanel h2{margin:0 0 10px}
+#clsChip{position:fixed;left:12px;bottom:126px;z-index:19;background:#f8f2e2ee;border:3px solid #fffaf0;border-radius:14px;padding:4px 12px;font-weight:900;font-size:15px;display:none;cursor:pointer}
+#clsChip.on{display:block}
+#clsChip i{font-style:normal;display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;color:#fff;font-size:12px;margin-left:3px}
+/* 學生平板 */
+body.stu{overflow:auto;background:#e9e3d2}
+body.stu #scene,body.stu .hud,body.stu #bar,body.stu .tools,body.stu #setup,body.stu #rank,body.stu #msg,body.stu .zm,body.stu #logBox,body.stu #yl-sign,body.stu #clsChip{display:none!important}
+#stu{display:none;min-height:100%;padding:12px clamp(10px,3vw,24px) 40px;max-width:900px;margin:0 auto}
+body.stu #stu{display:block}
+#stu h1{font-size:clamp(24px,5vw,36px);margin:6px 0 2px;text-align:center}
+#stu .sub{text-align:center;opacity:.8;margin-bottom:12px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.pick button{padding:18px 8px;font-size:22px;font-weight:900;border-radius:16px;border:4px solid var(--c);background:#fffaf0;color:var(--c);box-shadow:0 4px 0 #c9bd9f}
+.rolegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.rolegrid button{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;text-align:left;padding:10px;border-radius:16px;border:4px solid var(--line);background:#fffaf0;box-shadow:0 4px 0 #c9bd9f}
+.rolegrid button.on{border-color:var(--c);background:#fff;box-shadow:0 4px 0 var(--c)}
+.rolegrid img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.rolegrid b{font-size:19px;display:block}.rolegrid small{font-size:14px;line-height:1.35;display:block;opacity:.85}
+.sname{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0;flex-wrap:wrap;font-weight:900}
+.sname input{font:inherit;font-size:20px;padding:8px 12px;border:3px solid var(--line);border-radius:12px;width:min(260px,70vw)}
+.scard{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:#fffaf0;border:4px solid var(--c);border-radius:18px;padding:8px 14px 8px 8px}
+.scard img.av{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--c)}
+.scard .nm{font-size:20px;font-weight:900}.scard .st{font-size:14px;opacity:.85}
+.scard .mo{font-size:clamp(24px,5vw,34px);font-weight:900;color:#5f7f58}
+.sturn{margin:12px 0;text-align:center;font-size:clamp(20px,4vw,28px);font-weight:900;padding:10px;border-radius:16px;background:#f8f2e2;border:3px solid var(--line)}
+.sturn.me{background:var(--c);color:#fff;border-color:#fffaf0;animation:rp 1s infinite}
+.smsg{text-align:center;font-weight:900;font-size:18px;min-height:1.4em;margin:6px 0}
+.sroll{display:block;width:100%;padding:26px 10px;font-size:clamp(30px,7vw,48px);font-weight:900;border-radius:24px;border:5px solid #8a4a3a;background:var(--accent);color:#fff;box-shadow:0 8px 0 #7a4031}
+.sroll:active{transform:translateY(5px);box-shadow:0 3px 0 #7a4031}
+.smd{width:100%;max-height:none;margin-top:10px;border-width:5px;padding:14px clamp(10px,3vw,22px)}
+.smd button:disabled{opacity:.55}
+.snote{text-align:center;font-weight:900;margin:8px 0;color:#8a4a3a}
+.srank{margin-top:14px;display:grid;gap:5px}
+.srank div{display:flex;justify-content:space-between;gap:8px;padding:5px 12px;border-radius:12px;background:#fffaf0;border-left:8px solid var(--c);font-weight:900}
+.srank div.me{background:#fff;outline:3px solid var(--c)}
+.sconn{position:fixed;left:0;right:0;top:0;z-index:90;background:#8a4a3a;color:#fff;text-align:center;font-weight:900;padding:6px;display:none}
+.sconn.on{display:block}
+.sfoot{text-align:center;font-size:12px;opacity:.7;margin-top:18px}
+.tools{max-width:calc(100vw - 370px)}.tools .pb{padding:6px 9px;font-size:14px}
+.zm{bottom:128px}.zm button{width:40px;height:40px;font-size:19px}
+@media (max-width:1250px){#rank{top:98px}}
+</style>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script>window.B3ready=new Promise(r=>window._b3r=r); const STUDENT=new URLSearchParams(location.search).get('room');</script>
+</head>
+<body>
+<div id="scene"><canvas id="cv3d"></canvas></div>
+<div class="hud"><div class="r1" id="rnd">第 1 回合</div><div class="r2" id="who"></div><div class="r3" id="qcnt"></div><div class="r4" id="mkt"></div></div>
+<div id="rank"></div>
+<div class="tools"><button class="pb" id="bCls">📱 班級</button><button class="pb" id="bAuc">🔨 拍賣</button><button class="pb" id="bLog">📜 紀錄</button><button class="pb" id="bBgm">♪ 音樂</button><button class="pb" id="bSfx">🔊 音效</button><button class="pb" id="bFs">⛶ 全螢幕</button><button class="pb" id="bEnd">🏁 結算</button><button class="pb" id="bNew">⟲ 新遊戲</button></div>
+<div id="logBox"></div>
+<div id="msg"></div>
+<div id="bar"><div id="teams"></div><div id="dicebox"><div class="dice"><div class="die" id="die"></div><div class="die" id="die2" style="display:none"></div></div><button class="roll" id="bRoll">🎲 擲骰子</button><div class="mods"><button class="mb" id="bDice">🎲 1 顆骰子</button><button class="mb" id="bBoost">⚡ 加速</button></div></div></div>
+<div id="yl-sign">園藝與休閒學程　蔡易霖</div>
+<div id="setup"><button class="sfs" id="sFs">⛶ 全螢幕</button><div class="sp">
+  <div class="slogo"><img src="img/ui_logo.webp"><span>園藝科大富翁</span></div>
+  <div class="row" id="clsRow"><label>班級連線</label><div id="clsBox" style="flex:1"></div></div>
+  <div class="ds">擲骰子走遍蔬菜、農藝、果樹、花卉四大園區！每走到一塊土地都要先答一題<b>農業概論統測歷屆試題</b>，答對才有資格買地、升級，答對過路費還能打 7 折。</div>
+  <div class="row"><label>組數</label><div class="seg" id="sCount"></div></div>
+  <div class="row" style="align-items:flex-start"><label style="padding-top:8px">組別名稱</label><div class="names" id="names" style="flex:1"></div></div>
+  <div class="row"><label>起始籌碼</label><div class="seg" id="sMoney"></div><span style="font-weight:900">自訂 $</span><input id="iMoney" type="number" min="100" max="99999" step="100" style="width:130px;font:inherit;font-size:20px;font-weight:900;padding:6px 10px;border:3px solid #c9bc9d;border-radius:10px;color:#4b8552"></div>
+  <div class="row"><label>回合數</label><div class="seg" id="sRound"></div></div>
+  <div class="row"><label>答題時間</label><div class="seg" id="sTime"></div></div>
+  <div class="row"><label>題目範圍</label><div class="seg" id="sCh"></div></div>
+  <div class="rules">
+    <b>遊戲規則</b><br>
+    ① 輪到的組按「擲骰子」，前進點數格，經過「起點」領 $200。<br>
+    ② 走到<b>沒人的土地</b>：先答題，答對才能買地；答錯這次失去購買資格。<br>
+    ②-1 現金不夠繳罰款或過路費時，必須<b>強制拍賣</b>自己的土地（起標價為價值一半，沒人買就由農會半價收購）；土地賣光還不夠才破產。<br>③ 走到<b>自己的土地</b>：答對可以升級（農地 → 網室 → 溫室 → 觀光農場），<b>觀光農場要連續答對 2 題</b>。<br>
+    ③-1 用 2 顆骰子擲出<b>雙骰同點</b>，獎金＝點數 × $100（6＋6 給 $600）。<br>④ 走到<b>別組的土地</b>：也要答題，答對過路費打 <b>7 折</b>，答錯付全額。<br>
+    ⑤ 題目難度：蔬菜區基礎題、農藝與果樹區進階題、花卉區挑戰題。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡。<b>抽到獎勵卡或道具要答對才能領取；抽到罰款卡答錯，罰款加倍</b>。颱風會把你吹到休耕地。<br>⑦-1 每回合公布「📰 今日行情」，某塊地的過路費或收成會漲跌；<b>最後一回合是豐收祭</b>，過路費和收成翻倍。停在<b>🛕 土地公廟</b>可以擲筊，聖筊有好運。連續答對 3 題起有 🔥 連擊獎勵。<br>⑧ 右下角可切換 <b>1 顆／2 顆骰子</b>；按「⚡ 加速」後<b>所有過路費翻倍</b>，讓遊戲更快分出勝負。<br>⑨ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標，價高者得。<br>
+    ⑩ 回合數到了，或只剩一組沒破產，就結算：<b>總資產＝現金＋土地與建設價值</b>，最高的組獲勝。
+  </div>
+  <button class="go" id="bStart">開始遊戲</button>
+</div></div>
+
+<div class="ov" id="ov"><div class="md" id="md"></div></div>
+<canvas id="fx"></canvas>
+
+<script>
+
+const BANK=[{"ch":1,"src":"112統測","q":"下列有關農業經濟演變七個時期的敘述，何者正確？","o":["以錢帛當作媒介是屬於村落經濟時期","以農業發展工業是屬於國家經濟時期","使農作生產具企業化管理是屬於城市經濟時期","利用「鐵器」製作農具以便耕作是屬於耕牧經濟時期"],"a":1,"why":"(A) 以錢帛當作媒介是屬於城市經濟時期；(C) 使農作生產具企業化管理是屬於都市經濟時期；(D) 利用「鐵器」製作農具以便耕作是屬於材落經濟時期。","d":3},{"ch":1,"src":"111統測","q":"下列何者為園藝生產體系之範圍？①蔬菜　②特用作物　③園產加工　④造園　⑤糧食作物　⑥花卉","o":["①②③④","①③④⑥","③④⑤⑥","②③④⑤"],"a":1,"why":"①蔬菜：為園藝生產的範圍；②特用作物：為農藝生產的範圍；③園產加工：為園藝生產的範圍；④造園：為園藝生產的範圍；⑤糧食作物：為農藝生產的範圍；⑥花卉：為園藝生產的範圍。故，本題(B) 為宜。","d":3},{"ch":1,"src":"111統測","q":"下列何種作物的栽培起源中心是來自南美洲安地斯地區？","o":["可可","玉米","葡萄","咖啡"],"a":0,"why":"(A) 可可：起源於南美洲安地斯。(B) 玉米：起源於中美洲。(C) 葡萄：起源於歐洲地中海。(D) 咖啡：起源於非洲衣索比亞。故，本題(A) 為宜。","d":1},{"ch":1,"src":"110統測","q":"下列對農業的敘述，依序說明農業的何種特性：①農業為動植物生產事業，需光、熱、空氣等支持才能生存②農業生產受氣溫、日照、雨量、土壤等因素影響③我國農業多以家族勞力為主的小農經營④生產作物受自然環境支配，故生產週期長","o":["①自然性 ②生物性 ③經濟性 ④社會性","①生物性 ②生物性 ③社會性 ④經濟性","①生物性 ②自然性 ③社會性 ④經濟性","①自然性 ②生物性 ③社會性 ④社會性"],"a":2,"why":"正確答案是（C）①生物性 ②自然性 ③社會性 ④經濟性。","d":3},{"ch":1,"src":"110統測","q":"下列有關農業技術、特色及發展的敘述，何者正確？①中國遊牧起源於蒙古、新疆，至今仍可見遊牧為主的生活形態②農業生產的特色是生產期長、週轉遲緩，故風險大且利潤低③應用分子遺傳形質搭配傳統選育技術進行物種改良，屬於現代生物技術④臺灣多為小農戶，組織結構單純，在國際貿易自由化後，對產業衝擊小，經營更為彈性，更具競爭力","o":["②③","②④","①②③","①③④"],"a":0,"why":"正確答案是（A）②③。","d":3},{"ch":1,"src":"109統測","q":"下列有關農業涵義與範圍的描述，何者正確？","o":["內河漁業不屬於農業經營方式","山林生產體系屬於短期投資","「Culture」是耕種栽培之意","果樹是屬於農藝生產體系"],"a":2,"why":"選項修正如下：(A) 內河漁業屬於農業經營方式。(B) 山林生產體系屬於長期投資。(D) 果樹是屬於園藝生產體系。故本題以(C) 為宜。","d":2},{"ch":1,"src":"109統測","q":"下列何種產業是人類文明開化的原點？","o":["服務業","工業","農業","商業"],"a":2,"why":"農業的功能，有提供生存的糧食、維護社會安定、孕育人類的文明、農業為保育之母、農業為綠色產業、農業能帶動科技發展等。故本題以(C) 為宜。","d":1},{"ch":1,"src":"109統測","q":"下列有關農業經濟演變的描述，何者正確？","o":["採集經濟時期，以農產品商品化為主要農業生產型態","國家經濟時期，以國際協定和合作，來加強區域整合","都會經濟時期，以共同採集和狩獵為主要生產活動","耕牧經濟時期，有土地和財產的觀念"],"a":3,"why":"選項修正如下：(A) 都會經濟時期，以農產品商品化為主要農業生產型態。(B) 世界經濟時期，以國際協定和合作，來加強區域整合。(C) 採集經濟時期，以共同採集和狩獵為主要生產活動。故本題以(D) 為宜。","d":2},{"ch":1,"src":"108統測","q":"下列有關農業的起源及經濟演變之敘述，何者正確？","o":["漁獵時期已具有私有財產觀念","逐水草而居為遊牧民族生活方式","雨季較長地區先遊牧再漁獵，最後進入農耕","城市經濟時期起源於秦漢，盛行於春秋戰國"],"a":1,"why":"選項修正如下：(A) 農耕時期已具有私有財產觀念。(C) 雨季較長地區先漁獵再遊牧，最後進入農耕。(D) 城市經濟時期起源於春秋戰國，盛行於秦漢。","d":2},{"ch":1,"src":"107統測","q":"下列何者為農藝生產體系之範圍？","o":["蔬菜","花卉","庭園設計","特用作物"],"a":3,"why":"農藝作物生產的範圍：指食用作物、特用作物、飼用作物、雜用作物等類別。故本題以(D) 為適宜。","d":1},{"ch":1,"src":"107統測","q":"有關農業涵義之敘述，下列何者不正確？","o":["農業英文為Agriculture","Agri 意指生活應用","Culture 意指耕耘栽種","廣義涵義包括生態保育事業"],"a":1,"why":"英文《Agriculture》：指耕種土地、栽植作物。《Agri》：表示土地。《Culture》：表示耕種、栽培、耕耘、栽種。農業廣義概念：指農林漁牧的產、製、儲、銷等事業（農業綜合調整方案，民國81 年）；為涵蓋生產、生活、生態、保育等工作。故本題(B) 為錯誤。","d":3},{"ch":1,"src":"107統測","q":"有關農業發展應具備條件之敘述，下列何者不正確？","o":["合宜的農業政策制定與有效執行","廣建現代化農舍，改善農民生活","落實培育農業人才，維持競爭力","良好的產銷制度，擴大消費市場"],"a":1,"why":"農業發展的條件：合宜且有效的執行農業政策。政治安定且政權需有連續性。培育農業人才並維持競爭力。必需擴大農產品的消費市場。農業現代化所需資本的投入。故本題以(B) 為錯誤。","d":3},{"ch":1,"src":"106統測","q":"有關農業範圍之敘述，下列何者正確？","o":["林業的經營也重視遊樂休閒的效益","遠洋漁業不包含在漁業的漁撈部分","蔬菜與糧食作物屬於農藝的範圍","觀賞植物與飼料作物屬於園藝的範圍"],"a":0,"why":"漁撈業可分為遠洋、近海、沿海、內河等漁撈型態；蔬果屬於「園藝作物」的範圍；飼料作物屬於「農藝作物」的範圍。故本題(A) 為適宜。","d":2},{"ch":1,"src":"106統測","q":"有關農業經濟發展型態之敘述，下列何者正確？","o":["採集經濟型態已在全球消失","「焚林而獵、焚林而田」屬於村落經濟時期","以錢帛為媒介，進行農產物商業交易，源於城市經濟時期","實施國際協定與國際合作的經濟型態，屬於國家經濟時期"],"a":2,"why":"選項(A) 更正為：採集經濟型態仍存在於世界各地，如非洲等地。選項(B) 更正為：「焚林而獵、焚林而田」屬於耕牧經濟時期。選項(D) 更正為：實施國際協定與國際合作的經濟型態，屬於世界經濟時期。故本題(C) 為適宜。","d":3},{"ch":1,"src":"106統測","q":"有關農業生產的特性敘述，下列何者正確？","o":["風險小且利潤高","不受季節與天候的影響","生產週期長","價格變動小"],"a":2,"why":"農業的特質可分成生物性、生存性、自然性、經濟性、社會性等特質。選項(A) 更正為：風險大且利潤低。選項(B) 更正為：易受季節與天候的影響。選項(D) 更正為：價格變動大。故本題(C) 為適宜。","d":1},{"ch":1,"src":"104統測","q":"Agriculture 泛指農業，其中culture 意義為：","o":["耕種栽培","文化創意","土地資源","文明進步"],"a":0,"why":"Agriculture 指農業：《Agri》表示土地。《Culture》表示耕種栽培、耕耘、栽培。故本題以(A) 為適合。","d":1},{"ch":1,"src":"104統測","q":"北極地區的愛斯基摩人仍以漁獵及獵取海豹為生，是農業演變中的哪一個時期？","o":["採集經濟時期","耕牧經濟時期","城市經濟時期","村落經濟時期"],"a":0,"why":"試題中，北極地區的愛斯基摩人仍以漁獵及獵取海豹為生，仍停留在採集與漁獵的原始生活階段。故本題以(A) 為適合。","d":1},{"ch":1,"src":"104統測","q":"下列何者不屬於農業之經濟性特質？","o":["農產品產量，易受報酬遞減法則影響","生產週期短，使資金週轉迅速","資產固定，不易改變用途","農產品價格變動大，以致供需缺乏彈性"],"a":1,"why":"農業的特質可分成生物性、自然性、經濟性、社會性等特質。其中，在經濟性的論述說明，資產固定且不易改變其用途、生長週期長且資金週轉遲緩、技術引進慢則影響農業生產、產量影響價格且價格變動大、農產品的供給需求缺乏彈性、產量易受報酬遞減律的影響等觀點。故本題(B) 為錯誤。","d":2},{"ch":1,"src":"103統測","q":"由焚林而獵至焚林而田，屬於何種農業經濟發展時期？","o":["採集經濟時期","耕牧經濟時期","村落經濟時期","都會經濟時期"],"a":1,"why":"正確答案是（B）耕牧經濟時期。","d":1},{"ch":1,"src":"103統測","q":"厚植森林資源永續經營，屬於三生農業目標中之何項？","o":["生活性","生態性","生命性","生產性"],"a":1,"why":"正確答案是（B）生態性。","d":1},{"ch":1,"src":"103統測","q":"農業生產必須因時因地制宜，此屬於下列何種特色？","o":["生物性","自然性","工商性","經濟性"],"a":1,"why":"正確答案是（B）自然性。","d":1},{"ch":1,"src":"102統測","q":"下列何者為臺灣農業發展的指導依據？","o":["農業的政策","農會組織法","鄉村建設法","人才培育法"],"a":0,"why":"臺灣的農業發展採農政單位所制定的「農業政策」為指導依據及推動方向。","d":1},{"ch":2,"src":"112統測","q":"下列有關臺灣農業現況的敘述，何者正確？","o":["單項農業產品以水稻產值最高","動物飼料用玉米與黃豆，主要從美國進口","儘管加入WTO（世界貿易組織）後，因臺灣肉品尚能自足，無需進口","牛乳夏天生產過剩，但冬天因溫度低下，採食下降導致產乳量不足"],"a":1,"why":"(A) 單項農業產品以毛豬產值最高，就農作物以果品產值最高。(C) 儘管加入WTO（世界貿易組織）後，因臺灣肉品尚無法自足，仍需進口。(D) 牛乳冬天生產過剩，但夏天因溫度高溫悶熱，採食下降導致產乳量不足。","d":3},{"ch":2,"src":"112統測","q":"下列何種政策違反WTO（世界貿易組織）的精神","o":["削減農業生產支持活動","削減關稅，開放市場","增加出口補貼，降低廠商損失","調整動植物檢疫措施，合乎國際標準"],"a":2,"why":"(C) 削減／減少出口補貼，使農業貿易更自由、公平與透明。","d":2},{"ch":2,"src":"112統測","q":"下列有關世界農業生產概況的敘述，何者正確？","o":["世界水產品生產量以鮨科最多","世界畜牧類型中，青康藏高原以山牧季移為特色","世界最主要的三大糧食為水稻、大麥和玉米","世界陸地面積約70% 是森林和林地"],"a":1,"why":"(A) 世界水產品生產量以鯉科最多。(C) 世界最主要的三大糧食為小麥、水稻、玉米。(D)世界陸地面積約31% 是森林和林地。","d":2},{"ch":2,"src":"111統測","q":"中國大陸在民國110 年片面禁止臺灣釋迦等水果進口，係依據世界貿易組織（WTO）農業貿易協定的哪一項措施？","o":["開放市場","削減出口補貼","動植物防檢疫","削減農業生產支持活動"],"a":2,"why":"兩岸合作的問題中，大陸市場的開拓為臺灣農產的出口主力。常見問題，有運輸成本過高、通路風險、仿冒問題、貿易糾紛缺乏協商、兩岸缺乏疫情通報系統等問題。民國110 年，臺灣釋迦、蓮霧等水果，於中國大陸海關檢驗出介殼蟲等問題，即與選項(C) 動植物防檢疫有關。故，本題(C) 為宜。","d":2},{"ch":2,"src":"110統測","q":"下列有關農業的敘述，何者正確？","o":["我國農作物產銷履歷認證健全，但尚未擴及水產品的認證","本土種臺灣鯛為我國主要養殖物種之一，更是重要的出口農產品","雜交生殖所產子代之基因源自不同種類，此技術屬於生物技術中的基因工程範疇","民國75 ∼80 年政府推動「改善農業結構提高農民所得方案」及「加速農業升級重要措 施」，以促進農業發展"],"a":3,"why":"選項修正如下(A) 我國農作物產銷履歷認證健全，已擴及水產品的認證。(B) 雜交種臺灣鯛為我國主要養殖物種之一，更是重要的出口漁產品。(C) 雜交生殖所產子代之基因源自不同種類，此技術屬於雜交育種方式。非生物技術的基因工程範疇","d":3},{"ch":2,"src":"110統測","q":"下列有關近代農業生產概況的敘述，何者錯誤？","o":["稻米是亞洲地區主要的糧食作物","黃豆、小麥及玉米是世界三大主要糧食作物","小麥是全世界食用人數最多與產量最多的糧食作物","早期以農業為主的經濟結構，逐漸轉變為服務業與工業為主力的經濟型態"],"a":1,"why":"選項修正如下： (B) 小麥、水稻及玉米是世界三大主要糧食作物。","d":3},{"ch":2,"src":"109統測","q":"臺灣南部夏季盛產芒果，尤其以高屏及臺南等地區的向陽面、低海拔地區最為適合，此作物不符合下列何種農業生產特性？","o":["氣象因子","適地適作","因地制宜","輪作"],"a":3,"why":"臺灣南部夏季盛產芒果（適地商作、因地制宜），尤其以高屏及臺南等地區的向陽面（氣象因子）、低海拔地區（適地商作、因地制宜）最為適合；細看即已將選項說明，與輪作無關聯性。故本題以(D) 為宜。","d":2},{"ch":2,"src":"109統測","q":"下列何者為「定日性」植物？","o":["馬鈴薯","甘蔗","甘藷","番茄"],"a":1,"why":"選項修正如下：(A) 馬鈴薯為長日照作物。(C) 甘藷為短日照作物。(D) 番茄為中性作物。故本題以(B) 為宜。","d":1},{"ch":2,"src":"109統測","q":"下列何者為日據時代臺灣發展最成功的兩個產業？","o":["稻米及玉米","玉米及小麥","糖及高粱","糖及稻米"],"a":3,"why":"日據時代：採取「工業日本、農業臺灣」。產業發展以蔗（糖）及稻（米）為主。故本題以(D) 為宜。","d":1},{"ch":2,"src":"109統測","q":"下列有關世界農業發展的描述，何者正確？","o":["花生為世界三大生產及貿易糧食之一","日本及臺灣以集約式農業生產為主","美國因氣候因素而無法種植稻米","甘蔗主要種植於寒帶及溫帶地區"],"a":1,"why":"選項修正如下：(A) 小麥、水稻、玉米為世界三大糧食作物。(C) 美國可以且有種植稻米。(D) 甘蔗主要種植於熱帶地區。故本題以(B) 為宜。","d":2},{"ch":2,"src":"108統測","q":"下列有關臺灣漁業之敘述，何者正確？","o":["漁業之產值總是大於畜產","臺灣鮪魚之捕獲量不足內需，故無出口","近十年，臺灣內陸養殖漁業之產值皆小於遠洋漁業","沿岸漁業指的是在沿岸潮間帶，從事各類魚貝養殖的事業"],"a":2,"why":"正確答案是（C）近十年，臺灣內陸養殖漁業之產值皆小於遠洋漁業。","d":3},{"ch":2,"src":"108統測","q":"下列有關臺灣農業國際化後因應政策之敘述，何者不正確？","o":["落實動植物防疫檢疫體系","發展精緻農業與休閒農業，提升農業競爭力","拓展多元化行銷通路，促進農產運銷現代化","積極加入WTO 自由貿易，無須限制進口量以活化農業"],"a":3,"why":"解決農產品安全生衛生。","d":3},{"ch":2,"src":"107統測","q":"某鄉鎮為了增加夜間照明，將路燈全面更換成LED 燈，因長時間強光照射下，造成路燈旁的作物一直生長而不開花，此為何種作物？","o":["棉花","水稻","番茄","小麥"],"a":1,"why":"短日照植物：作物每日接受日照在臨界日照以下，方能促進開花者。如水稻等作物。故，選項(B) 正確。","d":2},{"ch":2,"src":"107統測","q":"下列何者為長日照作物？","o":["玉米","馬鈴薯","水稻","菸草"],"a":1,"why":"常見長日照作物：如馬鈴薯、大麥、小麥、蘿蔔、胡蘿蔔、菠菜。其定義為：作物每日需接受日照在臨界日照以上，方能促進開花者。故本題(B) 為適宜。","d":1},{"ch":2,"src":"107統測","q":"依照降雨量多寡來區分農業經營的類別，下列何者正確？","o":["少於150 毫米（公釐）屬於乾旱區","少於250 毫米（公釐）屬於沙漠區","500 ∼750 毫米（公釐）屬於半濕潤區","750 ∼1000 毫米（公釐）屬於水田區"],"a":2,"why":"沙漠區：雨量少於150 毫米以下。乾旱區：雨量少於250 毫米以下（150 ∼250 毫米）。濕潤區：雨量介於750 ∼1000 毫米。故本題(C) 為適宜。","d":2},{"ch":2,"src":"106統測","q":"推動農業策略聯盟，發揮規模經濟效率，是我國農業為因應國際化中的何種對策？","o":["產業結構調整","農地資源調整","農業勞動力調整","生態保育調整"],"a":0,"why":"推動農業策略聯盟、發揮規模經濟效率，屬於因應國際化的「產業結構調整」對策。","d":2},{"ch":2,"src":"105統測","q":"下列何者為臺灣秋冬裡作栽培紅豆的最適產地？","o":["嘉南平原","臺北盆地","臺中盆地","屏東平原"],"a":3,"why":"正確答案是（D）屏東平原。","d":1},{"ch":3,"src":"112統測","q":"阿德選種龍舌蘭當圍籬，在圍籬內種植菊花與仙客來等作物，藉此改變庭園中花草景色。以上龍舌蘭、菊花、仙客來等三種作物，分別以何種營養器官進行繁殖？","o":["吸芽、分蘗、鱗莖","吸芽、分蘗、球莖","塊莖、零餘子、鱗莖","塊莖、零餘子、走莖"],"a":1,"why":"龍舌蘭、菊花、仙客來繁殖部位名稱依序為吸芽、分蘗、球莖。","d":3},{"ch":3,"src":"112統測","q":"阿美和小明在河邊柳樹下野餐，享用自己準備的蔥油餅及草莓等食材，開心討論著暑期的旅遊。以上柳樹、蔥及草莓等植物相對應的花序及果實依序為：","o":["穗狀花序、總狀花序、單果","總狀花序、葇荑花序、複果","繖形花序、穗狀花序、聚合果","葇荑花序、繖形花序、聚合果"],"a":3,"why":"柳樹、蔥的花序依序為葇荑花序、繖形花序。草莓的果實為聚合果。","d":3},{"ch":3,"src":"112統測","q":"樂樂有塊農地目前種植辣椒，但下一期他想轉作其他作物，在考量會有生長弱化的情形下，下列何種作物最不適合？","o":["蕹菜","青花菜","胡蘿蔔","馬鈴薯"],"a":3,"why":"茄科作物等不適合行連作，易造成忌地現象、生長弱化等問題。辣椒為茄科作物，不宜再與馬鈴薯連作，因馬鈴薯亦為茄科。","d":2},{"ch":3,"src":"112統測","q":"臺灣木瓜以網室進行設施栽培，該網室最主要的功能為：","o":["防止蚜蟲","防止颱風","防止木蝨","縮短結果期"],"a":0,"why":"網室栽培的優點之一，如阻隔有害物並積極防治害物。故利用網室栽培木瓜等作物，可有效減少蚜蟲引起的病害。","d":1},{"ch":3,"src":"112統測","q":"龍舌蘭、菊花、仙客來，分別用哪種營養器官繁殖？","o":["吸芽、分蘗、鱗莖","吸芽、分蘗、球莖","塊莖、零餘子、鱗莖","塊莖、零餘子、走莖"],"a":1,"why":"龍舌蘭＝吸芽、菊花＝分蘗、仙客來＝球莖。","d":2},{"ch":3,"src":"112統測","q":"柳樹、蔥的花序，和草莓的果實，依序為？","o":["穗狀花序、總狀花序、單果","總狀花序、葇荑花序、複果","繖形花序、穗狀花序、聚合果","葇荑花序、繖形花序、聚合果"],"a":3,"why":"柳樹＝葇荑花序、蔥＝繖形花序、草莓＝聚合果。","d":2},{"ch":3,"src":"112統測","q":"農地目前種辣椒，下一期轉作哪一種作物最不適合？","o":["馬鈴薯","蕹菜","青花菜","胡蘿蔔"],"a":0,"why":"辣椒和馬鈴薯都是茄科，連作會產生忌地現象。","d":1},{"ch":3,"src":"112統測","q":"最適合放在「溫洞子」（低溫溫室）栽培的，是哪裡採集的植物？","o":["亞熱帶地區（冬季 5～20℃）","熱帶地區（冬季 18～36℃）","暖溫帶地區（冬季 0～15℃）","熱帶高原（冬季 12～25℃）"],"a":0,"why":"溫洞子＝低溫溫室，冬季保持 5～20℃，種亞熱帶、溫暖帶作物。","d":2},{"ch":3,"src":"112統測","q":"臺灣木瓜用網室栽培，最主要的功能是？","o":["防止蚜蟲","防止颱風","防止木蝨","縮短結果期"],"a":0,"why":"網室阻隔蚜蟲，減少蚜蟲傳播的病毒病。","d":1},{"ch":3,"src":"111統測","q":"水稻、小麥及芋頭等糧食作物依序屬於何種花序？","o":["複總狀花序、總狀花序、柔荑花序","穗狀花序、複總狀花序、繖形花序","繖房花序、隱頭花序、聚繖花序","複總狀花序、穗狀花序、佛焰花序"],"a":3,"why":"水稻為複總狀花序（圓錐花序），小麥為穗狀花序，芋頭為佛焰花序。故，本題(D) 為宜。","d":3},{"ch":3,"src":"111統測","q":"小祐在屏東縣萬丹鄉同一塊農地上種植一期紅豆收成後，再種植一期水稻。此種耕作方式稱為：","o":["輪作","間作","混作","連作"],"a":0,"why":"(A) 輪作：指同一農地上，將不同特性的作物，依特定順序並定期反覆栽培數種不同的作物。(B) 間作：指在同一農地上，同時栽培兩種以上作物，具有主副作物的區別。(C) 混作：指在同一農地上，同時栽培兩種以上作物，沒有主副作物的區別，此兩類作物重要性相當。(D) 連作：指在同一農地連續栽培同一種作物，或是連年在農地栽培同一種作物。本題耕作方式與選項(A) 輪作有關。故，本題(A) 為宜。","d":1},{"ch":3,"src":"111統測","q":"小安去年在桃園市龍潭區同一塊土地上，種滿兩期稻米與一期蔬菜，其複作指數為：","o":["100%","200%","300%","400%"],"a":2,"why":"同一塊土地，種植二次( 稻米) 與一次( 蔬菜)，共計三次。故複作指數為300%。計算式：(1+1+1)/1=3，即300%。故，本題(C) 為宜。","d":1},{"ch":3,"src":"111統測","q":"水稻、小麥、芋頭依序屬於何種花序？","o":["複總狀、總狀、葇荑","穗狀、複總狀、繖形","繖房、隱頭、聚繖","複總狀、穗狀、佛焰"],"a":3,"why":"水稻＝複總狀（圓錐）、小麥＝穗狀、芋＝佛焰花序。","d":2},{"ch":3,"src":"111統測","q":"同一塊地種一期紅豆收成後，再種一期水稻，這種方式稱為？","o":["輪作","間作","混作","連作"],"a":0,"why":"依順序輪流種不同作物＝輪作。","d":1},{"ch":3,"src":"111統測","q":"同一塊地一年內種了兩期稻米和一期蔬菜，複作指數為？","o":["300%","100%","200%","400%"],"a":0,"why":"種了 3 次 → 3 × 100% ＝ 300%。","d":1},{"ch":3,"src":"111統測","q":"小祐在同一塊農地上種植一期紅豆收成後，再種植一期水稻。此種耕作方式稱為：","o":["輪作","間作","混作","連作"],"a":0,"why":"同一塊地依序輪流種不同作物，稱為輪作。間作是同時種且有主副作物；混作是同時種、沒有主副；連作是一直種同一種作物。","d":1},{"ch":3,"src":"111統測","q":"小安去年在同一塊土地上，種滿兩期稻米與一期蔬菜，其複作指數為：","o":["100%","200%","300%","400%"],"a":2,"why":"一年內種植次數 2＋1＝3 次，複作指數＝3×100%＝300%。","d":1},{"ch":3,"src":"110統測","q":"下列何者是由一朵花中多數離生子房和花托共同發育的果實？","o":["桑椹","鳳梨","草莓","無花果"],"a":2,"why":"由一朵花中多數離生子房和花托共同發育的果實，稱為聚合果。故，選項(C) 正確。","d":1},{"ch":3,"src":"110統測","q":"榕樹屬於下列何種花序？","o":["隱頭花序","頭狀花序","混合花序","葇荑花序"],"a":0,"why":"榕樹屬於：隱頭花序。故，選項(A) 正確。","d":1},{"ch":3,"src":"110統測","q":"下列有關種子結構的敘述，何者正確？","o":["玉米為雙子葉植物，無胚乳","水稻種子無子葉結構，但有胚乳","甘藍種子內可發現子葉盤結構","豆科種子發芽後上胚軸在土壤內"],"a":1,"why":"選項修正如下(A) 玉米為單子葉植物，具胚乳。(C) 甘藍種子內無子葉盤結構。子葉盤常出現於單子葉植物中。(D) 豆科種子發芽後上胚軸在土壤上方。","d":2},{"ch":3,"src":"110統測","q":"由一朵花中多數離生子房和花托共同發育的果實是？","o":["草莓","桑椹","鳳梨","無花果"],"a":0,"why":"這是聚合果，例如草莓、釋迦；桑椹、鳳梨、無花果是複果。","d":1},{"ch":3,"src":"110統測","q":"榕樹屬於哪一種花序？","o":["隱頭花序","頭狀花序","混合花序","葇荑花序"],"a":0,"why":"榕樹、無花果是隱頭花序；菊花是頭狀花序。","d":1},{"ch":3,"src":"109統測","q":"下列有關植物根的描述，何者正確？","o":["生長點是位於根冠和延長部之間，是由分生能力強之細胞構成","成熟部是由排列鬆散的細胞組成，此區細胞容易脫落","延長部的外圍由表皮細胞組成，向外突出可形成根毛","根毛部是接在生長點之後，此區細胞可形成根冠"],"a":0,"why":"選項修正如下：(B) 根冠由排列鬆散的細胞組成，此區細胞容易脫落。(C) 成熟部的外圍由表皮細胞組成，向外突出可形成根毛。(D) 延長部是接在生長點之後。故本題以(A)為宜。","d":3},{"ch":3,"src":"109統測","q":"下列有關農業生物技術的描述，何者正確？","o":["遺傳工程生產生長激素之技術成熟，並已合法落實於魚蝦養殖應用","紅豆杉醇已被大量應用以做為農作物生長促進劑","近年臺灣已成功建立日本鰻魚人工繁殖技術","組織培養技術已被用於生產無病毒香蕉苗"],"a":3,"why":"選項修正如下：(A) 生物技術（基因轉殖）生產生長激素之技術成熟，仍在法規限制規範內。(B) 紅豆杉醇（抗癌藥物），非為農作物生長促進劑。(C) 近年臺灣仍未成功建立日本鰻魚人工繁殖技術。故本題以(D) 為宜。","d":3},{"ch":3,"src":"109統測","q":"下列何者作物適合連作栽培？","o":["小白菜","馬鈴薯","花生","苦瓜"],"a":0,"why":"選項整理：(A) 小白菜為十字花科。(B) 馬鈴薯為茄科。(C) 花生為豆科。(D) 苦瓜為葫蘆科。其中，十字花科等作物適合連作。故本題以(A) 為宜。","d":1},{"ch":3,"src":"109統測","q":"某生種植蔥時發現蔥白部分太少，下次栽培時要多加強何種田間管理？","o":["提早移植蔥苗栽種","適當進行培土管理","少量多次施用氮肥","增加灌溉次數"],"a":1,"why":"本題因「種植蔥時發現蔥白部分太少」，故宜施行培土作業。故本題以(B) 為宜。","d":2},{"ch":3,"src":"109統測","q":"想要得到最佳的蘋果果實品質，一果應留多少葉片？","o":["40 ∼45 片","30 ∼35 片","20 ∼25 片","10 ∼15 片"],"a":1,"why":"本題因目標作物為蘋果，故應每30 ∼35 葉片留一果為佳。故本題以(B) 為宜。","d":1},{"ch":3,"src":"109統測","q":"下列何者為落花生收穫後最適儲藏的含水量？","o":["24%","20%","16%","12%"],"a":3,"why":"落花生：因子實含蛋白質易變質，含水量需12% 以下才可貯藏。故本題以(D) 為宜。","d":1},{"ch":3,"src":"109統測","q":"有關植物根的描述，下列何者正確？","o":["生長點位於根冠和延長部之間，由分生能力強的細胞構成","成熟部細胞排列鬆散、容易脫落","延長部的表皮細胞向外突出形成根毛","根毛部接在生長點之後，可形成根冠"],"a":0,"why":"容易脫落的是根冠；根毛在成熟部；接在生長點後面的是延長部。","d":3},{"ch":3,"src":"109統測","q":"下列哪一種作物適合連作？","o":["小白菜","馬鈴薯","花生","苦瓜"],"a":0,"why":"十字花科（小白菜）耐連作；茄科、豆科、葫蘆科忌連作。","d":1},{"ch":3,"src":"109統測","q":"種蔥時發現蔥白太少，下次要加強哪一種管理？","o":["培土","提早移植","少量多次施氮","增加灌溉"],"a":0,"why":"培土遮光能讓蔥白（假莖）變長，屬於軟化效果。","d":1},{"ch":3,"src":"109統測","q":"想得到最佳蘋果品質，一果應留多少葉片？","o":["30～35 片","40～45 片","20～25 片","10～15 片"],"a":0,"why":"桃 25、梨 30、蘋果 30～35 片葉留一果。","d":1},{"ch":3,"src":"109統測","q":"落花生收穫後最適合儲藏的含水量是？","o":["12%","24%","20%","16%"],"a":0,"why":"儲藏含水量要 12% 以下；每多 1% 安全期減半。","d":1},{"ch":3,"src":"108統測","q":"下列有關作物果實之敘述，何者正確？","o":["桑葚為聚合果","無花果為聚合果","鳳梨果實為複果","草莓果實為複果"],"a":2,"why":"選項修正如下：(A) 桑葚為複果。(B) 無花果為複果。(D) 草莓果實為聚合果。多花果：又稱複果。指多花朵或整個花序發育成果實者；如鳳梨、無花果、桑椹。","d":1},{"ch":3,"src":"108統測","q":"下列有關壓條繁殖法之敘述，何者正確？","o":["別名取枝法","偃取法又稱高空壓條法","頂梢壓條法常用於草莓","堆取法為最常用的壓條繁殖法"],"a":2,"why":"選項修正如下：(A) 別名取木法、課樹法。(B) 高取法又稱高空壓條法。(D) 高取法為最常用的壓條繁殖法。","d":2},{"ch":3,"src":"108統測","q":"下列有關種子播種之敘述，何者正確？","o":["撒播適用於貴重種子","點播適用於細小種子","種子預措目的在使發芽迅速","條播可維持良好株距"],"a":2,"why":"選項修正如下：(A) 撒播適用於細小種子。(B) 點播適用於貴重種子。(D) 條播可維持良好行距。","d":1},{"ch":3,"src":"108統測","q":"下列有關作物果實的敘述，何者正確？","o":["鳳梨果實為複果","桑椹為聚合果","無花果為聚合果","草莓果實為複果"],"a":0,"why":"鳳梨、桑椹、無花果是複果；草莓是聚合果。","d":1},{"ch":3,"src":"108統測","q":"下列有關壓條繁殖法的敘述，何者正確？","o":["頂梢壓條法常用於草莓","偃取法又稱高空壓條法","堆取法為最常用的壓條法","壓條法別名取枝法"],"a":0,"why":"高取法才叫空中壓條，也是最常用的壓條法。","d":1},{"ch":3,"src":"106統測","q":"有關植物花序的敘述，下列何者正確？","o":["菊花為頭狀花序，屬於有限花序","甘藍與小麥同屬於穗狀花序","金魚草與水稻同屬於複總狀花序","石竹為聚繖花序，屬於有限花序"],"a":3,"why":"石竹是中間先開的聚繖花序，屬有限花序。(A) 頭狀花序屬無限花序；(B) 甘藍是圓錐花序；(C) 金魚草是總狀花序。","d":2},{"ch":3,"src":"106統測","q":"有關植物花序，下列何者正確？","o":["石竹為聚繖花序，屬於有限花序","菊花為頭狀花序，屬於有限花序","甘藍與小麥同屬穗狀花序","金魚草與水稻同屬複總狀花序"],"a":0,"why":"菊花頭狀花序是無限花序；甘藍是圓錐花序；金魚草是總狀花序。","d":2},{"ch":3,"src":"99統測","q":"下列有關設施栽培的敘述，何者正確？","o":["一般養液栽培時培養液的pH 值以保持在3.5 ∼4.5 較佳","以網室栽培木瓜目的在於減少塊腫病的發生","菊花光照處理的目的在於調節花期","一般網室可完全隔離紅蜘蛛和害蟲危害"],"a":2,"why":"試題中，更正如下(A) 一般養液栽培時培養液的pH 值以保持在5.5 ∼6.5 較佳。(B) 以網室栽培木瓜目的在於減少病毒病的發生。(D) 網室栽培作物仍無法完全隔離紅蜘蛛和害蟲危害。故本題選(C) 適合。","d":3},{"ch":4,"src":"112統測","q":"有關氮循環中硝化作用的過程，下列何者正確？","o":["N2 → NH4 +","NH4 + → NO3 –","NO3 – → N2","N2 + 3 H2 → 2 NH3"],"a":1,"why":"硝化作用指銨態氮經氧化作用，形成亞硝酸態氮（NO2－）或硝酸態氮（NO3－）。其過程為銨態氮先氧化成亞硝酸，再經硝化細菌氧化成硝酸或硝酸鹽。反應式為NH4＋→ NO2－→ NO3－。","d":2},{"ch":4,"src":"112統測","q":"土壤質地中，下列何種粒徑占比越多時，澆水或降雨當下所含的重力水較多？","o":["0.002mm","0.01mm","0.10mm","2.0mm"],"a":3,"why":"重力水為無效水。指受地心引力而移動，存在土壤孔隙之間；此類水分部分不被植株根群吸收或利用。一般而言，砂土為排水性、通氣性佳；但無可塑性、凝結性；保肥力、保水力差。試題中粒徑最大為2.0mm。","d":2},{"ch":4,"src":"112統測","q":"小安擁有甲 (pH5.0) 、乙 (pH6.5) 、丙 (pH7.0) 、丁 (pH8.5) 四塊土地，欲種植胡蘿蔔，下列哪塊地的土壤，宜使用石灰以改良其pH 值？","o":["甲地","乙地","丙地","丁地"],"a":0,"why":"當土壤中pH 值低於5 以下，危害土壤（體）情況顯著，如pH 值低時細菌活動受限等。此時可利用石灰等鹼性資材來改良土壤（體）。","d":2},{"ch":4,"src":"112統測","q":"阿文經營有機荔枝園，為了提高有機荔枝的糖度，於結果期使用下列何種資材最有效？","o":["石灰","草木灰","氯化鉀","過期牛奶"],"a":1,"why":"鉀肥又稱「莖肥」；有助油糖類作物增加品質，故，需求量多。採有機栽培法的荔枝為提高糖度，可利用草木灰（為鹼性肥料）來增加鉀素的含量。","d":1},{"ch":4,"src":"112統測","q":"根據臺中區農業改良場指出，花椰菜基肥推薦以台肥39 號 (12 - 18 - 12) 每公頃施用400 公斤，若種植一公頃並改以單質肥料施用，則分別需要硫酸銨 (N 21 %) 、過磷酸鈣 (P2O4 18 %)、氯化鉀 (K2O 60 %) 幾公斤？編號硫酸銨過磷酸鈣氯化鉀","o":["48 公斤 72 公斤 48 公斤","228.6 公斤 400 公斤 80 公斤","84 公斤 72 公斤 240 公斤","190.48 公斤 222.22 公斤 66.67 公斤"],"a":1,"why":"一包100 公斤、含N：20%；需N 為100×20% ＝20 公斤∴需硫酸銨量：20× 10021 ＝95.24（公斤）","d":3},{"ch":4,"src":"112統測","q":"小安有甲（pH 5.0）、乙（pH 6.5）、丙（pH 7.0）、丁（pH 8.5）四塊地，欲種植胡蘿蔔，哪塊地宜使用石灰改良 pH 值？","o":["甲地","乙地","丙地","丁地"],"a":0,"why":"石灰是鹼性資材，用來改良酸性土壤；甲地 pH 5.0 偏酸。","d":2},{"ch":4,"src":"112統測","q":"阿文經營有機荔枝園，為了提高荔枝糖度，結果期使用哪種資材最有效？","o":["草木灰","石灰","氯化鉀","過期牛奶"],"a":0,"why":"鉀能提高糖度；有機栽培不能用化學肥料氯化鉀，草木灰（碳酸鉀）可以補充鉀。","d":1},{"ch":4,"src":"112統測","q":"花椰菜基肥推薦以台肥 39 號（12－18－12）每公頃施用 400 公斤，若改以單質肥料施用，分別需要硫酸銨（N 21%）、過磷酸鈣（P₂O₅ 18%）、氯化鉀（K₂O 60%）幾公斤？","o":["48、72、48 公斤","228.6、400、80 公斤","84、72、240 公斤","190.48、222.22、66.67 公斤"],"a":1,"why":"先算成分：N＝400×12%＝48、P₂O₅＝400×18%＝72、K₂O＝400×12%＝48 公斤。再換算：硫酸銨＝48×100÷21＝228.6、過磷酸鈣＝72×100÷18＝400、氯化鉀＝48×100÷60＝80 公斤。","d":3},{"ch":4,"src":"111統測","q":"下列何者屬於「定積土」？①沖積土　②崩積土　③風積土④聚積土　⑤殘積土　⑥冰積土","o":["①②","②④","④⑤","③⑥"],"a":2,"why":"①沖積土：為運積土。②崩積土：為運積土。③風積土：為運積土。④聚積土：為定積土。⑤殘積土：為定積土。⑥冰積土：為運積土。與屬於定積土者，有④聚積土、⑤殘積土。故，本題(C) 為宜。","d":3},{"ch":4,"src":"111統測","q":"下列土壤微生物主要作用之敘述，何者正確？①將土壤中蛋白質氧化分解轉換成為能被植物吸收的銨態氮，此現象稱為「氨化作用」②將土壤中銨態氮氧化成硝酸態氮或亞硝酸態氮的作用，稱為「硝化作用」③在氧氣不足的條件下，微生物將硝酸態氮還原成游離氮，稱為「脫氮作用」④根瘤菌是屬於「共生性」的微生物，能固定空氣中氮素變為氨基酸及胺","o":["①④","②③","①③④","①②③④"],"a":3,"why":"①氨化作用：簡言之，含有機氮化合物（如蛋白質）經氨化細菌分解形成氨。②硝化作用：簡言之，銨態氮經氧化作用，形成亞硝酸態氮或硝酸態氮。③脫氮作用：簡言之，硝酸經嫌氣菌（如細菌）還原，形成亞硝酸，可還原為游離態氮、氧化氮等氣態氮形式。④根瘤菌：為「共生」型；根瘤菌寄生於豆科植物根部（呈瘤狀），可固定空氣中氮素並轉變為胺基酸型態。本題說明皆為正確。故，本題(D) 為宜。","d":3},{"ch":4,"src":"111統測","q":"下列何者為植物葉綠素的構成元素，且植物缺乏該元素之症狀首先出現在老葉，使葉片變黃，由葉緣向中肋黃化？","o":["鈣（Ca）","鐵（Fe）","錳（Mn）","鎂（Mg）"],"a":3,"why":"(A) 鈣（Ca）：與構成細胞壁的成分、中和有機酸、影響代謝及滲透調節等有關。(B) 鐵（Fe）：與為合成葉綠素的觸媒、酵素成分；可促進光合作用及呼吸作用有關。(C) 錳（Mn）：與為酵素的活化劑、合成葉綠素、合蛋白質、合成維生素、促進呼吸作用、光合作用及代謝作用等有關。(D) 鎂（Mg）：與為葉綠素的構成元素、光合作用所需、酵素活化劑等有關。缺乏時，下部葉先受影響。故，本題(D) 為宜。","d":2},{"ch":4,"src":"111統測","q":"下列何者屬於鹼性肥料？①過磷酸鈣　②重過磷酸鈣　③湯馬斯磷肥　④草木灰","o":["①④","③④","①②④","①②③"],"a":1,"why":"一包100 公斤、含P：5%；需P 量為100×5% ＝5 公斤∴需過磷酸鈣量：5× 10018 ＝27.78（公斤）","d":3},{"ch":4,"src":"111統測","q":"下列何者為葉綠素的構成元素，且缺乏時症狀先出現在老葉，使葉片變黃？","o":["鎂（Mg）","鈣（Ca）","鐵（Fe）","錳（Mn）"],"a":0,"why":"鎂是葉綠素構成元素，屬移轉型，所以老葉先黃化；鐵是合成葉綠素的觸媒，缺乏時新葉先黃。","d":1},{"ch":4,"src":"110統測","q":"下列有關土壤質地的敘述，何者正確？","o":["2.50 公厘粒徑為粗砂","1.50 公厘粒徑為細沙","黏土含黏粒在40% 以上，保水和保肥力佳","砂土含黏粒在85% 以上，沒有可塑性及凝結力"],"a":2,"why":"選項修正如下(A) 粗砂：2.00 ∼0.20 公厘。(B) 細砂：0.20 ∼0.02 公厘。(D) 砂土含砂粒在85% 以上，沒有可塑性及凝結力。","d":2},{"ch":4,"src":"110統測","q":"種植花生時，出現類似缺氮的特徵是缺乏下列何種微量元素？","o":["氯","鋅","錳","鉬"],"a":3,"why":"鉬元素的缺乏症狀：影響氮素利用。葉片向上捲，葉緣燒焦狀，嚴重枯死（缺鉬與缺氮症狀相似）。","d":1},{"ch":4,"src":"109統測","q":"下列有關腐植質膠體陽離子交換能力大小的比較，何者正確？","o":["K ＋ ＞Mg ＋＋","Mg ＋＋ ＞Ca ＋＋","Na ＋ ＜H ＋","H ＋ ＜Ca ＋＋"],"a":2,"why":"一般陽離子交換力大小依序為：H＋＞Ca2 ＋＞Mg2 ＋＞K＋＞Na＋＞NH4 ＋。選項修正如下：(A) Mg＋＋＞K＋。(B) Ca＋＋＞Mg＋＋。(D) H＋＞Ca＋＋。故本題以(C) 為宜。","d":2},{"ch":4,"src":"109統測","q":"下列有關營養元素功能的描述，何者正確？","o":["鐵為酵素成分，是合成葉綠素的觸媒","硼與根瘤菌固氮作用有關","鉀被稱為「葉肥」","氮被稱為「莖肥」"],"a":0,"why":"選項修正如下：(B) 硼與根瘤菌固氮作用無關。與根瘤菌有關的元素，如鉬、硫等。(C) 氮被稱為「葉肥」。(D) 鉀被稱為「莖肥」。故本題以(A) 為宜。","d":2},{"ch":4,"src":"108統測","q":"下列有關元素與植物生長之關係，何者正確？","o":["氮（N）為細胞壁必要成分","錳（Mn）為葉綠素構成要素","鎂（Mg）與根瘤菌固氮有關","缺硼（B）時抑制分生組織生長"],"a":3,"why":"選項修正如下：(A) 鈣（Ca）為細胞壁必要成分。(B) 鎂（Mg）為葉綠素構成要素。(C) 鉬（Mo）與根瘤菌固氮有關。","d":2},{"ch":4,"src":"107統測","q":"有關土壤之敘述，下列何者正確？","o":["土壤中的重力水為有效水","土壤有機質可供給微生物養料","土壤單粒構造最適合作物栽培","土壤黏粒之粒徑範圍在0.02 ∼0.2 毫米（公厘）"],"a":1,"why":"土壤中的重力水為無效水。土壤團粒構造最適合作物栽培。土壤黏粒之粒徑範圍在0.002毫米以下。故本題(B) 為適宜。","d":3},{"ch":4,"src":"107統測","q":"有關營養元素和植物生長之關係，下列何者不正確？","o":["鈣（Ca）為細胞壁主成分","鉬（Mo）與微生物固氮有關","氯（Cl）可幫助光合作用","鋅（Zn）可促進植物體內的氧化還原作用"],"a":3,"why":"銅（Cu）：與體內氧化還原作用、合成維他命A 等有關。故本題(D) 為錯誤。","d":3},{"ch":5,"src":"112統測","q":"根據上表中的病害紀錄，凱恩購買數款真菌性病害的生物性防治藥劑，其可能防治的病害有哪些？","o":["②③⑥","①⑧⑨","④⑦⑨","①②⑤"],"a":3,"why":"①玉米露菌病：真菌性病害；②馬鈴薯晚疫病：真菌性病害；③胡瓜嵌紋病：病毒性病害；④番茄青枯病：細菌性病害；⑤水稻稻熱病：真菌性病害；⑥水稻黃萎病：菌質性病害；⑦蔬菜軟腐病：細菌性病害；⑧木瓜輪點病：病毒性病害；⑨甘藷簇葉病：菌質性病害。試題中，提到購入真菌性病害的生物防治藥劑。","d":3},{"ch":5,"src":"112統測","q":"凱恩發現農場中有些病害是藉由昆蟲傳播，因此利用生物性藥劑消滅浮塵子與飛蝨等害蟲，根據病害紀錄，下列哪些病害現象可減緩？","o":["②⑧","③⑤","⑥⑨","④⑦"],"a":2,"why":"利用生物性藥劑可有效消滅浮塵子與飛蝨等害蟲；其中，浮塵子與飛蝨可傳播菌質或病毒等病害。故宜選擇⑥水稻黃萎病、 ⑨甘藷簇葉病等。","d":3},{"ch":5,"src":"112統測","q":"場主指示凱恩將現有的水稻田於收割後改栽植紅豆，推測該土地在採收紅豆時，不會出現哪些雜草？","o":["①③⑤⑥","①④⑦⑧","①②④⑧","①⑤⑦⑧"],"a":2,"why":"於水稻田於收割後改栽植紅豆，屬於旱田栽培模式。故不會出現的雜草，宜選擇水生雜草為主。如①野茨菰、②蘋草、④鴨舌草、⑧紅骨草。","d":3},{"ch":5,"src":"112統測","q":"阿樂購買了一盆朱槿回家後想自己進行扦插繁殖，可以進行何種程序來促進發根？","o":["插穗切口沾生長素","插穗葉片噴施激勃素","於芽點塗抹離層酸","插穗切口塗抹細胞分裂素"],"a":0,"why":"生長素的功能如促進扦插或壓條發根、促進頂芽優勢、促進開花、果實發育肥大。若在插穗切口沾生長素，則有利扦插繁殖作物發根。","d":2},{"ch":5,"src":"112統測","q":"下列病害中，哪一組全部是真菌引起的？\n①玉米露菌病　②馬鈴薯晚疫病　③胡瓜嵌紋病　④番茄青枯病　⑤水稻稻熱病　⑥水稻黃萎病","o":["②③⑥","①④⑥","④⑤⑥","①②⑤"],"a":3,"why":"嵌紋病＝病毒、青枯病＝細菌、黃萎病＝菌質；露菌病、晚疫病、稻熱病是真菌。","d":3},{"ch":5,"src":"112統測","q":"消滅浮塵子和飛蝨，可以減少下列哪一組病害？","o":["水稻黃萎病、甘藷簇葉病","馬鈴薯晚疫病、木瓜輪點病","胡瓜嵌紋病、水稻稻熱病","番茄青枯病、蔬菜軟腐病"],"a":0,"why":"浮塵子、飛蝨會傳播菌質病害，例如水稻黃萎病、甘藷簇葉病。","d":2},{"ch":5,"src":"112統測","q":"扦插朱槿時，要促進發根可以怎麼做？","o":["插穗切口沾生長素","葉片噴激勃素","芽點塗離層酸","切口塗細胞分裂素"],"a":0,"why":"生長素（IBA、NAA）可促進扦插發根。","d":1},{"ch":5,"src":"112統測","q":"阿樂買了一盆朱槿，想自己進行扦插繁殖，可以進行何種程序來促進發根？","o":["插穗切口沾生長素","插穗葉片噴施激勃素","於芽點塗抹離層酸","插穗切口塗抹細胞分裂素"],"a":0,"why":"生長素（IBA、NAA）可促進扦插、壓條發根。激勃素促進伸長、打破休眠；離層酸促進休眠脫落；細胞分裂素促進芽生長。","d":2},{"ch":5,"src":"111統測","q":"某研究單位利用生物技術改良植株，用以防治病毒性病害，其目的可能針對下列何種病害？","o":["大豆露菌病","甘藷簇葉病","水稻黃萎病","木瓜輪點病"],"a":3,"why":"(A) 大豆露菌病：病原菌為真菌。(B) 甘藷簇葉病：病原菌為菌質。(C) 水稻黃萎病：病原菌為菌質。(D) 木瓜輪點病：病原菌為病毒。故，與防治病毒性病害有關為(D) 木瓜輪點病。故，本題(D) 為宜。","d":2},{"ch":5,"src":"111統測","q":"小辰假日回外婆家，發現稻田裡有許多雜草，若依雜草的生長特性區分，其最有可能的是：","o":["屬於水生雜草的蘋草","屬於水生雜草的水稗","屬於溼生雜草的紅骨草","屬於溼生雜草的鴨舌草"],"a":0,"why":"(B) 屬於溼生雜草的水稗。(C) 屬於水生雜草的紅骨草。(D) 屬於水生雜草的鴨舌草。故，本題(A) 為宜。","d":2},{"ch":5,"src":"111統測","q":"春暖花開時，某害蟲常以荔枝、龍眼為主要危害對象，應於開花期前後進行防治，以提升結果率。此為何種害蟲及其變態方式為何？","o":["椿象；卵→若蟲→成蟲","椿象；卵→稚蟲→成蟲","斑星天牛；卵→若蟲→成蟲","斑星天牛；卵→幼蟲→蛹→成蟲"],"a":0,"why":"椿象成長階段，卵→若蟲→成蟲。斑星天牛成長階段，卵→幼蟲→蛹→成蟲。椿象危害以花穗或枝梢吸食為主，會影響勒荔枝與龍眼的產量，斑星天牛危害以枝葉咬食為主。故，本題(A) 為宜。","d":3},{"ch":5,"src":"111統測","q":"下列何者為目前世界上應用最廣的殺草劑，其具備有生長素之特性，常用於闊葉雜草防治，亦為選擇性殺草劑的一種？","o":["2ip","2,4–D","CMU","DPA"],"a":1,"why":"2,4-D 為選擇性殺草劑，一般針對闊葉性雜草有效。亦為生長素型的殺草劑，為目前應用最廣的藥劑。故，本題(B) 為宜。","d":2},{"ch":5,"src":"111統測","q":"利用生物技術防治「病毒性病害」，目標可能是下列哪一種？","o":["木瓜輪點病","大豆露菌病","甘藷簇葉病","水稻黃萎病"],"a":0,"why":"木瓜輪點病是病毒；露菌病是真菌，簇葉病、黃萎病是菌質。","d":1},{"ch":5,"src":"111統測","q":"春天危害荔枝、龍眼花穗，應在開花期前後防治的害蟲，和它的變態方式是？","o":["椿象；卵→若蟲→成蟲","椿象；卵→稚蟲→成蟲","斑星天牛；卵→若蟲→成蟲","斑星天牛；卵→幼蟲→蛹→成蟲"],"a":0,"why":"荔枝椿象吸食花穗，屬不完全變態：卵→若蟲→成蟲。","d":2},{"ch":5,"src":"111統測","q":"稻田裡常見的雜草，依生長特性分類，下列何者正確？","o":["屬於水生雜草的蘋草","屬於水生雜草的水稗","屬於濕生雜草的紅骨草","屬於濕生雜草的鴨舌草"],"a":0,"why":"水稗是濕生雜草；紅骨草、鴨舌草是水生雜草。","d":1},{"ch":5,"src":"111統測","q":"目前世界上應用最廣、具生長素特性、常用於闊葉雜草的選擇性殺草劑是？","o":["2ip","2,4-D","CMU","DPA"],"a":1,"why":"2,4-D 是生長素型、選擇性殺草劑，對闊葉雜草有效。","d":1},{"ch":5,"src":"107統測","q":"有關農藥之敘述，下列何者不正確？","o":["農藥必須以逆風前進方式噴灑","LD50 是指半數致死藥量","植物生長調節劑為農藥之一類","稀釋農藥時要避免與眼睛、皮膚及衣物接觸"],"a":0,"why":"農藥必須以逆風倒退方式噴灑。故本題(A) 為錯誤。","d":3},{"ch":5,"src":"107統測","q":"有關農藥的敘述，下列何者「不正確」？","o":["農藥必須以逆風前進方式噴灑","LD50 是指半數致死藥量","植物生長調節劑為農藥之一類","稀釋農藥時要避免與眼睛、皮膚及衣物接觸"],"a":0,"why":"噴藥要「逆風倒退」，不是逆風前進。","d":3},{"ch":6,"src":"112統測","q":"泌乳豬需要高纖維、高油脂 ( 高能量) 的飼料成分，下列何種作物可同時符合此需求？","o":["亞麻","苧麻","黃麻","瓊麻"],"a":0,"why":"依農藝作物分類方式，(B) 苧麻為纖維類作物。(C) 黃麻為纖維類作物。(D) 瓊麻為纖維類作物。","d":1},{"ch":6,"src":"112統測","q":"下列有關玉米和蜀黍差異的敘述，何者正確？","o":["玉米葉基大，蜀黍則小","玉米葉片平直，蜀黍則皺褶","玉米葉中脈脊低，蜀黍則高","玉米葉厚而小，蜀黍則寬而大"],"a":0,"why":"(B) 玉米葉片皺褶，蜀黍則平直。(C) 玉米葉中脈脊高，蜀黍則低。(D) 玉米葉寬而大，蜀黍則厚而小。","d":2},{"ch":6,"src":"112統測","q":"安琪參加南投茶葉博覽會，體驗茶的手作活動，得知紅茶與綠茶在製程上的差異，下列敘述何者正確？","o":["紅茶需經過殺菁處理，綠茶則否","紅茶為半發酵茶，綠茶則是不發酵茶","紅茶有經過萎凋處理，綠茶則是經過殺菁處理","兩種茶葉製程中都經過揉捻，綠茶需要發酵處理"],"a":2,"why":"(A) 綠茶需經過殺菁處理，紅茶則否。(B) 紅茶為全發酵茶，綠茶則是不發酵茶。(D) 兩種茶葉製程中都經過揉捻，紅茶需要發酵處理。","d":3},{"ch":6,"src":"112統測","q":"青農阿虎參加政府計畫回家鄉種植水稻，下列何種田間管理方式，可增加水稻有效分蘗數？","o":["斷水曬田","定期除草","增加氮肥用量","減少農藥施用量"],"a":0,"why":"水稻栽培管理期間，秧苗成活期、抽穗開花期等需水較多。故，為提高幼苗分蘗數，操作排水曬田，有利分蘗數增加。","d":2},{"ch":6,"src":"112統測","q":"青農阿虎回家鄉種水稻，下列何種田間管理方式，可增加水稻有效分蘗數？","o":["斷水曬田","定期除草","增加氮肥用量","減少農藥施用量"],"a":0,"why":"分蘗末期斷水曬田，可抑制無效分蘗、增加有效分蘗。","d":1},{"ch":6,"src":"112統測","q":"紅茶與綠茶在製程上的差異，下列敘述何者正確？","o":["紅茶需經過殺菁處理，綠茶則否","紅茶為半發酵茶，綠茶則是不發酵茶","紅茶有經過萎凋處理，綠茶則是經過殺菁處理","兩種茶葉製程中都經過揉捻，綠茶需要發酵處理"],"a":2,"why":"紅茶（全發酵）萎凋不殺菁；綠茶（不發酵）殺菁不萎凋。","d":2},{"ch":6,"src":"111統測","q":"下列有關作物的敘述，何者正確？","o":["高粱的葉片具有葉舌而無葉耳之構造","水稻葉部是由葉鞘、葉耳及葉舌三部分所組成","甘蔗的最適採收時期為蔗汁中蔗糖含量達10% 時","茶樹果實為蒴果，定植後第二年的壓枝可以定樹型"],"a":0,"why":"(B) 水稻葉部是由葉片、葉鞘、葉耳及葉舌所組成。(C) 甘蔗的最適採收時期為蔗汁中蔗糖含量達16% 時。(D) 茶樹果實為蒴果，定植後第四年的壓枝可以定樹型。故，本題(A)為宜。","d":2},{"ch":6,"src":"111統測","q":"下列為半發酵茶的製造過程：茶菁→①→②→殺菁→③→解塊→初乾→團揉及覆焙→④→成品，①②③④依序為何？","o":["①日光萎凋；②室內萎凋、攪拌；③揉捻；④再乾","①室內萎凋；②日光萎凋、攪拌；③揉捻；④再乾","①日光萎凋；②室內萎凋、攪拌；③揉捻；④再發酵","①室內萎凋；②日光萎凋、攪拌；③揉捻；④再發酵"],"a":0,"why":"半發酵茶的製造過程為茶菁→①日光萎凋→②室內萎凋、攪拌→殺菁→③揉捻→解塊→初乾→團揉及覆焙→④再乾→成品。市售包種茶、烏龍茶、鐵觀音、白毫烏龍。故，本題(A) 為宜。","d":3},{"ch":6,"src":"111統測","q":"玉米罐頭是生活常見的食品，該如何判斷玉米的最適採收時期？","o":["雌蕊心未乾時","籽粒變坍塌及光滑時","莖葉變黃、苞葉枯白時","花絲變褐色、籽粒充實時"],"a":3,"why":"食用玉米採收的最適時期為宜黃熟期收穫。即果鬚（花絲）變褐色、子粒充實。採收後不宜久放（因糖分下降）。選項(D) 花絲變褐色、籽粒充實時為宜。故，本題(D) 為宜。","d":2},{"ch":6,"src":"111統測","q":"半發酵茶製程：茶菁→①→②→殺菁→③→解塊→初乾→團揉及覆焙→④→成品。①②③④依序為何？","o":["①日光萎凋；②室內萎凋、攪拌；③揉捻；④再乾","①室內萎凋；②日光萎凋、攪拌；③揉捻；④再乾","①日光萎凋；②室內萎凋、攪拌；③揉捻；④再發酵","①室內萎凋；②日光萎凋、攪拌；③揉捻；④再發酵"],"a":0,"why":"先日光萎凋、再室內萎凋攪拌，殺菁後揉捻，最後再乾。","d":3},{"ch":6,"src":"111統測","q":"茶葉製程（日光萎凋→室內萎凋攪拌→殺菁→揉捻…），此製程可以生產下列哪些茶葉？","o":["煎茶、龍井茶","烏龍茶、包種茶","烏龍茶、龍井茶","臺灣紅茶、普洱茶"],"a":1,"why":"有萎凋又有殺菁＝半發酵茶：烏龍茶、包種茶。","d":2},{"ch":6,"src":"110統測","q":"下列何種豆類稱為「旱田之肉」？","o":["綠豆","紅豆","大豆","菜豆"],"a":2,"why":"大豆：含豐富的植物性蛋白質（占子實約40%）及脂肪（占子實約20%）。因蛋白質含量，故又稱旱田之肉。","d":1},{"ch":6,"src":"110統測","q":"市民參加製茶體驗活動，在製茶過程中有經過日光萎凋、室內萎凋及攪拌等程序，此茶品可能為下列何者？","o":["龍井茶","紅茶","包種茶","普洱茶"],"a":2,"why":"包種茶的製作流程：茶菁→日光萎凋→室內萎凋→殺菁→揉捻→解塊→乾燥→毛茶。故，選項(C) 正確。","d":2},{"ch":6,"src":"110統測","q":"製茶過程中有經過日光萎凋、室內萎凋及攪拌等程序，此茶品可能為下列何者？","o":["龍井茶","紅茶","包種茶","普洱茶"],"a":2,"why":"日光萎凋＋室內萎凋攪拌，是半發酵茶（包種茶）的特徵。","d":1},{"ch":6,"src":"109統測","q":"蓖麻屬於下列何者作物？","o":["油蠟料類作物","染料類作物","飼料類作物","嗜好類作物"],"a":0,"why":"常見的油臘類作物：指利用果實或莖桿等部位所含油分或臘質，供作食用油或工業用油臘者；如油桐、油臘用亞麻、向日葵、蕓苔、大豆、胡麻、落花生、蓖麻。故本題以(A)為宜。","d":1},{"ch":6,"src":"109統測","q":"下列有關優良甘藷苗的描述，何者不正確？","o":["莖粗壯表示生長機能旺盛","已發根苗有利植株固定","苗長度約30 公分為佳","先端苗比次段苗佳"],"a":1,"why":"優良藷苗條件：(1) 節間短、節數多、莖粗壯；(2) 生機佳的先端苗；(3) 無害物或外傷的藷苗；(4) 未3 發根的藷苗；(5) 藷苗長宜30 公分。故本題以(B) 為宜。","d":2},{"ch":6,"src":"108統測","q":"下列有關作物之敘述，何者正確？","o":["燕麥為綠肥作物","粟屬於速成作物","太陽麻屬於覆蓋作物","速成作物又稱現金作物"],"a":1,"why":"選項修正如下：(A) 燕麥為食用作物，亦可當成飼料作物。(C) 太陽麻屬於綠肥作物。(D)速成作物又稱救荒作物、短期作物等名稱。","d":1},{"ch":6,"src":"108統測","q":"下列有關水稻之敘述，何者正確？","o":["水稻果實為蒴果","水稻為長日照作物","再生稻留樁高度以15 公分為宜","第一期稻作施肥每公頃氮素220 ∼250 公斤"],"a":2,"why":"選項修正如下：(A) 水稻果實為穎果。(B) 水稻為短日照作物。(D) 第一期稻作施肥每公頃氮素120 ∼150 公斤。","d":2},{"ch":6,"src":"108統測","q":"下列有關大豆之敘述，何者不正確？","o":["古代稱為菽","學名為Glycine max","屬於澱粉類作物","英文名為soybean"],"a":2,"why":"選項修正如下：大豆(C) 屬於食用類作物( 豆菽類)，此觀點從人類食用角度來看。大豆亦可視為飼用作物，此觀點從禽畜飼料角度來看。","d":2},{"ch":6,"src":"107統測","q":"有關甘藷之敘述，下列何者正確？","o":["茄科","開花後結的果實為蒴果","優良甘藷苗長度大約60 公分","栽培期間磷肥需要量最大"],"a":1,"why":"甘藷為旋花科，優良甘藷苗長度大約30 公分，栽培期間鉀肥需要量最大。故本題(B) 為適宜。","d":2},{"ch":7,"src":"112統測","q":"2021 年臺灣出口之鳳梨，因為檢疫問題被中國禁止進口，主要是中國方面聲稱驗出何種蟲害？","o":["蚜蟲","椿象","介殼蟲","東方果實蠅"],"a":2,"why":"鳳梨栽培期間，常見害物如介殼蟲、赤蝨、萎凋病、心腐病等。2021 年因鳳梨檢疫出介殼蟲，故受到中國禁止進口。","d":2},{"ch":7,"src":"111統測","q":"民國110 年11 月25 日農糧署發布「截至11 月中旬農民種植甘藍菜苗數已高達爆量的786 萬株」，下列何者是造成此一現象最有可能的原因？","o":["出口量需求大增","農政單位鼓勵種植","耕種技術有重大突破","甘藍在臺灣適合於冷涼季節種植"],"a":3,"why":"甘藍屬於冷季蔬菜（適溫13 ∼24℃，臺灣適合秋播的葉菜類）。此外，甘藍喜冷涼氣候（生育適溫18 ∼21℃，結球適溫15 ∼20℃）。故，本題(D) 為宜。","d":3},{"ch":7,"src":"111統測","q":"臺東火刺木( 狀元紅) 常在過年等喜慶場合出現，下列何者為其主要觀賞部位？","o":["花","葉","莖","果實"],"a":3,"why":"臺東火刺木（狀元紅），若依觀賞部位分類，屬於觀果作物。故，本題(D) 為宜。","d":1},{"ch":7,"src":"111統測","q":"如果你在暑假期間到花蓮富里的六十石山，可以觀賞到滿山遍野的萱草，此種作物屬於下列何種菜類別？","o":["根菜類","葉菜類","花菜類","果菜類"],"a":2,"why":"萱草為金針菜或金針花的俗稱。若依食用部位分類，屬於花菜類（花冠類）作物。故，本題(C) 為宜。","d":2},{"ch":7,"src":"111統測","q":"某農民要種植「臺農17 號」金鑽鳳梨，下列何種是他最有可能從市場上買到的種苗？","o":["種子苗","裔芽苗","嫁接苗","鱗片苗"],"a":1,"why":"鳳梨採無性繁殖法，以裔芽使用最多，冠芽次之。故，本題(B) 為宜。","d":1},{"ch":7,"src":"111統測","q":"民國 110 年 11 月農民種植甘藍菜苗數高達 786 萬株（爆量），最可能的原因是？","o":["出口量需求大增","農政單位鼓勵種植","耕種技術有重大突破","甘藍在臺灣適合於冷涼季節種植"],"a":3,"why":"甘藍是冷季蔬菜，大家都在秋冬種，產量就集中爆量。","d":2},{"ch":7,"src":"111統測","q":"暑假到花蓮富里六十石山，可以看到滿山遍野的萱草，此種作物屬於下列何種菜類別？","o":["根菜類","葉菜類","花菜類","果菜類"],"a":2,"why":"萱草＝金針菜，吃花蕾，屬花菜類（花冠類）。","d":1},{"ch":7,"src":"110統測","q":"下列有關組織培養的敘述，何者錯誤？","o":["已被應用來生產二次代謝物","已被用來生產無病毒香蕉苗","僅能藉由種子細胞來進行組織培養","能一次繁殖大量整齊均一的苗木"],"a":2,"why":"組織培養：指將培植體（如植物的細胞、組織或器官等）與母體分離，在無菌條件下培養，使植株生長、分化或增殖等技術。原理為植物細胞具有全能分化的特性。故選項(C)錯誤。","d":3},{"ch":7,"src":"110統測","q":"下列有關鳳梨品種的敘述，何者正確？","o":["臺農4 號稱蘋果鳳梨","臺農17 號稱釋迦鳳梨","臺農13 號稱金鑽鳳梨","臺農11 號稱香水鳳梨"],"a":3,"why":"選項修正如下：(A) 臺農4 號稱釋迦鳳梨。(B) 臺農17 號稱金鑽鳳梨。(C) 臺農13 號稱冬蜜鳳梨。","d":1},{"ch":7,"src":"108統測","q":"下列有關西瓜之敘述，何者正確？","o":["屬葫蘆科","臺灣冬天產量最高","無子西瓜為四倍體","秋水仙素處理可獲得三倍體西瓜"],"a":0,"why":"選項修正如下：(B) 臺灣夏天產量最高。(C) 無子西瓜為三倍體。(D) 秋水仙素處理可獲得四倍體西瓜。","d":2},{"ch":7,"src":"107統測","q":"有關果樹之敘述，下列何者正確？","o":["香蕉多以種子繁殖","柑橘最嚴重的病害為紅龍病","介殼蟲為傳遞木瓜輪點病的媒介","蓮霧為桃金孃科果樹"],"a":3,"why":"選項修正如下：(A) 香蕉多採吸芽繁殖法。(B) 柑橘嚴重病害為黃龍病。(C) 木瓜輪點病以蚜蟲為傳播媒介。故本題(D) 為適宜。","d":2},{"ch":7,"src":"106統測","q":"下列何者為木瓜採用倒株栽植法之目的？","o":["增加抗風能力","避免蚜蟲害","可防止木瓜輪點毒素病","提高結果部位"],"a":0,"why":"木瓜於栽培時，採倒株栽培法（採主幹斜植45 度），目的為降低結果及增抗風力。故本題(A) 為適宜。","d":1},{"ch":7,"src":"105統測","q":"下列何者屬於多年生宿根草花？","o":["天竺葵","矮牽牛","鳳仙花","金盞花"],"a":0,"why":"試題說明：多年生宿根草花類，如天竺葵。指不論地上部分的生育情形如何，地下部分仍保留生機待翌年再重新萌芽生長者。","d":1},{"ch":7,"src":"103統測","q":"下列何者不是常綠果樹？","o":["巨峰葡萄","黑珍珠蓮霧","愛文芒果","茂谷蜜柑"],"a":0,"why":"常見常綠果樹，如蓮霧、芒果、柑橘、鳳梨、木瓜等果品；而落葉果樹，如葡萄、梨等果品。故本題(A) 為錯誤。","d":2},{"ch":8,"src":"112統測","q":"臺灣天然森林分布、組成與海拔有關，就樹種之天然分布，將下列各組樹種由高海拔至低海拔排序最有可能為何？①相思樹、欖仁樹　　②扁柏、紅檜③冷杉、玉山圓柏　　④牛樟、楠木","o":["②③④①","①④②③","③②④①","③②①④"],"a":2,"why":"依海拔由高至低分類，分別為 ③冷杉、玉山圓柏 → ②扁柏、紅檜 → ④牛樟、楠木 → ①相思樹、欖仁樹。","d":3},{"ch":8,"src":"112統測","q":"森林具有碳匯之功能與效益，林木經由收穫後，可製成建材、家具等之利用，將碳貯存其中，此固碳效能稱為：","o":["碳貯存","碳吸存","碳替代","碳交易"],"a":2,"why":"碳替代：其目標為將森林生質碳轉移至產品（如結構用材與生質燃料），藉以替代石化製品的能源與產品、水泥製品和其他建築材料，此策略也包括栽植短伐期的森林作物。林木經由收穫後，可製成建材或家具等，將碳貯存其中，此固碳效能稱為「碳替代」。","d":2},{"ch":8,"src":"112統測","q":"合板是由多層薄板膠合而成，其製作流程如下，其中流程 ③、⑤、⑦ 分別為何？原木分段 → 蒸煮與去皮 → ③ → 單板截切 → ⑤ → 修補及布膠 → ⑦ → 切邊 → 拋光及砂磨→ 分級包裝","o":["單板旋切、單板乾燥、加壓","單板乾燥、單板旋切、加壓","加壓、單板旋切、單板乾燥","單板乾燥、加壓、單板旋切"],"a":0,"why":"合板是由多層薄板膠合而成，其合板製作流程如下，原木分段（截取原木）→蒸煮去皮→旋切單板→裁切單板→乾燥單板→上膠修補→加壓合板→切邊整齊→刨光砂磨→分級包裝。","d":3},{"ch":8,"src":"112統測","q":"有一10 公頃林地採用長方形植樹造林，已知行距為8 公尺，均勻種植3125 株苗木，則株距應為幾公尺？","o":["2","4","6","8"],"a":1,"why":"計算方式：套用公式計算。10 公頃＝100,000 平方公尺。長方形植樹（數量）： RPa ×b=3125 ＝1000008×X則X ＝4（公尺）。","d":1},{"ch":8,"src":"111統測","q":"由某位研究者所發表的植群天然分布資料中得知，主要樹種有：白榕、海檬果、林投等。這位研究者最有可能的調查地點是在：","o":["墾丁","阿里山","陽明山","太平山"],"a":0,"why":"白榕、海檬果、林投等樹種，其分類上屬於熱帶季風林型，一般分佈於臺灣南部，海拔200 公尺以下為宜。故，本題(A) 為宜。","d":2},{"ch":8,"src":"111統測","q":"某私有林主欲以人為植樹方式造林2 公頃，採用正三角型排列植樹，株距為3 公尺，共需要挖多少苗木植穴？","o":["1111","1316","2222","2567"],"a":3,"why":"試題說明：需單位換算並套入公式。2 公頃＝20,000 平方公尺正三角型植公式如下：正三角型植樹（數量）：RP0.886a1.155× Pa22==R = 1.155×( 20,000 / 32 ) = 2566.667可知共需苗木為選項(D)2567 顆。故，本題(D) 為宜。","d":2},{"ch":8,"src":"111統測","q":"民國77 年行政院農業委員會依照「文化資產保存法」暨施行細則之規定，劃定大武山為：","o":["自然保護區","自然保留區","野生動物保護區","野生動物重要棲息環境"],"a":1,"why":"(A) 自然保護區：其法源為森林法（自然保護區設置管理辦法）。(B) 自然保留區：其法源為文化資產保存法。(C) 野生動物保護區：其法源為野生動物保育法。(D) 野生動物重要棲息環境：野生動物保育法。選項(B) 大武山劃定於自然保留區。故，本題(B) 為宜。","d":2},{"ch":8,"src":"111統測","q":"下列有關立木從收穫至製材前的林木採運作業順序，何者正確？","o":["伐木造材→貯木→集材→運材","伐木造材→貯木→運材→集材","伐木造材→集材→運材→貯木","伐木造材→運材→集材→貯木"],"a":2,"why":"林木採運作業順序為伐木→造材→集材→裝材→運材→卸材→貯木。故，本題(C) 為宜。","d":2},{"ch":8,"src":"110統測","q":"下列有關森林定義的敘述，何者錯誤？","o":["森林主要是由樹木所構成","森林是涵蓋精緻花卉產業的林下經濟","森林是由生活樹木及伴生植物複雜的生物社會","森林是由木本植群與動物、微生物及其它植物組成的生態系統"],"a":1,"why":"選項觀念修正如下：精緻花卉產業屬於園藝產業的範圍。林下經濟經營使用審查作業要點(108.04.18)第一條：行政院農業委員會( 以下簡稱本會) 為確保並分享森林生態系之服務價值，積極推動適地發展林下經濟政策，以振興山村經濟並提升林農營林意願，特訂定本要點。第二條：林業用地之所有人或合法使用人( 以下併稱申請人)，為從事森林冠層下經營森林副產物之行為，得依本要點申請核准從事林下經濟經營使用，其經營森林副產物並應符合林下經濟技術規範( 如附表) 所列之森林副產物。可知林下經濟仍以森林產業及林業副產物為主。故，選項(B) 錯誤。","d":3},{"ch":8,"src":"110統測","q":"下列有關依地理位置及氣候對森林分類的敘述，何者正確？","o":["熱帶林雨量豐沛且溫度高，樹種繁多，多屬於常綠闊葉樹","暖帶林生長於熱帶與溫帶之間，樹種生長快速，故又稱為軟材","寒帶林生長於溫帶與兩極地區，生長樹種均為優質良材，故又稱為硬材","極地林生長於南北極地區，植生多為喬木及苔原"],"a":0,"why":"選項修正如下(B) 暖帶林生長於熱帶與溫帶之間，樹種生長快速，故又稱為硬材。(C) 寒帶林生長於溫帶與兩極地區，生長樹種均為優質良材，故又稱為軟材。(D) 極地林生長於南北極地區，植生多為小灌木及苔原。","d":3},{"ch":8,"src":"110統測","q":"下列有關森林多目標經營的敘述，何者錯誤？","o":["善用木材資源，提供林主財政支援","善用森林生態系，提供重要集水區價值","善用森林環境，提供動物棲息，卻不適合魚類繁衍","善用森林遊憩、景緻觀賞資源，提供國民療癒及健康"],"a":2,"why":"選項修正如下：(C) 善用森林環境，提供動物棲息，亦適合魚類繁衍。","d":3},{"ch":8,"src":"110統測","q":"下列有關木材防腐方法的敘述，何者錯誤？","o":["炭化之表面處理可達防腐效果","熱水浸漬法可防止白蟻蟲害","常壓熱冷浸漬藥劑防腐法可達防腐效果","加壓注入焦油或防腐藥劑，其防腐效力最佳"],"a":1,"why":"選項修正如下：(B) 熱水浸漬法無法有效防止白蟻蟲害。若木材含松脂等成分則不易受白蟻侵食。","d":3},{"ch":8,"src":"110統測","q":"木材乾燥最主要目的為：","o":["增進木材外觀色澤美觀","增進木材尺寸安定性","減弱木材強度，適合切削加工","增進合板旋切加工作業"],"a":1,"why":"木材乾燥的概念：因生材含水量達40% 以上，生材久置，使含水量下降。若木材含水量降至纖維飽和點以下，木材會有收縮、乾裂或變形等瑕疵現象；可採天然乾燥法及人工乾燥法來預防。故，選項(B) 正確。","d":1},{"ch":8,"src":"109統測","q":"下列有關森林重要性及公益性的功能，何者不正確？","o":["交通便利","森林遊樂","生態保育","木材生產"],"a":0,"why":"森林常見的功能，有（直接功能）林木生產；（間接功能）生態保育、國土保安、涵養水源、淨化作用、穩定氣候等。故本題以(A) 為宜。","d":2},{"ch":8,"src":"109統測","q":"下列有關森林所有權屬分類，何者正確？","o":["中央政府所有的森林屬於公有林","私有團體所有的森林屬於公有林","縣市政府所有的森林屬於公有林","公立學校所有的森林屬於國有林 生物多樣性公約（里約發表 的森林原則）的主要精神，即要 求各國應盡其所能的「保育生物多 樣性」、「永續利用生物多樣性之組成 分子」、「公平合理的分享由利用生 物基因資源所生之利益」。 （資料來源：農委會；2000） 小常識"],"a":2,"why":"選項修正如下：(A) 中央政府所有的森林屬於國有林。(B) 私有團體所有的森林屬於私有林。依新版農業概論，本題(C)、(D) 皆正確。","d":3},{"ch":8,"src":"109統測","q":"下列有關森林與自然保育的描述，何者正確？","o":["植物園係屬域外保育的方法","保護區係屬域外保育的方法","種子庫係屬域內保育的方法","種原庫係屬域內保育的方法"],"a":0,"why":"域內保存法：指將植物的原生育地畫定範圍，藉此保護之；如保育區、保護區、保留區等。域內保存法為較佳保護方式。域外保存法：指採收植物來種子繁殖的個體或利用細胞儲存；如種原庫、植物園等。故本題以(A) 為宜。","d":2},{"ch":8,"src":"109統測","q":"下列何者是松材線蟲的寄生媒介？","o":["黃斑椿象","紫松蜆蝶","松斑天牛","紅火蟻"],"a":2,"why":"松樹線蟲萎凋病：因松材線蟲所引起，由松斑天牛傳播。染病後樹葉呈紅，數週枯死。故本題以(C) 為宜。","d":1},{"ch":8,"src":"109統測","q":"為使木材達到防腐效果，以火灼燒表面使其因高溫而產生焦油，稱之為：","o":["塗布法","炭化法","加壓法","油布法"],"a":1,"why":"正確答案是（B）炭化法。","d":1},{"ch":8,"src":"109統測","q":"下列有關針葉樹材的解剖特徵，何者不正確？","o":["具樹脂溝，存放樹脂，受傷時可保護傷口","無導管，管胞是主要細胞組成","春秋材區別明顯","具木纖維"],"a":3,"why":"正確答案是（D）具木纖維。","d":3},{"ch":8,"src":"108統測","q":"下列何者為臺灣森林火災常發生之季節？","o":["春季","夏季","秋季","冬季"],"a":3,"why":"若燃料的含水量在6% 以下，則易自動釀造成火災。臺灣冬季天乾燥，易發生火災。故本題以(D) 為宜。","d":1},{"ch":8,"src":"108統測","q":"臺灣紅檜及扁柏為臺灣珍貴樹種，其主要分布海拔高度為：","o":["450 公尺以下","500 ∼800 公尺","900 ∼1100 公尺","1800 ∼2800 公尺"],"a":3,"why":"臺灣針葉樹林型，一般海拔為300 ∼3,000 公尺( 以上) 高山。其中，紅檜及扁柏林型為海拔1,500 ∼2,800 公尺；為本島最貴重的樹種，多為純林型。故本題以(D) 為宜。","d":2},{"ch":8,"src":"108統測","q":"下列有關最佳音質木材材料之敘述，何者正確？","o":["腐朽空洞之木材，具有最佳聲波傳遞能力","均勻組織之木材，具有良好之共鳴與振動","材質硬度大之木材，更具反射振動效能","軟質密度之木材，可吸收大量雜音"],"a":1,"why":"正確答案是（B）均勻組織之木材，具有良好之共鳴與振動。","d":2},{"ch":8,"src":"108統測","q":"自莫斯科採購回臺灣的鋼琴卻發生琴鍵無法彈奏，主要是何種原因所致？","o":["木材導電性變化","木材含水率變化","木材紋理變化","樹種差異變化"],"a":1,"why":"正確答案是（B）木材含水率變化。","d":1},{"ch":8,"src":"107統測","q":"有關森林之敘述，下列何者不正確？","o":["森林是植物的群叢","森林是一個複雜生物的社會","樹木為構成森林的重要單位","以森林為經營對象之生產事業稱為遊樂業"],"a":3,"why":"森林依經營目的，分為四類：經濟林、保安林、風景林、實驗林。其中，指生產木竹材及副產物等，即經濟利益為目的者，稱為經濟林。故本題(D) 為錯誤。補充：目前並無（森林）遊樂業相關定義或法規。僅有「觀光遊樂業」一詞，指經主管機關核准經營觀光遊樂設施之營利事業（依發展觀光條例第二條）。","d":3},{"ch":8,"src":"104統測","q":"分布於赤道地帶之椰子、棕櫚及竹類等樹種，若依地理氣候之森林分類，應屬於：","o":["熱帶林","暖帶林","溫帶林","寒帶林"],"a":0,"why":"正確答案是（A）熱帶林。","d":1},{"ch":9,"src":"112統測","q":"近年臺灣某養殖蝦類遭受傳染性早熟病毒感染，使得蝦農損失慘重。染病蝦隻呈現早熟成長遲緩，如公蝦不及10 公分即呈現藍色大螯的成熟特徵，而母蝦同樣不及10 公分即成熟抱卵。該養殖蝦類為下列何者？","o":["白蝦","草蝦","斑節蝦","泰國蝦"],"a":3,"why":"傳染性早熟病毒（感染）病徵，如病蝦呈現早熟成長遲緩，公蝦不及10 公分即呈現藍色大螯的成熟特徵，母蝦亦不及10 公分即成熟抱卵。近年出現於泰國蝦的病害。","d":3},{"ch":9,"src":"112統測","q":"有一池塘的虱目魚感染細菌性疾病，經獸醫師診療後，建議使用A 藥品 ( 有效濃度為6%) 進行藥浴，藥浴濃度為0.4ppm。該池塘大小為0.3 公頃，水深30 公分。但該漁民下完藥後，發現算錯劑量，只下了200 公克的藥。該漁民需再秤取多少藥潑撒於池水中？","o":["160 公克","360 公克","5.8 公斤","6 公斤"],"a":2,"why":"計算方式：先計算總藥劑量。0.3 公頃＝3,000 平方公尺＝30,000,000 平方公分。總藥劑量＝30000000×30 公分×0 41000000.＝360 公克。X×6100 ＝360 公克X ＝6000 公克。6000 公克－200 公克＝5800 公克＝5.8 公斤。","d":3},{"ch":9,"src":"112統測","q":"若你是飼料公司的技術服務人員，看到業者的養殖池塘管理對策，你覺得哪些是需要更正的？①草蝦幼蝦階段，每日投餵蝦體重2 ∼3% 飼料②業者在水溫18℃時，仍持續餵飼甲魚③蝦子體表出現附著生物，業者於池塘施用茶粕處理④混養蝦類以避免紅筋蟲與虱目魚競食藻類⑤為有效提高飼料利用率及改善池底品質，將斑節蝦與泥鰍進行混養","o":["①⑤","①②⑤","①③⑤","②③④"],"a":0,"why":"正確答案是（A）①⑤。","d":3},{"ch":9,"src":"111統測","q":"民國110 年11 月，日本沖繩因浮石( 輕石) 漂至岸邊造成海藻及藻膜生產受到嚴重衝擊，日本政府對此啟動各種補助政策因應。受衝擊之海藻及藻膜生產屬於下列何種漁業別？","o":["近海漁業","沿岸漁業","養殖漁業","內陸捕撈業"],"a":2,"why":"養殖漁業為水產生物的養殖活動。指利用天然或人造水域，放養具經濟價值的水產生物，並進行人工繁殖等計畫生產的事業。試題中，海藻及藻膜生產屬於養殖漁業的範圍。與(A) 近海漁業、(B) 沿岸漁業、(D) 內陸捕撈業的撈捕漁業較無相關。故，本題(C) 為宜。","d":3},{"ch":9,"src":"111統測","q":"有一養殖池位於屏東縣枋寮鄉沿海地區，屬室外池，大小為0.3 公頃，池底為水泥底，備有水車及發電機，且淡海水水源皆相當充沛。就以上訊息，下列哪些種類較適合養殖？①石斑魚　②虹鱒　③鰻魚　④金目鱸　⑤文蛤　⑥香魚　⑦白蝦　⑧吳郭魚　⑨虱目魚","o":["①③④⑦⑧⑨","①③④⑤⑦⑧⑨","①③④⑤⑥⑦⑧⑨","①②③④⑥⑦⑧⑨"],"a":0,"why":"正確答案是（A）①③④⑦⑧⑨。","d":3},{"ch":9,"src":"111統測","q":"下列有關臺灣的海水蝦類養殖敘述，何者正確？","o":["剛孵化的草蝦苗稱為眼幼蟲","近10 年，草蝦養殖產量都較白蝦及泰國蝦產量低","白蝦為肉食性，適合鹹水養殖，可與虱目魚等混養","泰國蝦為海水蝦的一種，因蝦苗需在半淡鹹水中生長"],"a":1,"why":"正確答案是（B）近10 年，草蝦養殖產量都較白蝦及泰國蝦產量低。","d":3},{"ch":9,"src":"111統測","q":"下列哪些水產動物非臺灣原生種？又有哪些水產動物可於淡水中養殖？①日本鰻　②吳郭魚　③草魚　④大頭鰱　⑤鱸鰻　⑥斑節蝦　⑦虹鱒（選項格式：非臺灣原生種／可於淡水中養殖）","o":["②③④⑦ ／ ①②③④⑤⑦","①②③④⑦ ／ ①②③④⑦","②③④⑥⑦ ／ ①②③④⑤⑦","①②③④⑥⑦ ／ ①②③④⑤⑥⑦"],"a":0,"why":"正確答案是（A）②③④⑦ ①②③④⑤⑦。","d":3},{"ch":9,"src":"110統測","q":"某生校外參觀淡水養殖場及海水養殖場時，分別有機會看到下列哪些養殖物種？①泥鰍，②吳郭魚，③斑節蝦，④金目鱸，⑤九孔，⑥虱目魚，⑦土虱","o":["淡水養殖場可見①②④⑥⑦；海水養殖場可見②③④⑤⑥","淡水養殖場可見①②④⑥⑦；海水養殖場可見①③④⑤⑥","淡水養殖場可見①②④⑤⑦；海水養殖場可見②③④⑤⑥⑦","淡水養殖場可見①②④⑤⑥⑦；海水養殖場可見②③④⑤⑥"],"a":0,"why":"正確答案是（A）淡水養殖場可見①②④⑥⑦；海水養殖場可見②③④⑤⑥。","d":3},{"ch":9,"src":"110統測","q":"下列哪些水產動物名稱為相同物種？①草魚，②潮鯛，③鯇魚，④臺灣鯛，⑤吳郭魚，⑥蟯仔，⑦文蛤，⑧白鰱，⑨大頭鰱，⑩竹葉鰱，⑪黑鰱","o":["①③；②④⑤；⑥⑦；⑧⑪；⑨⑩","①③；②④⑤；⑥⑦；⑧⑩；⑨⑪","①⑨；②④⑤；⑥⑦；⑧⑩；③⑪","①⑨；②⑧⑩；④⑤；③⑪；⑥⑦"],"a":1,"why":"正確答案是（B）①③；②④⑤；⑥⑦；⑧⑩；⑨⑪。","d":3},{"ch":9,"src":"110統測","q":"池塘魚隻感染寄生蟲，漁民欲使用福馬林(37% 甲醛) 進行處理，治療劑量為40ppm 福馬林。該池塘為1 公頃，水深1.5 公尺。試問所需福馬林量為多少？","o":["1621.6 公斤","222 公斤","600 公斤","60 公斤"],"a":2,"why":"正確答案是（C）600 公斤。","d":3},{"ch":9,"src":"110統測","q":"下列有關吳郭魚的敘述，何者正確？①在來種吳郭魚是指莫三比克吳郭魚②吳郭魚屬慈鯛科，為卵生口孵之肉食性魚類③福壽魚是指尼羅種雌魚與莫三比克雄魚雜交改良之品種④雄性成長較雌性來的快，可以全雄養殖提高養殖效益","o":["①④","②④","①②④","①②③"],"a":0,"why":"正確答案是（A）①④。","d":3},{"ch":9,"src":"110統測","q":"下列有關池塘溶氧量的敘述，何者正確？①養殖蝦類溶氧量宜控制在5mg/L 以上為宜②一日中，午後池水的溶氧量最高，清晨時最低③所有的浮游生物皆可提供池塘主要溶氧量來源④魚隻缺氧浮於水面張口呼吸稱為「開口」","o":["①②","①②③","①③④","①②④"],"a":0,"why":"正確答案是（A）①②。","d":3},{"ch":9,"src":"109統測","q":"某生量測池塘池水鹽度為千分之三十，試問該池塘不可能養殖何種水產動物？","o":["虱目魚","金目鱸","泥鰍","九孔"],"a":2,"why":"試題說明：池水鹽度為千分之三十，表示該水質可能為海水；推估為海水養殖的水產生物。故本題以(C) 為宜。","d":1},{"ch":9,"src":"109統測","q":"某生參加校外參觀，聽聞業者提及池中養殖「紅筋苗」，請問該繁殖場可能從事何種水產動物的繁殖？","o":["石斑魚","文蛤","草蝦","蟳"],"a":2,"why":"正確答案是（C）草蝦。","d":1},{"ch":9,"src":"109統測","q":"養殖業者發現池塘有大量魚隻浮頭時，應立即進行何種緊急措施？","o":["驚嚇魚隻迫使其下沉，以避免鳥害引起的損失","加強注換水及啟動水車","大量施肥提高藻類濃度","投餵飼料將其餵飽"],"a":1,"why":"正確答案是（B）加強注換水及啟動水車。","d":2},{"ch":9,"src":"109統測","q":"下列何者不屬於臺灣原生蝦類？","o":["斑節蝦","白蝦","草蝦","砂蝦"],"a":1,"why":"正確答案是（B）白蝦。","d":1},{"ch":9,"src":"109統測","q":"下列有關水產養殖池塘管理的描述，何者正確？","o":["魚隻成長緩慢時，可長期於池塘投入大量茶粕來改善","魚苗放養時間以選擇中午及高溫天氣為宜","池水pH 值不會受到水中藻類的影響","石灰可被用來提高池水pH 值"],"a":3,"why":"正確答案是（D）石灰可被用來提高池水pH 值。","d":3},{"ch":9,"src":"108統測","q":"下列有關水產養殖之敘述，何者不正確？","o":["水產養殖英文為aquaculture","水產養殖泛指所有水生動物的養殖","池塘中同時養殖兩種魚類屬於混養","范蠡所撰寫的「養魚經」是中文古籍中最早有關水產養殖的著作"],"a":1,"why":"選項修正如下：水產養殖泛指所有水產生物的養殖。依養殖對象分魚類、貝類、爬蟲類、甲殼類、海藻類、兩棲類等。","d":3},{"ch":9,"src":"106統測","q":"水產養殖分粗放式養殖、集約式養殖，是依下列何者分類？","o":["管理型態","養殖種類多寡","水質條件","水域不同"],"a":0,"why":"依管理型態：可分粗放型養殖、半集約型養殖、集約型養殖、超集約型養殖等。依種類多寡：可分單養、混養等。依養殖水源：可分淡水養殖、鹹水養殖等。依水域位置：可分天然水域養殖、人造水域養殖、人工箱網養殖。故本題(A) 為適宜。","d":1},{"ch":9,"src":"105統測","q":"下列有關臺灣漁業的敘述，何者正確？","o":["養殖漁業不包括在潮間帶從事魚蝦貝類養殖之行業","遠洋漁業是指漁船在200 海浬外，從事漁撈之行業","近海漁業是指在12 海浬以內，從事漁撈之行業","沿岸漁業是指在沿岸邊從事魚蝦貝類養殖之行業"],"a":1,"why":"試題說明：(A) 養殖漁業：包括在潮間帶從事魚蝦貝類養殖之行業。(C) 近海漁業：指漁船在12 ∼200 海浬，從事漁撈之行業。(D) 沿岸漁業：指漁船在12 海浬以內，從事漁撈之行業。","d":2},{"ch":10,"src":"112統測","q":"下列有關人體所需且可提供三大營養素之食物的敘述，何者正確？","o":["菠菜主要提供纖維素及澱粉來源","牛奶、豆漿主要提供碳水化合物來源","蛋、豆腐主要提供蛋白質來源","米飯、麵包主要提供蛋白質來源"],"a":2,"why":"蛋白質為建構體軀組織的來源。其供應來源有蛋類、豆腐等。(A) 菠菜主要提供纖維素及礦物質來源。(B) 牛奶、豆漿主要提供蛋白質來源。(D) 米飯、麵包主要提供碳水化合物來源。","d":2},{"ch":10,"src":"112統測","q":"近年來國際原物料價格高漲，導致飼料成本大幅提高。下列有關動物營養及飼料蛋白質原料的敘述，何者正確？","o":["生長階段越後期的禽畜，飼料蛋白所需濃度越高","大豆粕在禽畜飼料中占比遠低於玉米，但卻是飼料中主要蛋白質來源","酵母為糖蜜發酵乾燥製成，含碳水化合物高，不可作為飼料蛋白質原料","尿素含氮量高達 46 % 以上，可取代單胃動物飼料部分蛋白質原料，降低飼料成本"],"a":1,"why":"(A) 生長階段越後期的禽畜，飼料蛋白所需濃度越低；幼禽畜期蛋白質含量較高，依階段遞減。(C) 酵母為糖蜜發酵乾燥製成，含蛋白質量高，可作為蛋白質飼料。(D) 尿素含氮量高達46% 以上，可取代反芻動物飼料部分蛋白質原料，降低飼料成本。","d":3},{"ch":10,"src":"112統測","q":"母豬的懷孕期為114 ∼115 天，仔豬28 天離乳，離乳後約5 天左右可再發情配種，因此在最順利情況下，理論上一頭母豬從第一次成功配種後2 年的時間內平均約可生產幾胎次？","o":["2.5","4.9","5.5","6.2"],"a":1,"why":"計算方式：所需總天數為114 ＋28 ＋5 ＝147 天，二年為730 天。胎次為：730147 ＝4.96 胎次。","d":3},{"ch":10,"src":"112統測","q":"臺灣地區常見的三品種豬 (LYD) ，主要由：藍瑞斯 (L) 、約克夏 (Y) 與杜洛克","o":["L ( 母) ×Y ( 公) →LY ( 公) ×D ( 母) →LYD","L ( 公) ×Y ( 母) → LY ( 公) ×D ( 母) →LYD","L ( 公) ×Y ( 母) → LY ( 母) ×D ( 公) →LYD","L ( 母) ×Y ( 公) → Y ( 母) ×D ( 公) →LYD"],"a":3,"why":"臺灣三品種豬的母系多採用白色品系的藍瑞斯（L）與約克夏（Y）雜交所產後代母豬（LY），再與杜洛克（D）的公豬交配，產出三品肉豬（LYD）。","d":3},{"ch":10,"src":"112統測","q":"有關禽畜生產的敘述，下列何者正確？①臺灣肉雞以平飼為主，採「統進統出」模式②蛋雞的產蛋週期為24 小時，每隻蛋雞年產約365 枚③蛋雞之強迫換羽多在夏季熱緊迫嚴重時執行，可使蛋雞恢復產蛋效能④鵝是家禽中對草類消化率最好的，可說是禽類的草食動物⑤初生仔豬一週齡內環境溫度必須維持在32℃，之後每週可降低2℃，直到離乳⑥女牛體重達350 公斤以上才可配種，生產後開始泌乳，於1 ∼2 個月後達泌乳高峰⑦小公羊的去勢應在1 週齡內完成，可增加生長速率並使肉質較不含公羊騷味","o":["①②③④⑤","①②⑤⑥⑦","①②④⑥","①④⑤⑥"],"a":3,"why":"②蛋雞的產蛋週期為24 小時（或26 ∼28 小時），每隻蛋雞年產未達365 枚，如來亨雞為280 ∼300 顆。③蛋雞的強迫換羽多在秋冬之季執行，可使蛋雞恢復產蛋效能。⑦小公羊的去勢應在4 ∼6 週齡內完成，可增加生長速率並使肉質較不含公羊騷味。","d":3},{"ch":10,"src":"112統測","q":"目前在臺灣飼養下列禽畜數量，何者必須有主管機關核發之畜牧場登記證？","o":["35 頭豬","35 頭牛","80 頭羊","450 隻雞"],"a":0,"why":"家禽家畜登記標準數量，牛為40 頭以上，羊為100 頭以上，雞為3,000 隻以上。","d":1},{"ch":10,"src":"111統測","q":"列有關畜牧重要性的敘述，何者正確？","o":["廣義的畜牧業不包含蠶絲生產","乳、肉及蛋僅提供人類蛋白質來源","狗是伴侶動物 ( 寵物 ) ，亦可提供人類心靈創傷治療","鹿非經濟動物，因此鹿茸亦非主要的畜牧生產品項之一"],"a":2,"why":"(A) 廣義的畜牧業包含蠶絲生產。(B) 乳、肉及蛋為提供人類蛋白質與營養食物的來源。(D) 鹿屬於經濟動物，因此鹿茸亦為主要的畜牧生產品項之一。廣義的畜牧：指經人類保育、飼養的動物均包含在內，如哺乳類、鳥類、爬蟲類、兩棲類、魚類及昆蟲等飼養，均可視之。故，本題(C) 為宜。","d":3},{"ch":10,"src":"111統測","q":"下列有關牛羊主要商業用途的敘述，何者錯誤？","o":["肉用牛：黃牛、乳公牛","肉用羊：波爾山羊、臺灣黑山羊","肉用羊：安哥拉山羊、阿爾拜因山羊","肉用牛：安格斯牛、海福牛、聖達牛"],"a":2,"why":"選項(C) 安哥拉山羊為毛用山羊；阿爾拜因山羊為乳用山羊。故，本題(C) 為宜。","d":3},{"ch":10,"src":"111統測","q":"下列有關臺灣草食動物芻料的敘述，何者正確？","o":["豆科牧草有葛藤及蘇丹草","可利用有氧發酵製成青貯料","禾本科牧草有蔗尾及狼尾草","乾草水分含量 27 % 時，適合貯藏"],"a":2,"why":"(A) 豆科牧草有葛藤、苜蓿等；禾木一 科牧草有蘇丹草、狼尾草等。(B) 可利用無氧發酵製成青貯料。(D) 乾草水分含量25 % 以下時，適合貯藏。故，本題(C) 為宜。","d":2},{"ch":10,"src":"111統測","q":"下列有關家畜繁殖生理的敘述，何者正確？","o":["綿羊屬非季節性發情","馬屬季節性發情，集中在春季","牛屬季節性發情，集中在春、秋兩季","山羊屬季節性發情，集中在夏、冬兩季"],"a":1,"why":"(A) 綿羊屬季節性（春或秋季明顯）發情。(C) 牛屬全年型性發情。(D) 山羊屬季節性發情，集中在春、秋兩季。故，本題(B) 為宜。","d":2},{"ch":10,"src":"111統測","q":"下列有關臺灣畜牧生產的敘述，何者錯誤？","o":["畜牧生產中以毛豬的產值最高","白色肉雞的飼料效率比有色肉雞好","民國86 年的口蹄疫爆發造成養豬頭數瞬間銳減","酪農生產牛乳常有冬季供應不足、夏季過剩的問題"],"a":3,"why":"泌乳牛飼養需注意溫度控制，若溫度靖27 度以上，則泌乳量降低。故，造成酪農生產牛乳常有夏季供應不足、冬季過剩的問題。故，本題(D) 為宜。","d":3},{"ch":10,"src":"111統測","q":"今（111）年年初臺灣北部雞蛋嚴重缺貨，政府不宜透過下列何種措施改善此種狀況？","o":["增加雞蛋進口量","補貼雞農以促進雞蛋產量","鼓勵消費者改食其他蛋類","鼓勵雞農飼料中添加氯化鈉幫助強迫換羽"],"a":3,"why":"「換羽作業」為鳥類自然換羽的季節為秋冬（一般在秋天日照減少時，期間約3 個月）。人工強迫換羽作業，其條件為雞蛋價低、產蛋率低、小雞育成差時，操作強迫換羽；目的為縮短換羽至2 個月，蛋雞能恢復產蛋、恢復蛋價、增長雞隻的產蛋年限、產蛋率達80%。選項(A) 增加雞蛋進口量、(B) 補貼雞農以促進雞蛋產量、(C) 鼓勵消費者改食其他蛋類，有助改善雞蛋缺貨情形。唯，(D) 鼓勵雞農飼料中添加氯化鈉幫助強迫換羽無益助。故，本題(D) 為宜。","d":3},{"ch":10,"src":"111統測","q":"下列有關禽畜健康管理的敘述，何者錯誤？","o":["禽畜需要疫苗注射，以免傳染病流行","禽畜的胃及小腸出血會導致鮮綠色糞便","觀察禽畜呼吸與毛色可作為健康判別的依據","畜舍環境的清潔、消毒是禽畜保健的重要措施"],"a":1,"why":"(B) 禽畜的胃及小腸出血會導致暗黑色糞便。糞便呈黑暗色，可能胃及小腸出血所致；血色素尿，則尿液帶紅色故，本題(B) 為宜。","d":3},{"ch":10,"src":"110統測","q":"商業蛋用雞種，需具備條件為：","o":["無就巢性","體型大","著肉多","耐粗食"],"a":0,"why":"選項修正如下：(B) 體型輕巧活潑。(C) 產蛋量多。(D) 不耐粗食。","d":1},{"ch":10,"src":"110統測","q":"下列有關牛及羊的敘述，何者正確？","o":["撒能山羊毛色為白色，產乳量為所有乳用山羊最高者","荷蘭牛為所有乳牛品種中乳脂率最高者","安哥拉山羊為最佳肉用山羊","娟姍牛是乳牛品種中體型最大者"],"a":0,"why":"選項修正如下：(B) 娟姍牛為所有乳牛品種中乳脂率最高者。(C) 安哥拉山羊為最佳毛用山羊。(D) 荷蘭牛是乳牛品種中體型最大者。","d":2},{"ch":10,"src":"110統測","q":"下列有關動物缺乏維生素的敘述，何者正確？","o":["缺乏維生素A 易患腳氣病","缺乏維生素B 易患神經炎","缺乏維生素C 易患軟骨病","缺乏維生素D 易患乾眼症"],"a":1,"why":"選項修正如下：(A) 缺乏維生素A：易患乾眼病、夜盲症。(C) 缺乏維生素C：易患壞血病。(D) 缺乏維生素D：易患軟骨症、佝僂症。","d":2},{"ch":10,"src":"110統測","q":"下列有關動物用蛋白質原料的敘述，何者正確？","o":["豆腐渣含有高達45% 的蛋白質","狼尾草富含蛋白質，為動物良好的粗料","尿素含氮量達46%，可用來作為牛的飼料","高粱含有36% 的蛋白質，是優良蛋白質飼料原料"],"a":2,"why":"選項修正如下：(A) 豆腐渣一般白質含量未達30%。(B) 豆科牧草富含蛋白質，為動物良好的粗料。(D) 高粱的蛋白質低，為非提供蛋白質的來源飼料。本題所指蛋白質含量達36%，應為大豆等( 豆科) 飼料。8 種蛋保存的溫度條件：種蛋宜貯存在23.9℃以下，使胚胎不易分化發育。故選項(D) 正確。","d":3},{"ch":10,"src":"110統測","q":"為防止胚胎發育，種雞蛋不得高於攝氏幾度保存？","o":["32.9","29.9","26.9","23.9"],"a":3,"why":"正確答案是（D）23.9。","d":1},{"ch":10,"src":"110統測","q":"下列有關禽類最適上市時間的敘述，何者正確？","o":["白色肉雞約飼養至第3 週上市","肉鴨約飼養25 週上市","有色肉雞約飼養13 週上市","肉鵝約飼養30 週上市"],"a":2,"why":"選項修正如下：(A) 白色肉雞約飼養至第5 ∼6 週上市。(B) 肉鴨約飼養10 ∼12 週上市。(D) 肉鵝約飼養13 週上市。","d":2},{"ch":10,"src":"110統測","q":"有關豬的敘述，何者正確？","o":["臺灣市場上三品種雜交豬是以藍瑞斯、約克夏及漢布夏雜交而成","「畜試黑豬」是由桃園豬種配杜洛克豬種選育而成","桃園豬及約克夏為臺灣原生品種","豬為「單蹄」、「非反芻」動物"],"a":1,"why":"選項修正如下：(A) 臺灣市場上三品種雜交豬是以藍瑞斯、約克夏及杜洛克雜交而成。(C) 桃園豬為臺灣原生品種。(D) 豬為「偶蹄」、「非反芻」動物。","d":3},{"ch":10,"src":"109統測","q":"依動物飼料特性歸類，下列何者屬於精料？","o":["礦物質","狼尾草","玉米桿","苜蓿"],"a":0,"why":"精料定義：體積小、粗纖維少，營養淨能量多；消化營養成分及消化率較高的飼料。為一般禽畜生長、生產或繁殖所必需者。包括有熱能飼料、蛋白質飼料、副產品飼料、礦物質飼料、抗生素飼料等種類。故本題以(A) 為宜。","d":1},{"ch":10,"src":"109統測","q":"下列有關禽畜繁殖使用人工受精的優點描述，何者不正確？","o":["促進母畜發情，增加排卵數","減少種公禽畜飼養數量","防止傳染病之蔓延","提高受胎率"],"a":0,"why":"人工授精的優點：1. 人工授精其操作方法簡便。2. 成功提高受精率及產仔數。3. 有效節省養成公禽畜頭數。4. 克服公畜空間時間的限制。5. 有效防止禽畜傳染病傳播。6. 有效判斷禽畜的遺傳表現。7. 有效減少公畜配種時障礙。故本題以(A) 為宜。","d":3},{"ch":10,"src":"109統測","q":"下列有關家畜配種最適合時間的描述，何者正確？","o":["山羊，發情開始後40 ∼45 小時","豬，容許公畜交配後1 ∼5 小時","牛，發情開始後15 小時","馬，發情開始後20 小時"],"a":2,"why":"選項修正如下：(A) 山羊，發情開始後24 ∼36 小時。(B) 豬，容許公畜交配後26 ∼30小時。(D) 馬，發情開始後96 小時。故本題以(C) 為宜。","d":2},{"ch":10,"src":"109統測","q":"下列有關禽蛋於孵化期間每天需進行4 至6 次翻蛋的目的描述，何者正確？","o":["使蛋殼中之礦物質均勻被吸收，以免蛋殼於孵化期間破裂造成胚胎死亡","使蛋殼上之蛋孔接觸空氣，以提供足量之氧氣並排出二氧化碳","使胚胎受熱均勻，並防止胚胎與蛋殼膜相黏造成死亡","使胚胎容易吸收蛋白及蛋黃營養"],"a":2,"why":"翻蛋作業的目的：每天翻蛋4 ∼6 次，角度約45 度。目的在使胚胎均勻受熱、防止胚胎黏於殼膜、減少死亡現象。故本題以(C) 為宜。","d":3},{"ch":10,"src":"109統測","q":"下列有關仔羊出生後最適去角的時間，何者正確？","o":["7 週齡","5 週齡","3 週齡","1 週齡"],"a":3,"why":"仔羊：去角作業約第3 ∼7 日齡（於一週內）宜實施去角。故本題以(D) 為宜。故本題以(D) 為宜。","d":1},{"ch":10,"src":"109統測","q":"下列何種動物出生後，需注射鐵劑以防貧血？","o":["仔牛","仔羊","仔兔","仔豬"],"a":3,"why":"仔豬哺育期工作之一，注射鐵劑。每頭應施打100 毫克的鐵劑，防止貧血發生。故本題以(D) 為宜。","d":1},{"ch":10,"src":"109統測","q":"為延長性成熟期並得到較佳的產蛋持續性，蛋鴨在育成期飼料給予應採取下列何種方式？","o":["不限食不限水","不限食但限水","限食並限水","限食不限水"],"a":3,"why":"試題說明：為延長性成熟期並得到較佳的產蛋持續性，蛋鴨在育成期飼料給予；其作法為限食不限水。故本題以(D) 為宜。","d":2},{"ch":11,"src":"112統測","q":"小梅至超市購買 ①鮮奶、②保久乳、③優酪乳、④乳酪、⑤乾酪、⑥煉乳等產品，有關所列奶製品的加工，同時具有「物理及生物性加工方法」為下列何者？","o":["①②③","④⑤⑥","②③④","③④⑤"],"a":3,"why":"生物性加工方法應可推估有採發酵作業。一般而言，優酪乳、乳酪、乾酪等乳製品需經發酵製成且需經物理性加工方法，如冷藏或冷卻等。","d":3},{"ch":11,"src":"112統測","q":"下列有關畜產類或水產類加工品的敘述，何者正確？","o":["柴魚為鰹魚直接乾燥後之水產品","鹽藏鯖魚是屬於水產品加工鹽乾品","製作香腸時，添加亞硝酸鹽，以增添風味","貢丸、魚丸及法蘭克福香腸是屬於乳化類製品"],"a":3,"why":"(A) 柴魚為鰹魚經煮熟烘乾後製成的水產品。(B) 鹽藏鯖魚是屬於水產品加工鹽藏品。(C) 製作香腸時，添加亞硝酸鹽，使肉色鮮豔，防止肉毒桿菌；非增加風味。","d":2},{"ch":11,"src":"112統測","q":"下列有關蛋糕及麵包製程的敘述，何者正確？","o":["海綿蛋糕是屬於麵糊類型蛋糕","蛋糕是由低筋麵粉且添加酵母菌當作膨大劑製成","麵包是由高筋麵粉且添加酵母菌當作膨大劑製成","麵包是由中筋麵粉且添加小蘇打當作膨大劑製成"],"a":2,"why":"(A) 海綿蛋糕是屬於乳沫類型蛋糕。(B) 蛋糕是由低筋麵粉且添加膨大劑製成，如發粉。(D) 麵包是由高筋麵粉且添加酵母菌當作膨大劑製成。","d":2},{"ch":11,"src":"111統測","q":"喜宴經常可見一道切片之乾燥魚卵加工製品，口感微鹹。該加工產品的原料可能為下列何種魚類之卵巢及其屬於何種加工品？","o":["烏魚、鹽乾品","烏魚、鹽藏品","烏鰡、鹽乾品","烏鰡、鹽藏品"],"a":0,"why":"乾燥魚卵加工製品，口感微鹹，應指烏魚子。烏魚子為鹽乾品，指魚貝經鹽漬後而乾燥者，含水量約30%。故，本題(A) 為宜。","d":2},{"ch":11,"src":"111統測","q":"下列何種傳統產品之加工製程包括化學性、生物性及物理性工法？","o":["醬油","豆皮","豆漿","中式香腸"],"a":0,"why":"醬油製程，主要有：大豆選別（物理性）→蒸熟+ 小麥炒熟（化學性）→製麴（化學性/生物性）→入缸發酵（化學生/ 生物性）→調製→殺菌（化學性）→成品。故，本題(A)為宜。","d":1},{"ch":11,"src":"111統測","q":"貢丸的製作過程中，原料豬肉添加食鹽經捶打後，主要是下列何種物質析出而造成乳化現象？","o":["角蛋白","膠原蛋白","水溶性蛋白","鹽溶性蛋白"],"a":3,"why":"貢丸製程，主要有：原料處理→絞碎→乳化（使肉漿溶出鹽溶性蛋白質，溫度在10℃以下）→塑型→水煮定型（中心溫度72℃以上）→冷卻→成品。原料豬肉添加食鹽經捶打後，主要因鹽溶性蛋白出而造成乳化現象。故，本題(D) 為宜。","d":2},{"ch":11,"src":"111統測","q":"下列何者為農產加工中常見的化學方法？①糊化　②溶解　③漂白　④攪拌　⑤蒸餾　⑥煙燻　⑦凝固　⑧分離　⑨結晶　⑩防腐","o":["②③④⑤⑥","①③⑥⑦⑩","③④⑦⑧⑨","④⑤⑥⑦⑧"],"a":1,"why":"①糊化：為化學方法。②溶解：為物理方法。③漂白：為化學方法。④攪拌：為物理方法。⑤蒸餾：為物理方法。⑥煙燻：為化學方法。⑦凝固：為化學方法。⑧分離：為物理方法。⑨結晶：為物理方法。⑩防腐：為化學方法。故，本題(B) 為宜。","d":3},{"ch":11,"src":"110統測","q":"下列有關罐頭加工的敘述，何者正確？","o":["洋菇罐頭為酸性食品，須用高溫殺菌","鳳梨罐頭為酸性食品，須用低溫殺菌","蘆筍罐頭為低酸性食品，須用低溫殺菌","水蜜桃罐頭為低酸性食品，須用高溫殺菌"],"a":1,"why":"選項修正如下：(A) 洋菇罐頭為低酸性食品，須用高溫殺菌。(C) 蘆筍罐頭為低酸性食品，須用高溫殺菌。(D) 水蜜桃罐頭為酸性食品，須用低溫殺菌。","d":2},{"ch":11,"src":"110統測","q":"水產罐頭製作步驟包括：1. 密封，2. 脫氣，3. 裝罐，4. 殺菌，5. 冷卻，其正確程序為：","o":["1 →2 →3 →4 →5","3 →2 →1 →4 →5","3 →1 →2 →4 →5","3 →4 →2 →1 →5"],"a":1,"why":"罐頭製作步驟：裝填→注液→脫氣→封蓋→殺菌。故，選項(B) 正確。","d":2},{"ch":11,"src":"110統測","q":"下列有關發酵作用的敘述，何者正確？①醋酸是醋酸菌行厭氧性發酵的產物②檸檬酸是枯草桿菌行好氧發酵的產物③酵母菌大量繁殖時需充足空氣供應④酒精發酵是酵母菌行厭氧性發酵作用","o":["①②","③④","①④","②③"],"a":1,"why":"選項修正如下：①醋酸是醋酸菌行好氧性發酵的產物。②檸檬酸是麴菌( 或黴菌) 行好氧發酵的產物。故，選項(B) 正確。","d":3},{"ch":11,"src":"110統測","q":"下列有關穀類加工的敘述，何者正確？①水餃皮使用中筋麵粉製成　②麵條由中筋麵粉製成③麵粉由大麥製成　　　　　④小麥可製成麥片","o":["②③","①②","①④","③④"],"a":1,"why":"選項修正如下③麵粉由小麥製成；④大麥可製成麥片。故，選項(B) 正確。","d":3},{"ch":11,"src":"110統測","q":"下列有關米醋製造流程的敘述，何者正確？","o":["製麴糖化→酵母菌發酵→醋酸菌發酵","酵母菌發酵→製麴糖化→醋酸菌發酵","製麴糖化→醋酸菌發酵→酵母菌發酵","醋酸菌發酵→製麴糖化→酵母菌發酵"],"a":0,"why":"米醋製造流程：米和麴種→糖化（55℃下6 ∼8 小時）→冷卻→酵母（酒精發酵）→醋酸菌（醋酸發酵、需1 ∼3 個月）→成品。故，選項(A) 正確。","d":2},{"ch":11,"src":"109統測","q":"下列何者物質屬於微生物厭氣性發酵的產物？","o":["檸檬酸","醋酸","乳酸","草酸"],"a":2,"why":"常見的厭氣性發酵：又稱嫌氣性發酵；即發酵過程，不需氧氣者。如乳酸、酒精、酪酸、果膠、丙酮、丙酸、丁酸等發酵。乳酸發酵的原理：醣類於缺氧環境下，經乳酸菌作用產生乳酸。","d":1},{"ch":11,"src":"109統測","q":"下列有關罐頭加工的描述，何者正確？","o":["酸性罐頭（pH ＞ 4.6）以100 °C 以下加熱殺菌","罐頭殺菌完畢，一般冷卻至40 °C 以下","脫氣主要是防止厭氣性微生物生長","馬口鐵是在鐵皮內層鍍上銅"],"a":1,"why":"選項修正如下：(A) 酸性罐頭（pH ＜4.6）以100 °C 以下加熱殺菌。(C) 脫氣主要是防止好氣性微生物生長。(D) 馬口鐵是在鐵皮內層鍍上錫。故本題以(B) 為宜。","d":3},{"ch":11,"src":"109統測","q":"某生欲製作包子及饅頭，至食品原料行購買下列何種原料最佳？","o":["特高筋麵粉","中筋麵粉","低筋麵粉","甘藷澱粉"],"a":1,"why":"中筋麵粉（蛋白質含量約8.5% 以上），適合做包子、饅頭、餃子、麵條等產品。","d":1},{"ch":11,"src":"109統測","q":"長崎蛋糕是屬於下列何種糕點類型？","o":["乳沫類海綿類","乳沫類蛋白類","戚風類","麵糊類"],"a":0,"why":"蛋糕：依原料種類，分成三類；分別為麵糊類、乳沫類、戚風類。長崎蛋糕：屬於乳沫類中海綿蛋糕。","d":1},{"ch":11,"src":"109統測","q":"蜜餞係將果實放在糖液中熬煮至下列何種濃度？","o":["55 ∼72%","35 ∼42%","25 ∼32%","15 ∼22%"],"a":0,"why":"蜜餞食品製成如下：原料→調理→殺菁→糖漬→乾燥→整飾→成品。其中，將果實在糖液中熬煮至濃度達55 ∼72%，需維持果實形狀。故本題以(A) 為宜。","d":1},{"ch":11,"src":"109統測","q":"脫水蔬果製程中，燃燒硫磺之主要目的為何？","o":["降低水活性","改變重量","防止褐變","增加風味"],"a":2,"why":"脫水蔬果製程：果品→前置處理→殺菁→二氧化硫處理→乾燥→成品。其中，香蕉、蘋果、桃、柿餅（乾）等經硫黃燻蒸，目的為阻止酵素作用、防止色變。故本題以(C) 為宜。","d":1},{"ch":11,"src":"109統測","q":"下列有關胚芽米的描述，何者正確？","o":["胚芽米的脂肪含量少","色澤較白，適口性差","營養價值高且可久藏","富含多量維生素B"],"a":3,"why":"選項修正如下：(A) 胚芽米的營養成分豐富，如含有脂肪、蛋白質等。(B) 色澤偏黃，適口性差。(C) 營養價值高且不耐久藏。故本題以(D) 為宜。","d":1},{"ch":11,"src":"108統測","q":"下列有關「糖」之敘述，何者不正確？","o":["可提高滲透壓","可降低水活性","可作為食品防腐劑","糖的濃度在15% 可抑制微生物生長"],"a":3,"why":"選項修正如下：糖的濃度在65% 可抑制微生物生長。使用時食鹽用量達15% 以上，即具防腐及殺菌作用；如糖漬或鹽漬食品。","d":3},{"ch":11,"src":"108統測","q":"下列有關利用微生物生產代謝產物之敘述，何者正確？","o":["酒精屬於好氣性發酵產物","乳酸屬於好氣性發酵產物","檸檬酸屬於厭氣發酵產物","醋酸為醋酸菌將酒精氧化之產物"],"a":3,"why":"選項修正如下：(A) 酒精屬於嫌氣性發酵產物（為酒精發酵法的產物）。(B) 乳酸屬於嫌氣性發酵產物（為乳酸發酵法的產物）。(C) 檸檬酸屬於好氣發酵產物（為檸檬酸發酵法的產物）。","d":2},{"ch":11,"src":"107統測","q":"下列何種乾燥法可保持農產加工品之色、香、味？","o":["加熱乾燥法","噴霧乾燥法","冷凍乾燥法","自然乾燥法 歷屆試題 酵母菌 醋酸菌 乳酸菌 酵母菌"],"a":2,"why":"冷凍乾燥法：又稱真空冷凍乾燥法；應用昇華原理。指利用低溫度（－30 ∼－40℃），在減壓環境下（高真空，條件1 ∼2 毫米汞柱）形成細微冰晶的方式進行乾燥，使農產品排除水分者。優點有保持原有風味、營養損失少、復水性佳；缺點為成本高價、油脂易氧化（破碎）、具吸濕性。故本題(C) 為適宜。酵母菌單醣　　　　　　　　酒精　　二氧化碳醋酸菌酒精　　　氧氣　　　　　　　醋酸　　　　水","d":3},{"ch":12,"src":"112統測","q":"小玲全家至臺南白河賞荷，於農民購物中心購買藕粉當伴手禮，藕粉生產是屬於農業的幾級產業？","o":["初級生產","次級產業","三級產業","四級產業"],"a":1,"why":"藕粉生產是屬於農業的次級產業。一級產業：與農業有關的糧食生產、園藝栽培等。二級產業：與農業有關的農產加工、漁畜加工等。三級產業：與農業有關的代耕中心、休閒農業等。","d":2},{"ch":12,"src":"112統測","q":"下列有關「有機農業」的敘述，何者錯誤？","o":["以機械耕耘法來防治雜草及以輪作來防治作物病蟲害","有機農業是能維護土壤、生態系統和人類健康的生態系統","從事有機農業遵守四大原則：安全 (safe) 、生態 (ecology) 、公平 (fairness) 及謹慎 (care)","為完全不使用化學物質，並利用自然資源以兼顧生產與生態保育之農業生產方式"],"a":2,"why":"(C) 從事有機農業遵守四大原則：健康、生態、公平及謹慎。","d":3},{"ch":12,"src":"112統測","q":"小安與爸爸到超市買鮮乳，發現國產鮮乳產品標章上有注音符號「ㄕ」，此符號代表的意義為何？","o":["春期品","夏期品","秋期品","冬期品"],"a":1,"why":"「夏期品」為當年四月至十一月，以注音符號表示。「冬期品」為十二月至隔年三月，以英文字母表示。","d":1},{"ch":12,"src":"112統測","q":"下列有關臺灣「農業保險」的敘述，何者正確？","o":["農民健康保險，參加投保者為農會會員及不限年齡之農家成員","農民職業災害保險於民國107 年11 月1 日起試辦，採強制加保模式","農業災害保險於民國107 年底開始試辦，以農業財產為保險的標的物","農民健康保險的保費負擔為被保險人負擔70%，理賠分為傷害、疾病、生育、殘廢及死亡五種"],"a":2,"why":"(A)農民健康保險，參加投保者為農會會員、年滿15歲及實際從事農業工作的農民。(B)農民職業災害保險於民國107年11月1日起試辦，採自願性加保模式。(D)農民健康保險的保費負擔為政府補助70%，被保險人負擔30%，理賠分為傷害、疾病、生育、殘廢及死亡五種。","d":3},{"ch":12,"src":"111統測","q":"規範臺灣休閒農業的「休閒農業輔導管理辦法」，係依據下列何部法典的授權？","o":["農業發展條例","休閒農業條例","有機農業促進法","友善環境耕作法"],"a":0,"why":"農業發展條例第三條( 定義)，休閒農業指利用田園景觀、自然生態及環境資源、結合農林漁牧生產、農業經營活動、農村文化及農家生活、提供國民休閒、增進國民對農業及農村之體驗為目的之農業經營。又，「休閒農業輔導管理辦法」法源依據為農發展條例。故，本題(A) 為宜。","d":2},{"ch":12,"src":"111統測","q":"農民利用宅配業者把農產品送到消費者手上，這是屬於農產運銷的幾階通路？","o":["零階通路","一階通路","二階通路","三階通路"],"a":0,"why":"「零階通路」模式為，生產者→消費者。即生產者直接銷售於消費者，又稱直銷。本題已說明，農民利用宅配業者把農產品送到消費者手上。故，本題(A) 為宜。","d":1},{"ch":12,"src":"111統測","q":"小安是一位專業農民，想要貸款擴大經營規模，但卻無法提供足夠的擔保品，他須向下列哪一個機關尋求擔保？","o":["服務農民的在地農漁會信用部","負責監理農業金融機構的農業金融局","由政府與農漁會共同出資之全國農業金庫","由行政院農業委員會所設立的農業信用保證基金 農業財產的保險範圍： 1. 農業火災保險。 2. 氣象災害保險。 3. 植物病蟲害的損害保險。 4. 家禽家畜及飼養動物的病害與死亡保險。 5. 農產品運銷過程的實物損失與價格跌落保險。 小常識 1. 政策性農業專案貸款經辦機構： (1) 設有信用部的農漁會。 (2) 依法承受農漁會信用部之銀行的當地分行。 (3) 全國農業金庫。 (4) 承作區域限制（全國農業金庫除外）：貸款經辦機構受理農貸案件，以借款人戶籍售於其所屬直轄市、 縣（市）轄區內者為限。 2. 政策性農貸項目：提升畜禽產業經營貸款，擴大家庭農場經營規模，協助農民購買耕地貸款等項目。 小常識"],"a":3,"why":"「農業信用保證基金」宗旨目的：①協助擔保能力不足之農漁民增強受信能力，獲得農業經營所需資金，以改善農漁業經營，提高農漁民收益。②促使農業金融機構積極推展農業貸款業務，以發揮其融資功能。③協助參加農業發展計畫之農漁民籌措配合資金，以提高政府農業政策推行績效。選項(A)農漁會信用部、(C)全國農業金庫，為執行貸款機構。(B)農業金融局為中央行政機關。故，本題(D)為宜。","d":3},{"ch":12,"src":"111統測","q":"下列有關「農民職業災害保險」的敘述，何者正確？","o":["目前採取強制性加保","於民國107 年1 月1 日起正式開始辦理","農作物天然災害保險屬於農民職業災害保險之一","保險給付種類分為傷病給付、身心障礙給付、就醫津貼及喪葬津貼四種"],"a":3,"why":"(A)目前採取非強制性加保。(B)於民國107年11月1日起正式開始辦理。(C)農作物天然災害保險不屬於農民職業災害保險。故，本題(D)為宜。","d":3},{"ch":12,"src":"110統測","q":"下列有關精緻農業的敘述，何者錯誤？","o":["以改革傳統農業為主","以科技化栽培技術為主","以生產高經濟價值作物為主","以高產量生產為主，品質為次的經濟國際化"],"a":3,"why":"選項觀念修正如下：以高品質生產為主，產量為次的經濟國際化。精緻農業（qualityagriculture）：指重視科技密集，生產品質優良、市場潛力，並兼顧維護生態環境的農業或農產品。","d":3},{"ch":12,"src":"110統測","q":"民國107 年5 月30 日通過有機農業促進法，推動有機農業。下列有關有機農場在病蟲害防治上的作為，何者錯誤？","o":["利用黏板殺滅有害昆蟲","共榮作物與忌避作物栽培","調整播種期加強田間衛生","以輪作或應用激勃素促進植株強壯"],"a":3,"why":"選項修正如下：(D) 以輪作或應用非化學藥劑等方式來，促進植株強壯。","d":3},{"ch":12,"src":"110統測","q":"每年節氣白露到中秋是文旦柚需求最大，易造成價格波動變化，此種農產品價格的波動，稱為：","o":["短期變動","季節變動","循環變動","年度變動"],"a":1,"why":"季節變動：指農產品在一年內（當年度）的週期的價格變動；主因為受季節性、供給性等自然因素影響農產品的供需所造成，常發生在季節性作物。故，選項(B) 正確。","d":1},{"ch":12,"src":"110統測","q":"下列有關農業信用保證基金的敘述，何者錯誤？","o":["同一經濟利害關係人累計保證貸款餘額最高以三千萬為限","農( 漁) 業發展事業之個人、公司或合作組織可提出貸款申請","保證項目為政策性農業專案貸款及一般農業貸款","此基金隸屬行政院農業委員會"],"a":0,"why":"選項修正如下：(A)同一經濟利害關係人累計保證貸款餘額最高以五千萬為限。農業信用保證基金，規定保證額度每一申請人累計貸款餘額以不超過新臺幣五百萬元。農漁民生活改良及家計週轉資金，最高以新臺幣五十萬元為限。故，選項(A)錯誤。","d":3},{"ch":12,"src":"109統測","q":"下列有關「休閒農業」的描述，何者正確？","o":["最小申請面積不得小於0.1 公頃","是農業的經營型態之一","屬於生產型的二級產業","屬於加工型的三級產業"],"a":1,"why":"選項修正如下：(A) 休閒農場最小申請面積不得小於0.5 公頃。(C)、(D) 屬於服務型的三級產業。故本題以(B) 為宜。","d":2},{"ch":12,"src":"109統測","q":"下列何者為農產品市場價格變動的中心？","o":["產地價格","零售價格","批發價格","消費價格"],"a":2,"why":"批發價格為產地價格加上產地市場與批發市場間的運銷成本；故可知，批發價格位於農產價格的中心。產地價格與零售價格則為農產價格的兩端。故本題以(C) 為宜。","d":1},{"ch":12,"src":"109統測","q":"下列何者屬於農產品運銷體系中的普通運銷商？","o":["代理商","經紀商","拍賣商","販運商"],"a":3,"why":"普通運銷商：指交易時，買方先取得產品的所有權，再轉售給他方的功能；如販運商、批發商、零批商、零售商。故本題以(D) 為宜。","d":1},{"ch":12,"src":"109統測","q":"在全國農業金庫的股權與資金結構上，各級農漁會出資比率為何？","o":["51%","41%","31%","21%"],"a":0,"why":"全國農業金庫由各級農漁會出資 51%，政府出資 49%（取得公股）。","d":1},{"ch":12,"src":"108統測","q":"休閒農業讓農民可以直接銷售農產品給消費者，是屬於休閒農業的哪種功能？","o":["經濟功能","社會功能","文化功能","遊憩功能"],"a":0,"why":"休閒農業的功能主要如：遊憩功能、教育功能、社會功能、經濟功能、環保功能、醫療功能、文化功能等。經濟功能：指直接銷售產品給消費者，減少中間商人剝削。故本題以(A) 為宜。","d":1},{"ch":12,"src":"108統測","q":"農產運銷中因經過買賣而轉移物品的所有權稱之為：","o":["形式效用","地域效用","時間效用","占有效用"],"a":3,"why":"占有效用：農產運銷中因經過買賣而轉移物品的所有權。","d":1},{"ch":12,"src":"108統測","q":"運銷職能是指商品由生產者手中轉移到消費者的手中，所經過的各種步驟和程序；其中的集貨、加工、分級，稱為：","o":["運銷準備職能","運銷輔助職能","運銷基本職能","運銷溝通職能"],"a":0,"why":"農產運銷的準備職能：集貨、加工、分級、包裝。故本題以(A) 為宜。農產運銷的基本職能：運輸、貯藏、買賣。農產運銷的輔助職能：運銷金融、市場情報、風險負擔。","d":2},{"ch":12,"src":"107統測","q":"有關行政院農業委員會積極推動有機農業之敘述，下列何者不正確？","o":["用機械耕耘法來防治雜草","完全不使用生長調節劑和飼料添加物之農業生產方式","在安全用藥規定內使用農藥及合理施用化學肥料","兼顧生產與生態環境保育之農業生產方式"],"a":2,"why":"有機農業概念：指完全不使用化學藥劑，運用自然資源的方式耕作；目的在兼顧生產與生態的農業生產。在安全用藥規定內使用農藥及合理施用化學肥料，其操作概念上較接近「吉園圃標章」。故本題(C) 為錯誤。","d":3},{"ch":12,"src":"106統測","q":"有關鮮乳標章的敘述，下列何者正確？","o":["鼓勵使用奶粉沖泡奶為原料","以黑色牛圖型及紅色「正」字組成","由中央畜產會核發","畜產試驗所會進行查核抽驗"],"a":3,"why":"選項(A) 更正為：不鼓勵使用奶粉沖泡奶為原料。選項(B) 更正為：以黑色牛圖型及紅色「純」字組成。選項(C) 更正為：由農委會控管核發。(D) 畜產試驗所會進行。故本題(D)為適宜。","d":2},{"ch":13,"src":"112統測","q":"下列有關農民組織的敘述，何者錯誤？","o":["農會、漁會、農業合作社皆為社團法人","農會、漁會員皆區分為正會員及贊助會員","農會、漁會最高權力機構皆為會員代表大會","農會、漁會盈餘分配皆為公積金15%、公益金5%，理、監事及工作人員酬勞金不得超過10%"],"a":1,"why":"(B) 農會會員分為（正）會員、個人贊助會員、團體贊助會員。漁會會員分為甲類會員、乙類會員、個人贊助會員、團體贊助會員。","d":3},{"ch":13,"src":"112統測","q":"2022 年四健會邁入70 週年，以「做中學，學中做」及「精益求精」的精神，積極推動青年農民教育，下列有關四健會的敘述，何者正確？","o":["四健會會員工作的中心就是「產銷班」","會員依年齡分為「手」、「腦」、「身」、「心」四級","四健會最常用的教育方法為方法示範、鑑別及討論法","義務指導員依聘任年資分為「初」、「中」、「高」及「特級」四級"],"a":2,"why":"(A)四健會會員工作的中心就是「作業」。(B)會員依年齡分為「幼級」、「初級」、「中級」、「高級」等四級。(D)義務指導員依聘任年資分為「手」字、「腦」字、「身」字、「心」字等四級。","d":3},{"ch":13,"src":"112統測","q":"鳳山農業試驗所在示範田辦理台農11 號 ( 小寶) 木瓜新品種推廣說明會後，農民紛紛跟進選用種植，這是屬於下列哪一種農業推廣教育方法？","o":["結果示範","技術觀摩會","技術講習會","小組作業研討會"],"a":0,"why":"結果示範為於某農事或家政等方面的新方法，其應用上比傳統的舊方法為佳或優良，如品種改良示範、肥料示範田等。試題中可知，新品種木瓜經示範田辦理後，值得推廣。","d":2},{"ch":13,"src":"111統測","q":"下列何者為「聯合國國際糧農組織」( 簡稱糧農組織，FAO) 成立最重要的目標及首要任務？","o":["消除及戰勝飢餓","聯絡及交流農業資訊","自然環境的永續及保護","實現國際間的公平貿易"],"a":0,"why":"「聯合國國際糧農組織」，（成立宗旨）帶領展開戰勝飢餓的國際組織。選項(A) 消除及戰勝飢餓為宜。故，本題(A) 為宜。","d":2},{"ch":13,"src":"111統測","q":"下列有關臺灣農會的敘述，何者正確？","o":["三級農會的組織成立順序是由下而上","下級農會必須服從上級農會的指揮與調度","權能集中在總幹事身上，做事才會有效率","會員代表及理監事均應有1/2 以上為自耕農、佃農或雇農"],"a":0,"why":"(B) 各級農會均為獨立法人；故，上級農會對下級農會僅具督導、輔導等功能。(C) 採權能畫分制度，權的單位如會員( 代表) 大會、理事會、監事會，能的單位為總幹事。(D)會員代表及理監事均應有2/3 以上為自耕農、佃農或雇農。故，本題(A) 為宜。","d":3},{"ch":13,"src":"111統測","q":"農業推廣工作體系的組成要素，不包括下列何者？","o":["推廣法規","推廣保險制度","推廣組織運作","推廣組織結構"],"a":1,"why":"農業推廣體系的概要分類，依其工作性質區分，有行政機關、執行機關、輔導機關、支援機關、民間農企（業）機構等。選項(A) 推廣法規、(C) 推廣組織運作、(D) 推廣組織結構，皆屬於推廣工作的內容或原則，與選項(B) 推廣保險制度等工作無關。故，本題(B) 為宜。","d":2},{"ch":13,"src":"111統測","q":"民國100 年政府開始在農業試驗改良場所設立下列何種教育訓練單位？","o":["四健協會","農訓協會","農民學院","台糖訓練中心"],"a":2,"why":"「農民學院」於2011 年設立。為結合研究、教育、推廣資源，運用農委會各試驗改良場所之在地及專業優勢，建立完整的農業訓練制度，培育優質農業人才，提升農業競爭力。訂定農、漁、牧各類別農業職能基準，規劃系統性教育訓練課程，針對一般民眾、新進農民及在職專業農民分別辦理農業入門班、初階訓練班、進階訓練班及高階訓練班等農業專業訓練，並強化農場實習，以提供有意從農者及在職農民農業終身學習管道。與選項(A) 四健協會、(B) 農訓協會、(D) 台糖訓練中心無關。故，本題(C) 為宜。","d":1},{"ch":13,"src":"110統測","q":"民國109 年10 月1 日農田水利會改制為行政院農業委員會農田水利署，該單位改制前原為：","o":["公法人","自然人","財團法人","公司法人"],"a":0,"why":"「農田水利會組織通則」第一條，農田水利會以秉承政府推行農田水利事業為宗旨。農田水利會為公法人。","d":2},{"ch":13,"src":"110統測","q":"今年各級農會進行改選。下列有關農會的敘述，何者正確？","o":["正會員多為個人正式會員及團體會員","農會理、監事均應有三分之二以上的自耕農、佃農或雇農","鄉、鎮( 市)、區內具有農會會員資格滿7 人時，可發起組織基層農會","總幹事及各業務單位之聘、約僱人員應由中央主管機關督導農會統一考訓"],"a":1,"why":"選項修正如下(A) 正會員：以個人（正式）會員為主。贊助會員分成個人贊助會員與團體贊助會員。(C) 鄉、鎮（市）、區內具有農會會員資格滿50 人時，可發起組織基層農會。(D) 各業務單位之聘（約）僱人員由中央主管機關督導農會統一考訓。","d":3},{"ch":13,"src":"110統測","q":"下列有關農、漁會盈餘分配的敘述，何者正確？","o":["金融事業為目前農、漁會推廣及文化福利事業的主要財源之一","各級農會有關推廣、互助及訓練經費為5%，漁會則為10%","理、監事及工作人員酬金不得低於15%","農、漁會提撥法定公積金為5%"],"a":0,"why":"選項修正如下(B) 各級農會、漁會有關推廣、互助及訓練經費為8%。(C) 理、監事及工作人員酬金不得低於10%。(D) 農、漁會提撥法定公積金為15%。","d":3},{"ch":13,"src":"110統測","q":"下列有關四健會組織的敘述，何者正確？","o":["標誌四個綠色幸運草組成，葉上書寫白色「手」、「腦」、「身」、「心」四字","會員依年齡分為「入門」、「初級」、「中級」、「高級」等四級","會員工作的中心為「小組」，是四健會教育最大特色","專用造型吉祥動物為「牛」"],"a":3,"why":"選項修正如下：(A)標誌四個綠色苜蓿葉組成，葉上書寫白色「手」、「腦」、「身」、「心」四字。(B)會員依年齡分為「幼級」、「初級」、「中級」、「高級」等四級。(C)會員工作的中心為「作業」，是四健會教育最大特色。","d":3},{"ch":13,"src":"110統測","q":"下列何者為農業推廣工作體系中的執行機關？","o":["各級農會","鄉、鎮、區公所農業課","行政院農業委員會","各大學農業推廣委員會"],"a":0,"why":"農業推廣工作體系中的執行機關：各級農會( 體系)。故，選項(A) 正確。","d":1},{"ch":13,"src":"109統測","q":"下列有關農會贊助會員的描述，何者正確？","o":["可以當選農事小組長","可以當選會員代表","可以當選監事","可以當選理事"],"a":2,"why":"贊助會員：個人贊助會員及團體贊助會員，除得當選監事外，無選舉權及其他被選舉權。但其他應享權利與會員同。故本題以(C) 為宜。","d":1},{"ch":13,"src":"109統測","q":"依據農會法之規定，農會理監事及工作人員酬勞金不得超過總盈餘分配比率為何？","o":["11%","10%","9%","8%"],"a":1,"why":"農會法（盈餘分配）：法定公積15%；公益金5%；農業推廣、訓練及文化、福利事業費，不得少於62%；各級農會間有關推廣、互助及訓練經費8%；理、監事及工作人員酬勞金，不得超過10%。故本題以(B) 為宜。","d":1},{"ch":13,"src":"109統測","q":"合作社社員以其所認股額及保證金額為限負其責任，稱之為：","o":["有限責任合作社","保證責任合作社","無限責任合作社","任意責任合作社"],"a":1,"why":"試題說明：合作社社員以其所認股額及保證金額為限負其責任，稱之為保證責任合作社。故本題以(B) 為宜。","d":1},{"ch":13,"src":"109統測","q":"下列有關農村青年專業訓練的描述，何者正確？","o":["須向戶籍所在地的鄉、鎮、市或地區農漁會報名","訓練對象為16 歲以下之農村青年","訓練對象以工商業從業人員優先","訓練期間為1 年期的訓練班"],"a":0,"why":"選項修正如下：(B) 訓練對象為18 ∼40 歲之農村青年。(C) 訓練對象具農業背景人員。(D)訓練期間分成基礎訓練（一個月）、中級訓練（二週）、高級訓練（一週）等。故本題以(A)為宜。","d":2},{"ch":13,"src":"108統測","q":"臺灣目前共有幾個農田水利會？","o":["16","17","18","19"],"a":1,"why":"農田水利會：區域性的農田水利會有17 個（全國性則有農田水利會聯合會乙個）。故本題以(B) 為宜。","d":1},{"ch":13,"src":"108統測","q":"農產品運銷合作社將不同社員的同質產品混合在一起出售，其產品之出售與風險由合作社與社員共同分擔，稱之為：","o":["合買運銷","階段運銷","普林運銷","專賣運銷"],"a":2,"why":"普林運銷（Pooling System）：又稱「合賣均分運銷」。指社員將產品送至合作社，合作社將運銷時間劃分為若干時期，稱為普林期。合作社再將每一普林期的農產品混合運銷，運銷期間所有風險，由參加此一普林期的社員共同負擔；運銷後所得產品售價，根據平均價格交還社員。是一符合合作社精神的運銷制度。","d":2},{"ch":13,"src":"108統測","q":"下列有關四健會之敘述，何者正確？","o":["全國性的四健會為「中華民國農會」，綜理和指導全國四健會業務","均由五個至二十個6 ∼30 歲的青年男女會員組成","依年齡分成初級、中級、高級三級","四健會的會員工作核心為「作業」"],"a":3,"why":"選項修正如下：(A)全國性的四健會為「中華民國四健協會」，綜理和指導全國四健會業務。(B)均由5∼20個9∼24歲的青年男女會員組成。(C)依年齡分成幼級、初級、中級、高級等四級。","d":3}];
+const $=s=>document.querySelector(s);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TCOL=['#b5564a','#4f7fa8','#c9983f','#5f9468','#8a6aa8','#4f9496'];
+const CN=['一','二','三','四','五','六'];
+const CHN={1:'第一章 緒論',2:'第二章 農業環境與發展',3:'第三章 作物生產',4:'第四章 土壤肥料',5:'第五章 植物保護',6:'第六章 農藝',7:'第七章 園藝',8:'第八章 林業經營管理',9:'第九章 水產養殖',10:'第十章 畜牧',11:'第十一章 農業加工',12:'第十二章 農業經營管理',13:'第十三章 農民組織與農業推廣'};
+const ALLCH=[1,2,3,4,5,6,7,8,9,10,11,12,13];
+const GRP=[{n:'蔬菜區',c:'#c98a5e'},{n:'農藝區',c:'#b39a4f'},{n:'果樹區',c:'#7f9d6c'},{n:'花卉區',c:'#c08a99'}];
+const LV=[{n:'農地',e:'🌱',r:.35},{n:'網室',e:'⛺',r:.7,c:.5},{n:'溫室',e:'🏠',r:1.2,c:.6},{n:'觀光農場',e:'🏰',r:2,c:.8}];
+const TILES=[
+ {t:'go',n:'起點',e:'🚩',d:'經過領 $200＋作物收成'},
+ {t:'land',g:0,n:'番茄園',e:'🍅',p:300},
+ {t:'chance',n:'機會',e:'❓'},
+ {t:'land',g:0,n:'甘藍菜園',e:'🥬',p:330},
+ {t:'item',n:'道具卡',e:'🎁',d:'抽一張道具'},
+ {t:'tax',n:'農藥肥料費',e:'🧪',d:'罰款 $500'},
+ {t:'land',g:0,n:'草莓園',e:'🍓',p:360},
+ {t:'rest',n:'休耕地',e:'🛌',d:'參觀／停一回'},
+ {t:'land',g:1,n:'水稻田',e:'🌾',p:390},
+ {t:'land',g:1,n:'茶園',e:'🍵',p:410},
+ {t:'fate',n:'命運',e:'🎴'},
+ {t:'land',g:1,n:'甘蔗田',e:'🎋',p:440},
+ {t:'land',g:1,n:'落花生田',e:'🥜',p:450},
+ {t:'market',n:'農夫市集',e:'🧺',d:'擺攤賺 $150'},
+ {t:'land',g:2,n:'香蕉園',e:'🍌',p:480},
+ {t:'chance',n:'機會',e:'❓'},
+ {t:'land',g:2,n:'鳳梨田',e:'🍍',p:510},
+ {t:'item',n:'道具卡',e:'🎁',d:'抽一張道具'},
+ {t:'land',g:2,n:'芒果園',e:'🥭',p:530},
+ {t:'land',g:2,n:'柑橘園',e:'🍊',p:540},
+ {t:'typhoon',n:'颱風來襲',e:'🌀',d:'吹到休耕地'},
+ {t:'land',g:3,n:'蘭花溫室',e:'🌸',p:570},
+ {t:'temple',n:'土地公廟',e:'🛕',d:'擲筊祈福'},
+ {t:'land',g:3,n:'玫瑰花圃',e:'🌹',p:600},
+ {t:'land',g:3,n:'菊花田',e:'🌼',p:620},
+ {t:'land',g:3,n:'聖誕紅溫室',e:'🌺',p:630},
+];
+const NT=TILES.length, REST=7, COLS=8;
+function rc(i){ if(i<=7) return [6,7-i]; if(i<=13) return [6-(i-7),0]; if(i<=20) return [0,i-13]; return [i-20,7]; }
+const GDIFF=[1,2,2,3], DNAME={1:'基礎題',2:'進階題',3:'挑戰題'};
+const ROLES=[
+ {id:'farmer',e:'🧑‍🌾',n:'農夫',d:'經過起點的作物收成加倍'},
+ {id:'florist',e:'💐',n:'花藝師',d:'花卉區買地、升級打 8 折'},
+ {id:'fruit',e:'🍊',n:'果農',d:'收到的過路費多 20%'},
+ {id:'doctor',e:'🩺',n:'植物醫生',d:'不受病蟲害、天災等負面事件卡影響'},
+ {id:'agent',e:'📢',n:'農業推廣員',d:'刪去卡多 2 張（共 5 張）'},
+ {id:'breeder',e:'🧬',n:'育種專家',d:'所有土地升級打 8 折'},
+];
+const roleOf=t=>ROLES.find(r=>r.id===t.role)||ROLES[0];
+const ITEMS={shield:{e:'🛡️',n:'防颱網',d:'免疫一次颱風來襲'},fert:{e:'🌿',n:'有機肥',d:'下次升級半價'},remote:{e:'🎮',n:'遙控骰子',d:'下次自己決定點數'}};
+const HARV=[20,40,70,110];
+const rent=(i,lv)=>Math.round(TILES[i].p*LV[lv].r/10)*10;
+const r10=v=>Math.round(v/10)*10;
+function groupOwner(g){ const L=TILES.map((d,i)=>d.t==='land'&&d.g===g?i:-1).filter(i=>i>=0); const o=G.owner[L[0]]; return o!=null&&L.every(i=>G.owner[i]===o)?o:null; }
+function rentEff(i){ return r10(rent(i,G.level[i])*(G.owner[i]!=null&&groupOwner(TILES[i].g)===G.owner[i]?2:1)*(G.boost?2:1)*mktMul(i,'rent')*(G.fest?2:1)); }
+function buyPrice(k,i){ const t=G.teams[k], d=TILES[i]; return r10(d.p*(t.role==='florist'&&d.g===3?.8:1)); }
+function upPrice(k,i,lv){ const t=G.teams[k], d=TILES[i]; let c=upCost(i,lv); if(t.role==='breeder'||(t.role==='florist'&&d.g===3)) c*=.8; if(t.items.fert>0) c*=.5; return r10(c); }
+const upCost=(i,lv)=>Math.round(TILES[i].p*LV[lv].c/10)*10;
+function landValue(i,lv){ let v=TILES[i].p; for(let k=1;k<=lv;k++) v+=upCost(i,k); return v; }
+
+/* ---------- 音效與配樂 ---------- */
+let AC=null, sfxOn=localStorage.getItem('mono3d-sfx')!=='0', bgmOn=localStorage.getItem('mono3d-bgm')!=='0';
+const N=n=>440*Math.pow(2,(n-69)/12);
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;} } if(AC.state==='suspended') AC.resume(); return AC; }
+function tone(f,t0,dur,type='square',vol=.08,f2){ const a=ac(); if(!a) return; const o=a.createOscillator(),g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f,t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t0+dur); g.gain.setValueAtTime(vol,t0); g.gain.exponentialRampToValueAtTime(.0008,t0+dur); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0+dur+.03); }
+function noise(t0,dur,vol=.15,hp=1500){ const a=ac(); if(!a) return; const b=a.createBuffer(1,Math.max(1,a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; const s=a.createBufferSource(); s.buffer=b; const f=a.createBiquadFilter(); f.type='highpass'; f.frequency.value=hp; const g=a.createGain(); g.gain.setValueAtTime(vol,t0); g.gain.exponentialRampToValueAtTime(.0008,t0+dur); s.connect(f).connect(g).connect(a.destination); s.start(t0); }
+function arp(ns,t,st=.08,type='square',vol=.08){ ns.forEach((n,k)=>tone(N(n),t+k*st,st*1.5,type,vol)); }
+function sfx(k,p=0){ if(!sfxOn) return; const a=ac(); if(!a) return; const t=a.currentTime+.01;
+ switch(k){
+  case 'click': tone(880,t,.05,'square',.05); break;
+  case 'dice': for(let i=0;i<8;i++) noise(t+i*.09,.05,.12,2500); break;
+  case 'land': tone(300,t,.12,'triangle',.12,150); break;
+  case 'step': tone(500+p*40,t,.06,'square',.05); break;
+  case 'ok': arp([72,76,79,84],t,.07); break;
+  case 'bad': tone(300,t,.18,'square',.08,200); tone(200,t+.18,.3,'square',.08,120); break;
+  case 'coin': tone(N(83),t,.06,'square',.06); tone(N(88),t+.06,.18,'square',.06); break;
+  case 'buy': arp([67,71,74,79,83],t,.06,'square',.07); break;
+  case 'up': arp([60,64,67,72,76,79,84],t,.05,'square',.07); break;
+  case 'pay': tone(N(76),t,.1,'square',.06); tone(N(72),t+.1,.1,'square',.06); tone(N(67),t+.2,.2,'square',.06); break;
+  case 'card': noise(t,.25,.12,3000); tone(400,t,.25,'triangle',.06,900); break;
+  case 'wind': noise(t,1.2,.18,400); tone(200,t,1.2,'sawtooth',.03,600); break;
+  case 'bust': arp([67,63,60,55,48],t,.15,'square',.08); break;
+  case 'tick': tone(1200,t,.03,'square',.04); break;
+  case 'dbl': arp([72,76,79,84,79,84,88,91],t,.07,'square',.08); arp([48,55,60,67],t,.14,'triangle',.1); noise(t+.6,.3,.08,5000); break;
+  case 'chance': arp([79,83,86,91],t,.06,'square',.06); break;
+  case 'slam': noise(t,.3,.25,300); tone(150,t,.25,'square',.12,60); break;
+  case 'fan': { const m=[[72,.15],[72,.15],[72,.15],[76,.45],[74,.15],[76,.15],[79,.8]]; let x=t; m.forEach(([n,d])=>{ tone(N(n),x,d,'square',.08); tone(N(n-12),x,d,'triangle',.09); x+=d; }); break; }
+ }
+}
+// 輕快 8-bit 農場配樂（原創）
+const MEL=[72,0,76,79,76,72,74,0, 71,0,74,77,74,71,72,0, 69,72,76,72,69,72,74,76, 77,76,74,72,71,74,72,0];
+const BAS=[48,55,48,55,43,50,43,50,45,52,45,52,41,48,43,50];
+let bgT=null, bgStep=0, bgNext=0;
+function bgmStart(){ if(!bgmOn||bgT) return; const a=ac(); if(!a) return; bgNext=a.currentTime+.1; bgT=setInterval(()=>{ const a=ac(); if(!a) return; while(bgNext<a.currentTime+.15){ const s=bgStep%32, d=.18; const m=MEL[s]; if(m) tone(N(m),bgNext,d*.9,'square',.035); if(s%2===0) tone(N(BAS[(s/2)%16]),bgNext,d*1.8,'triangle',.06); if(s%4===2) noise(bgNext,.03,.03,6000); bgNext+=d; bgStep++; } },40); }
+function bgmStop(){ clearInterval(bgT); bgT=null; }
+function syncAudioBtns(){ $('#bBgm').textContent=bgmOn?'♪ 音樂：開':'♪ 音樂：關'; $('#bSfx').textContent=sfxOn?'🔊 音效：開':'🔇 音效：關'; }
+$('#bBgm').onclick=()=>{ bgmOn=!bgmOn; localStorage.setItem('mono3d-bgm',bgmOn?'1':'0'); bgmOn?bgmStart():bgmStop(); syncAudioBtns(); };
+$('#bSfx').onclick=()=>{ sfxOn=!sfxOn; localStorage.setItem('mono3d-sfx',sfxOn?'1':'0'); syncAudioBtns(); sfx('click'); };
+$('#bLog').onclick=()=>$('#logBox').classList.toggle('on');
+function toggleFs(){ const d=document, e=d.documentElement, U='https://teacher-liujikan.github.io/yilin-work/hort-monopoly-3d/';
+ try{ if(d.fullscreenElement||d.webkitFullscreenElement) return (d.exitFullscreen||d.webkitExitFullscreen).call(d);
+  const req=e.requestFullscreen||e.webkitRequestFullscreen; if(!req||d.fullscreenEnabled===false) return window.open(U,'_blank');
+  const pr=req.call(e); if(pr&&pr.catch) pr.catch(()=>window.open(U,'_blank')); }catch(_){ window.open(U,'_blank'); } }
+function syncFs(){ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); $('#bFs').textContent=on?'⤡ 退出全螢幕':'⛶ 全螢幕'; $('#sFs').textContent=on?'⤡ 退出全螢幕':'⛶ 全螢幕'; }
+$('#bFs').onclick=toggleFs; $('#sFs').onclick=toggleFs;
+document.addEventListener('fullscreenchange',syncFs); document.addEventListener('webkitfullscreenchange',syncFs);
+
+/* ---------- 特效 ---------- */
+const fx=$('#fx'), cx=fx.getContext('2d'); let PT=[], fxOn=false;
+function fitFx(){ fx.width=innerWidth*devicePixelRatio; fx.height=innerHeight*devicePixelRatio; cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+function burst(x,y,n=30,cols=['#d1b362','#fff','#83be85','#e29e96'],sp=7){ for(let i=0;i<n;i++){ const a=Math.random()*6.283,v=sp*(.3+Math.random()); PT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,g:.25,l:1,dl:.02+Math.random()*.02,s:3+Math.random()*5,c:cols[i%cols.length],r:Math.random()*6,vr:Math.random()*.4-.2}); } run(); }
+function confetti(n=200){ for(let i=0;i<n;i++) PT.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.5,vx:Math.random()*3-1.5,vy:2+Math.random()*3,g:.03,l:1,dl:.004,s:7+Math.random()*7,c:TCOL[i%6],r:Math.random()*6,vr:Math.random()*.3-.15,cf:1}); run(); }
+function run(){ if(fxOn) return; fxOn=true; requestAnimationFrame(step); }
+function step(){ cx.clearRect(0,0,innerWidth,innerHeight); PT=PT.filter(p=>p.l>0&&p.y<innerHeight+40);
+ for(const p of PT){ p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.l-=p.dl; p.r+=p.vr; cx.save(); cx.globalAlpha=Math.max(0,Math.min(1,p.l*2)); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle=p.c; if(p.cf) cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); else cx.fillRect(-p.s/2,-p.s/2,p.s,p.s); cx.restore(); }
+ if(PT.length) requestAnimationFrame(step); else { fxOn=false; cx.clearRect(0,0,innerWidth,innerHeight); } }
+function rect(el){ const r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; }
+function floatAt(x,y,txt,color='#2b8a3e'){ const d=document.createElement('div'); d.className='float'; d.textContent=txt; d.style.left=x+'px'; d.style.top=y+'px'; d.style.color=color; document.body.appendChild(d);
+ d.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(-50%,-90%) scale(1.2)',opacity:1,offset:.25},{transform:'translate(-50%,-220%) scale(1)',opacity:0}],{duration:1500,easing:'ease-out'}).onfinish=()=>d.remove(); }
+async function coins(from,to,n=8){ for(let i=0;i<n;i++){ const c=document.createElement('div'); c.className='fly'; document.body.appendChild(c); const mx=(from.x+to.x)/2+(Math.random()*160-80), my=Math.min(from.y,to.y)-80-Math.random()*80;
+  c.animate([{left:from.x+'px',top:from.y+'px',transform:'scale(.5)'},{left:mx+'px',top:my+'px',transform:'scale(1.2)',offset:.5},{left:to.x+'px',top:to.y+'px',transform:'scale(.7)'}],{duration:650,easing:'ease-in-out',delay:i*60}).onfinish=()=>{ c.remove(); }; c.style.left='-99px'; setTimeout(()=>sfx('coin'),i*60+600); }
+ await sleep(n*60+650); }
+
+/* ---------- 狀態 ---------- */
+const KEY='mono-hort-3d1';
+let G=null, cfg0=JSON.parse(localStorage.getItem('mono3d-cfg')||'null')||{count:4,names:['第一組','第二組','第三組','第四組','第五組','第六組'],money:1500,rounds:10,time:30,chs:ALLCH.slice(),cv:2};
+let cfg=cfg0; if(!cfg.cv){ cfg.chs=ALLCH.slice(); cfg.cv=2; } // 舊設定只有 3～7 章，升級後預設全部 1～13 章
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(G)); }catch(e){} }
+function logMsg(h){ G.log.unshift(h); G.log=G.log.slice(0,40); drawLog(); }
+function drawLog(){ $('#logBox').innerHTML=G.log.map(x=>`<div>${x}</div>`).join(''); }
+const T=()=>G.teams[G.turn];
+const tname=(t)=>`<b style="color:${t.color}">${esc(t.name)}</b>`;
+
+/* ---------- 圖片（降彩度、加紙張質感的插圖） ---------- */
+const SVGNS='http://www.w3.org/2000/svg';
+const IMG=n=>`img/${n}.webp`;
+function shade(hex,f){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255; const m=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f))); return '#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join(''); }
+const LANDS=TILES.map((d,i)=>d.t==='land'?i:-1).filter(i=>i>=0);
+const cropOf=i=>CROP[LANDS.indexOf(i)];
+const TILEIMG={go:'tile_go',rest:'tile_rest',market:'tile_market',typhoon:'tile_typhoon',chance:'tile_chance',fate:'tile_fate',item:'tile_item',tax:'tile_tax',temple:'tile_temple'};
+const LVIMG=['lv0_farmland','lv1_nethouse','lv2_greenhouse','lv3_farm'];
+const EVIMG=['ev_harvest','ev_subsidy','ev_contest','ev_wind','ev_snail','ev_cold','ev_cert','ev_coop','ev_watermelon','ev_tractor','ev_wrongpath','ev_backtostart','ev_quarantine','ev_upgrade'];
+function avatar(col,n,role){ return `<img src="${IMG('avatar_'+(role||'farmer'))}" alt="" style="width:100%;height:100%;object-fit:cover">`; }
+
+/* ---------- 3D 棋盤（lib/board3d.js）接到遊戲規則 ---------- */
+let B3=null;
+const tileEl=i=>({animate:kf=>{ if(B3) B3.pulse(i,/translateY/.test(JSON.stringify(kf))?'jump':'pop'); return {}; },classList:{add:()=>{ if(B3) B3.hl(i); },remove(){}}});
+function buildBoard(){ B3.reset(); setDie(1); $('#bRoll').onclick=roll; }
+function paintTiles(){ if(!B3||!G) return; B3.paint({owner:G.owner,level:G.level,colors:G.teams.map(t=>t.color),crown:TILES.map((d,i)=>d.t==='land'&&G.owner[i]!=null&&groupOwner(d.g)===G.owner[i]),market:G.market?{i:G.market.i,e:G.market.e}:null}); }
+function setDie(n,id='#die'){ const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]; const d=$(id); if(d) d.innerHTML=Array.from({length:9},(_,k)=>`<i class="${P.includes(k)?'on':''}"></i>`).join(''); }
+function fit(){ fitFx(); }
+function drawTeams(){
+ $('#teams').innerHTML=G.teams.map((t,k)=>{ const lands=G.owner.filter(o=>o===k).length; const rate=t.qn?Math.round(t.qo/t.qn*100)+'%':'—';
+  return `<div class="team${k===G.turn&&!G.over?' act':''}${t.out?' out':''}" id="tm${k}" style="--c:${t.color}"><span class="av" style="border-color:${t.color}">${avatar(t.color,k+1,t.role)}<b class="num" style="background:${t.color}">${k+1}</b></span><span class="tn">${esc(t.name)}${t.streak>=2?`<span class="fire">🔥${t.streak}</span>`:''}${t.skip?' 🛌':''}${t.out?'（破產）':''}<span class="inv">${['shield','fert','remote'].map(x=>t.items[x]?`<img class="ii" src="${IMG('item_'+x)}">${t.items[x]>1?t.items[x]:''}`:'').join('')}<span class="hp" title="刪去卡">✂️${t.help}</span></span></span><span class="mo${t.money<0?' neg':''}"><img class="ci" src="${IMG('ui_coin')}">$${t.money}</span><span class="st">${roleOf(t).n}｜🏡 ${lands}　✔ ${rate}　💎 $${assets(k)}</span></div>`; }).join('');
+ $('#rnd').textContent=G.maxRound?`第 ${Math.min(G.round,G.maxRound)} / ${G.maxRound} 回合`:`第 ${G.round} 回合`;
+ $('#qcnt').textContent=`統測題庫 ${G.pool.length} 題`;
+ const t=T(); const w=$('#who'); if(w){ w.innerHTML=G.over?'比賽結束':`輪到 <b style="color:${t.color}">${esc(t.name)}</b>`; }
+}
+function tokEl(k){ return {k}; }
+function tilePos(i,k){ return i; }
+function setTok(){}
+function hop(e,a,b,lift,dur,spin){ if(B3) B3.hop(e.k,a,b,lift,dur,spin); }
+function placeTokens(){ if(!G||!B3) return; B3.setPawns(G.teams.map(t=>({color:t.color,role:t.role,pos:t.pos,out:t.out})),G.over?-1:G.turn); }
+function refresh(){ paintTiles(); drawTeams(); placeTokens(); drawLog(); syncMods(); }
+function introAnim(){ B3.intro(); G.teams.forEach((t,k)=>setTimeout(()=>sfx('land'),1900+k*200)); }
+
+/* ---------- 對話框 ---------- */
+{ const _pt=paintTiles; paintTiles=function(){ _pt(); markMarket(); }; const _dt=drawTeams; drawTeams=function(){ _dt(); drawRank(); drawMkt(); }; }
+/* ---------- 手機／平板相容：版面、選單、縮放平移 ---------- */
+(function(){
+ const css=`
+@media (max-width:1100px){
+ .team{min-width:150px;grid-template-columns:50px 1fr;height:88px;column-gap:6px}.team .av{width:50px;height:50px}
+ .team .tn{font-size:15px}.team .mo{font-size:18px}.team .st{font-size:12px}
+ .die{width:58px;height:58px;padding:7px}.roll{font-size:20px;padding:10px 16px}
+}
+.tools .menu{display:none}
+.zm{position:fixed;right:10px;bottom:128px;z-index:17;display:flex;flex-direction:column;gap:6px}
+.zm button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:#ffffffd9;font-size:22px;font-weight:900;box-shadow:0 3px 0 #0003;line-height:1;padding:0}
+#scene{touch-action:none}
+/* 手機直式 */
+@media (max-width:760px) and (orientation:portrait){
+ #scene{bottom:158px}
+ #bar{height:158px;padding:5px 6px;gap:4px}
+ #teams{gap:5px;padding-top:6px}
+ .team{min-width:128px;max-width:none;height:62px;padding:3px 6px 3px 3px;grid-template-columns:36px 1fr;column-gap:5px;border-radius:12px;line-height:1.15}
+ .team .av{width:38px;height:38px;border-width:3px}
+ .team .av{width:36px;height:36px}.team .tn{font-size:13px}.team .mo{font-size:15px}.team .st{font-size:10px}
+ .team.act{transform:translateY(-4px)}
+ #dicebox{height:auto;padding:3px 6px;gap:6px}
+ .die{width:40px;height:40px;padding:5px}.roll{font-size:16px;padding:6px 14px}
+ .mb{font-size:12px;padding:4px 7px}
+ #yl-sign{bottom:160px;font-size:10px}
+ #msg{bottom:172px;font-size:14px;padding:4px 14px}
+ .zm{bottom:200px;right:6px}.zm button{width:38px;height:38px;font-size:19px}
+ .hud{left:6px;top:6px;padding:5px 9px;border-radius:14px;max-width:calc(100vw - 92px)}
+ .hud .r1{font-size:13px}.hud .r2{font-size:17px}.hud .r3{font-size:11px}.hud .r4{font-size:12px;max-width:none}
+}
+/* 手機橫式（矮螢幕） */
+@media (max-height:540px) and (orientation:landscape){
+ #bar{top:0;bottom:0;right:auto;width:190px;height:auto;flex-direction:column;align-items:stretch;padding:6px;gap:6px;border-top:0;border-right:4px solid #b5d1db}
+ #teams{flex-direction:column;overflow-y:auto;overflow-x:hidden;height:auto;flex:1;align-items:stretch;gap:5px}
+ .team{flex:none;min-width:0;max-width:none;height:60px;line-height:1.15;padding:3px 6px 3px 3px;grid-template-columns:38px 1fr;column-gap:5px;border-radius:12px}
+ .team .av{width:38px;height:38px;border-width:3px}
+ .team .tn{font-size:13px}.team .mo{font-size:16px}.team .st{font-size:10px}
+ .team.act{transform:translateX(4px)}
+ #dicebox{height:auto;flex-wrap:wrap;justify-content:center;padding:4px;gap:5px}
+ .die{width:38px;height:38px;padding:5px}.roll{font-size:16px;padding:6px 12px}
+ .mods{flex-direction:row}.mb{font-size:12px;padding:3px 6px}
+ #scene{left:190px;bottom:0}
+ .hud{left:196px;top:5px;padding:4px 9px;min-width:0;border-radius:12px;max-width:44vw}
+ .hud .r1{font-size:12px}.hud .r2{font-size:16px}.hud .r3{display:none}.hud .r4{font-size:11px;max-width:none}
+ #rank{display:none}
+ #yl-sign{left:calc(50% + 95px);bottom:2px;font-size:10px}
+ #msg{top:auto;bottom:16px;left:calc(50% + 95px);font-size:14px;max-width:56vw;padding:4px 14px}
+ .zm{bottom:10px;right:8px}.zm button{width:36px;height:36px;font-size:18px}
+ .md{max-height:96vh;padding:10px 16px;border-width:4px}
+ .qt{font-size:17px;margin:6px 0}.opt{padding:6px 10px;font-size:15px}.opts{gap:6px}
+ .purpose{font-size:13px}.badge{font-size:12px}
+ .fb{margin-top:8px;padding:8px 12px}.fbh{font-size:20px}.fb p{font-size:14px;margin-top:4px}
+ .acts{margin-top:8px}.ab{padding:7px 16px;font-size:15px}
+ .big .e{font-size:42px}.big h2{font-size:21px}.big p{font-size:15px}
+ .card3d{height:min(170px,44vh);width:min(300px,60vw)}
+ .say{font-size:14px}
+}
+/* 窄螢幕：工具列收進選單 */
+@media (max-width:760px),(max-height:540px) and (orientation:landscape){
+ .tools{top:6px;right:6px;bottom:auto;max-width:none;flex-direction:column;align-items:flex-end}
+ .tools .menu{display:block}
+ .tools .pb:not(.menu){display:none}
+ .tools.open .pb:not(.menu){display:block;min-width:116px;text-align:left;font-size:14px;padding:7px 10px}
+ #logBox{top:50px;right:6px;width:min(320px,80vw);z-index:21}
+}
+@media (max-width:760px) and (orientation:portrait){ .qt{font-size:18px;margin:8px 0}.opt{padding:8px 10px;font-size:15px}.md{padding:12px 12px;border-width:4px}.opts{gap:6px} }
+@media (max-width:420px){ .opts{grid-template-columns:1fr} }
+`;
+ const st=document.createElement('style'); st.id='resp'; st.textContent=css; document.head.appendChild(st);
+ // 工具選單
+ const tl=document.querySelector('.tools');
+ if(tl){ const m=document.createElement('button'); m.className='pb menu'; m.textContent='☰ 選單'; tl.prepend(m);
+  m.onclick=e=>{ e.stopPropagation(); tl.classList.toggle('open'); m.textContent=tl.classList.contains('open')?'✕ 收起':'☰ 選單'; };
+  tl.addEventListener('click',e=>{ if(e.target!==m&&tl.classList.contains('open')){ tl.classList.remove('open'); m.textContent='☰ 選單'; } });
+  document.addEventListener('pointerdown',e=>{ if(!tl.contains(e.target)&&tl.classList.contains('open')){ tl.classList.remove('open'); m.textContent='☰ 選單'; } }); }
+ // 鏡頭按鈕
+ const zm=document.createElement('div'); zm.className='zm'; zm.innerHTML='<button data-z="in" title="放大">＋</button><button data-z="out" title="縮小">－</button><button data-z="fit" title="看全圖">⤢</button><button data-z="top" title="俯視">▦</button><button data-z="sky" title="白天／黃昏">🌇</button>'; document.body.appendChild(zm);
+ zm.onclick=e=>{ const b=e.target.closest('button'); if(!b||!B3) return; const z=b.dataset.z; if(z==='top') B3.top(); else if(z==='sky') b.textContent=B3.dusk()?'🌤':'🌇'; else B3.zoom(z); };
+})();
+
+const ov=$('#ov'), md=$('#md');
+function show(html,color){ md.innerHTML=html; if(color) md.style.setProperty('--c',color); if(!ov.classList.contains('on')){ ov.classList.add('on'); md.animate([{transform:'scale(.6) translateY(40px)',opacity:0},{transform:'scale(1.03)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:380,easing:'ease-out'}); } }
+function hide(){ ov.classList.remove('on'); }
+function buttons(list){ return new Promise(res=>{ const box=document.createElement('div'); box.className='acts'; list.forEach(b=>{ const x=document.createElement('button'); x.className='ab '+(b.cls||''); x.innerHTML=b.t; x.disabled=!!b.dis; x.onclick=()=>{ sfx('click'); res(b.v); }; box.appendChild(x); }); md.appendChild(box); box.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:300}); }); }
+const EI=e=>String(e).startsWith('img:')?`<img class="eimg" src="${IMG(e.slice(4))}">`:e;
+async function message(e,title,body,btn='繼續',color){ show(`<div class="big"><div class="e">${EI(e)}</div><h2>${title}</h2><p>${body}</p></div>`,color); return buttons([{t:btn,cls:'pri',v:1}]); }
+
+/* ---------- 出題 ---------- */
+function drawQ(lv){
+ let used; try{ used=new Set(JSON.parse(localStorage.getItem('mono3d-used')||'[]')); }catch(e){ used=new Set(); }
+ const rnd=a=>a[Math.floor(Math.random()*a.length)];
+ const order=[lv,lv===1?2:lv===3?2:1,lv===1?3:lv===3?1:3];
+ let pick=null;
+ for(const l of order){ const a=G.pool.filter(x=>BANK[x].d===l&&!used.has(x)); if(a.length){ pick=rnd(a); break; } }
+ if(pick==null){ G.pool.forEach(x=>used.delete(x)); const a=G.pool.filter(x=>BANK[x].d===lv); pick=rnd(a.length?a:G.pool); } // 這個範圍全部出過了，才重新開始
+ used.add(pick); try{ localStorage.setItem('mono3d-used',JSON.stringify([...used])); }catch(e){}
+ return BANK[pick]; }
+function ask(purpose,lv=2){ return new Promise(res=>{
+ const t=T(), q=drawQ(lv);
+ show(`<span class="purpose">${esc(t.name)}｜${purpose}</span><span class="badge">${esc(q.src)}</span><span class="badge" style="background:#e4eeea;border-color:#74a5c3;color:#3d6583">${CHN[q.ch]?.split(' ')[0]||''}</span><span class="badge" style="background:#fae9e3;border-color:#cf8395;color:#894054">${'★'.repeat(q.d)}${'☆'.repeat(3-q.d)} ${DNAME[q.d]}</span>
+  <div class="qt">${esc(q.q)}</div><div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}"><b>${'ABCD'[k]}</b><span>${esc(o)}</span></button>`).join('')}</div>
+  <div class="helps" id="helps"><span>✂️ 刪去卡剩 <b id="hcnt">${t.help}</b> 張：</span><button class="hb2" id="h50">✂️ 刪去兩個錯誤選項</button></div>
+  ${G.time?'<div class="tbar"><i id="tb"></i></div>':''}<div class="fb" id="fb"></div>`,t.color);
+ let done=false, tm=null, paused=0, pauseAt=0, used50=false;
+ const syncHelp=()=>{ $('#hcnt').textContent=t.help; $('#h50').disabled=done||t.help<=0||used50; drawTeams(); };
+ const finish=k=>{ if(done||pauseAt) return; done=true; clearInterval(tm); const ok=k===q.a; t.qn++; if(ok) t.qo++; t.streak=ok?(t.streak||0)+1:0; const bonus=ok&&t.streak>=3?50*(t.streak-2):0;
+  md.querySelectorAll('.opt').forEach((b,j)=>{ b.disabled=true; if(j===q.a) b.classList.add('ok'); else if(j===k) b.classList.add('bad'); });
+  $('#helps').style.display='none';
+  const fb=$('#fb'); fb.className='fb '+(ok?'ok':'bad'); fb.innerHTML=`<div class="fbh"><span class="ic">${ok?'✓':'✕'}</span>${ok?'答對了！':(k<0?'時間到！':'答錯了！')}<span style="font-size:.55em;color:#564b39;margin-left:auto">正確答案 ${'ABCD'[q.a]}</span></div><p>${esc(q.why)}</p>${bonus?`<div class="combo">🔥 ${t.streak} 連擊！額外獎勵 +$${bonus}</div>`:''}`;
+  if(bonus){ setTimeout(()=>{ money(G.teams.indexOf(t),bonus); sfx('up'); say(G.teams.indexOf(t),'combo'); },400); }
+  fb.animate([{transform:'scale(.8)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:350});
+  sfx(ok?'ok':'bad'); if(ok){ const r=rect(fb); burst(r.x,r.y-20,40); } else md.animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'none'}],{duration:300});
+  drawTeams(); setTimeout(()=>fb.scrollIntoView({block:'nearest',behavior:'smooth'}),100); res(ok); };
+ md.querySelectorAll('.opt').forEach(b=>b.onclick=()=>finish(+b.dataset.k));
+ $('#h50').onclick=()=>{ if(t.help<=0||done||used50) return; t.help--; used50=true; sfx('card'); const wrong=[0,1,2,3].filter(x=>x!==q.a).sort(()=>Math.random()-.5).slice(0,2);
+  wrong.forEach(x=>{ const b=md.querySelector(`.opt[data-k="${x}"]`); b.disabled=true; b.classList.add('cut'); const r=rect(b); burst(r.x,r.y,14,['#afb2ad','#fff'],5); }); logMsg(`${tname(t)} 使用刪去卡：刪去兩個錯誤選項`); syncHelp(); };
+ syncHelp();
+ if(G.time){ const t0=Date.now(), L=G.time*1000; tm=setInterval(()=>{ if(pauseAt) return; const left=L-(Date.now()-t0-paused); const b=$('#tb'); if(b) b.style.width=Math.max(0,left/L*100)+'%'; if(left<5000&&Math.floor(left/1000)!==Math.floor((left+100)/1000)) sfx('tick'); if(left<=0) finish(-1); },100); }
+}); }
+
+/* ---------- 金錢 ---------- */
+function teamPt(k){ return rect(document.getElementById('tm'+k)); }
+function tilePt(i){ return B3.screen(i); }
+async function money(k,delta,from,line){ const t=G.teams[k]; const to=teamPt(k); if(line!==false&&!ov.classList.contains('on')) say(k,line||(delta<0?'fine':'reward'));
+ if(from&&delta>0) await coins(from,to,Math.min(10,Math.max(3,Math.round(delta/50))));
+ if(from&&delta<0) await coins(to,from,Math.min(10,Math.max(3,Math.round(-delta/50))));
+ const a=t.money; t.money+=delta; const el=document.querySelector(`#tm${k} .mo`); const t0=performance.now();
+ const st=now=>{ const p=Math.min(1,(now-t0)/600); const v=Math.round(a+(t.money-a)*p); if(el){ el.textContent='$'+v; el.classList.toggle('neg',v<0); } if(p<1) requestAnimationFrame(st); else drawTeams(); }; requestAnimationFrame(st);
+ const p=teamPt(k); floatAt(p.x,p.y-10,(delta>0?'+':'−')+'$'+Math.abs(delta),delta>0?'#2b8a3e':'#a5504c');
+ if(!from) sfx(delta>0?'coin':'pay');
+ await sleep(650);
+}
+async function transfer(from,to,amt,lines){ const a=teamPt(from), b=teamPt(to); sfx('pay'); say(from,(lines&&lines[0])||'pay'); setTimeout(()=>say(to,(lines&&lines[1])||'rent'),500); await coins(a,b,Math.min(12,Math.max(4,Math.round(amt/40))));
+ G.teams[from].money-=amt; G.teams[to].money+=amt; drawTeams(); floatAt(a.x,a.y,'−$'+amt,'#a5504c'); floatAt(b.x,b.y,'+$'+amt,'#44764a'); await sleep(700); }
+
+/* ---------- 回合流程 ---------- */
+let busy=false;
+function setMsg(h){ const m=$('#msg'); if(m) m.innerHTML=h; }
+function canRoll(on){ const b=$('#bRoll'); if(b) b.disabled=!on; }
+async function roll(){
+ if(busy||G.over) return; busy=true; canRoll(false); ac(); bgmStart();
+ const tt=T(); let pick=0;
+ if(tt.items.remote>0){ show(`<div class="big"><div class="e">🎮</div><h2>要使用遙控骰子嗎？</h2><p>選一個點數，就會直接走那麼多格。</p></div>`,tt.color);
+  pick=await buttons(Array.from({length:6*(G.dice||1)},(_,i)=>i+1).filter(n=>n>=(G.dice||1)).map(n=>({t:`${n} 點`,cls:'pri',v:n})).concat([{t:'不用，正常擲骰',v:0}])); hide();
+  if(pick){ tt.items.remote--; logMsg(`${tname(tt)} 使用遙控骰子，選了 ${pick} 點`); drawTeams(); } }
+ sfx('dice');
+ const nd=G.dice||1, dies=nd===2?['#die','#die2']:['#die'];
+ dies.forEach((id,j)=>$(id).animate([{transform:'rotate(0) scale(1)'},{transform:`rotate(${j?-200:200}deg) scale(1.25) translateY(-20px)`},{transform:`rotate(${j?-400:400}deg) scale(1.1)`},{transform:`rotate(${j?-720:720}deg) scale(1)`}],{duration:900,easing:'ease-out'}));
+ const iv=setInterval(()=>dies.forEach(id=>setDie(1+Math.floor(Math.random()*6),id)),70); await sleep(900); clearInterval(iv);
+ let vals;
+ if(pick){ if(nd===2){ const lo=Math.max(1,pick-6), hi=Math.min(6,pick-1), x=lo+Math.floor(Math.random()*(hi-lo+1)); vals=[x,pick-x]; } else vals=[pick]; }
+ else vals=dies.map(()=>1+Math.floor(Math.random()*6));
+ const n=vals.reduce((a,b)=>a+b,0); const die=$('#die');
+ dies.forEach((id,j)=>{ setDie(vals[j],id); $(id).animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'}); }); sfx('land');
+ const r=rect(die); burst(r.x,r.y,18,['#fff','#d1b362']);
+ setMsg(nd===2?`擲出 ${vals[0]} ＋ ${vals[1]} ＝ <b style="font-size:1.4em;color:#b5693e">${n}</b> 點！${vals[0]===vals[1]?' 🎉 雙骰同點！':''}`:`擲出 <b style="font-size:1.4em;color:#b5693e">${n}</b> 點！`); await sleep(500);
+ if(nd===2&&vals[0]===vals[1]) await doubles(G.turn,vals[0]);
+ await move(n); await landOn(); await endTurn();
+}
+async function move(n){ const k=G.turn, t=T(), e=tokEl(k), dir=n>0?1:-1;
+ for(let s=0;s<Math.abs(n);s++){ const a=tilePos(t.pos,k); t.pos=(t.pos+dir+NT)%NT; const b=tilePos(t.pos,k);
+  hop(e,a,b,40,260); sfx('step',s); await sleep(270);
+  if(t.pos===0&&dir>0){ logMsg(`${tname(t)} 經過起點，領 $200`); await money(k,200,tilePt(0)); await harvest(k); } }
+ const tp=tilePt(t.pos); burst(tp.x,tp.y,12,[t.color,'#fff']); sfx('land');
+ tileEl(t.pos).classList.add('hl'); await sleep(250); }
+async function doubles(k,v){ const t=G.teams[k], bonus=v*100; sfx('dbl');
+ ['#die','#die2'].forEach(id=>{ const e=$(id); e.classList.add('gold'); e.animate([{transform:'scale(1)'},{transform:'scale(1.5) rotate(15deg)'},{transform:'scale(1)'}],{duration:700,easing:'ease-out'}); setTimeout(()=>e.classList.remove('gold'),2200); });
+ const d=document.createElement('div'); d.className='dbl'; d.style.setProperty('--c',t.color);
+ d.innerHTML=`<div class="d1">🎉 雙骰同點！</div><div class="d2">${v} ＋ ${v}</div><div class="d3">${esc(t.name)} 獲得獎金 <b>$${bonus}</b></div>`; document.body.appendChild(d);
+ d.animate([{transform:'translate(-50%,-50%) scale(.2) rotate(-12deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1.15) rotate(3deg)',opacity:1,offset:.25},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.35},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.85},{transform:'translate(-50%,-60%) scale(.9)',opacity:0}],{duration:2600,easing:'ease-out'}).onfinish=()=>d.remove();
+ confetti(180); setTimeout(()=>{ burst(innerWidth/2,innerHeight/2,70,['#d1b362','#fff',t.color,'#dc8a83'],12); },300);
+ logMsg(`${tname(t)} 擲出雙骰同點 ${v}＋${v}，獲得 $${bonus}`);
+ await sleep(1200); await money(k,bonus,null,false); say(k,'dbl'); await sleep(900); }
+async function harvest(k){ const t=G.teams[k]; const L=G.owner.map((o,i)=>o===k?i:-1).filter(i=>i>=0); if(!L.length) return;
+ const mul=t.role==='farmer'?2:1; let sum=0; sfx('up');
+ for(const i of L){ const v=HARV[G.level[i]]*mul*mktMul(i,'harv')*(G.fest?2:1); sum+=v; const p=tilePt(i); floatAt(p.x,p.y-30,`${TILES[i].e} +$${v}`,'#44764a'); burst(p.x,p.y,16,['#d1b362','#83be85','#fff'],5); tileEl(i).animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:400}); await sleep(160); }
+ logMsg(`${tname(t)} 作物收成 ${L.length} 塊地，共 $${sum}${mul>1?'（農夫加倍）':''}`); await money(k,sum); }
+async function jump(to){ const k=G.turn,t=T(),e=tokEl(k),a=tilePos(t.pos,k); t.pos=to; const b=tilePos(to,k);
+ hop(e,a,b,260,1000,true); await sleep(1000); sfx('land'); }
+function clearHL(){ if(B3) B3.clearHL(); }
+
+async function landOn(){
+ const k=G.turn, t=T(), i=t.pos, d=TILES[i];
+ if(d.t==='land'){
+  const o=G.owner[i], lvQ=GDIFF[d.g];
+  if(o==null){
+   const pr=buyPrice(k,i);
+   const ok=await ask(`答對才能購買「${d.e} ${d.n}」（$${pr}${pr<d.p?'，角色折扣':''}）`,lvQ);
+   if(ok){ const v=await buttons([{t:`💰 購買 ${d.n}（$${pr}）`,cls:'pri',v:1,dis:t.money<pr},{t:'先不要',v:0}]);
+    if(v){ hide(); await money(k,-pr,tilePt(i),false); await gainLand(k,i,'買下了！'); logMsg(`${tname(t)} 答對，買下 ${d.e}${d.n}`); }
+    else { hide(); logMsg(`${tname(t)} 答對，但沒有買 ${d.n}`); } }
+   else { await buttons([{t:'失去這次購買資格',v:1}]); hide(); logMsg(`${tname(t)} 答錯，不能買 ${d.n}`); }
+  } else if(o===k){
+   const lv=G.level[i];
+   if(lv>=3){ await message('🏰',`${d.n} 已經是觀光農場`,'土地已升到最高級，好好休息一下！','繼續',t.color); hide(); return; }
+   const c=upPrice(k,i,lv+1), base=upCost(i,lv+1);
+   const note=c<base?`，原價 $${base}${t.items.fert>0?'・有機肥半價':''}${(t.role==='breeder'||(t.role==='florist'&&d.g===3))?'・角色 8 折':''}`:'';
+   let ok;
+   if(lv+1===3){ ok=await ask(`升級觀光農場要連續答對 2 題！第 1 / 2 題（$${c}${note}）`,3);
+    if(ok){ await buttons([{t:'答對了！挑戰第 2 題 →',cls:'pri',v:1}]); ok=await ask(`升級觀光農場：第 2 / 2 題`,3); } }
+   else ok=await ask(`答對才能把「${d.n}」升級為${LV[lv+1].e}${LV[lv+1].n}（$${c}${note}）`,lvQ);
+   if(ok){ const v=await buttons([{t:`🔨 升級為${LV[lv+1].n}（$${c}）`,cls:'pri',v:1,dis:t.money<c},{t:'先不要',v:0}]);
+    if(v){ hide(); if(t.items.fert>0){ t.items.fert--; logMsg(`${tname(t)} 用了有機肥，升級半價`); } await money(k,-c,tilePt(i),false); await upgradeAnim(k,i); logMsg(`${tname(t)} 把 ${d.n} 升級為${LV[G.level[i]].n}`); }
+    else hide(); }
+   else { await buttons([{t:'這次不能升級',v:1}]); hide(); }
+  } else {
+   const ow=G.teams[o], gb=groupOwner(d.g)===o, full0=rentEff(i), full=r10(full0*(ow.role==='fruit'?1.2:1));
+   const ok=await ask(`來到 ${esc(ow.name)} 的「${d.n}」：答對過路費打 7 折（全額 $${full}${gb?'，全區加成 ×2':''}${ow.role==='fruit'?'，果農 +20%':''}${G.boost?'，⚡加速 ×2':''}）`,lvQ);
+   const amt=ok?r10(full*.7):full;
+   await buttons([{t:`付給 ${esc(ow.name)} $${amt}${ok?'（7 折）':''}`,cls:ok?'pri':'red',v:1}]); hide();
+   await transfer(k,o,amt); logMsg(`${tname(t)} 付給 ${tname(ow)} 過路費 $${amt}${gb?'（全區加成）':''}${G.boost?'（加速）':''}`);
+  }
+  return;
+ }
+ if(d.t==='item'){ await drawItem(); return; }
+ if(d.t==='temple'){ await temple(); return; }
+ if(d.t==='go'){ await message('img:tile_go','回到起點','已經領過 $200，繼續加油！','繼續',t.color); hide(); return; }
+ if(d.t==='rest'){ await message('img:tile_rest','休耕地參觀','只是路過，順便看看休耕的田。','繼續',t.color); hide(); return; }
+ if(d.t==='market'){ await message('img:tile_market','農夫市集','擺攤賣自家農產品，賺進 $150！','收下 $150',t.color); hide(); await money(k,150,tilePt(i)); logMsg(`${tname(t)} 在農夫市集賺 $150`); return; }
+ if(d.t==='tax'){ await message('img:tile_tax','農藥肥料費','購買肥料與防治資材，罰款 $500。','付 $500',t.color); hide(); await money(k,-500,tilePt(i)); logMsg(`${tname(t)} 付農藥肥料費 $500`); return; }
+ if(d.t==='typhoon'){ sfx('wind'); const bw=$('#scene'); bw.animate([{transform:'rotate(0)'},{transform:'rotate(1.5deg)'},{transform:'rotate(-1.5deg)'},{transform:'rotate(0)'}],{duration:400,iterations:3});
+  if(t.items.shield>0){ t.items.shield--; drawTeams(); await message('img:item_shield','防颱網擋住了！','颱風來襲，但你事先架好防颱網，平安無事。（防颱網用掉 1 個）','太好了！',t.color); hide(); logMsg(`${tname(t)} 用防颱網擋住颱風`); return; }
+  say(k,'typhoon'); await message('img:tile_typhoon','颱風來襲！','強風把你吹到休耕地，停留一回合。','被吹走了…',t.color); hide(); await jump(REST); t.skip=1; drawTeams(); logMsg(`${tname(t)} 被颱風吹到休耕地，停一回`); return; }
+ if(d.t==='chance'||d.t==='fate') await drawCard(d.t);
+}
+
+const CARDS=[
+ {e:'🌾',t:'作物大豐收！',k:'g',d:'今年風調雨順，獲得 $200。',f:k=>money(k,200)},
+ {e:'📜',t:'申請到青年農民補助',k:'g',d:'獲得 $150。',f:k=>money(k,150)},
+ {e:'🏅',t:'園藝技藝競賽得獎',k:'g',d:'獲得獎金 $300。',f:k=>money(k,300)},
+ {e:'💨',t:'強風吹壞網室',k:'b',neg:1,d:'修繕罰款 $500。',f:(k,m)=>money(k,-500*m)},
+ {e:'🐌',t:'福壽螺入侵水田',k:'b',neg:1,d:'防治罰款 $500。',f:(k,m)=>money(k,-500*m)},
+ {e:'❄️',t:'寒流來襲',k:'b',neg:1,d:'每塊土地付防寒費 $100。',f:(k,m)=>{ const n=G.owner.filter(o=>o===k).length; return n?money(k,-100*n*m):message('❄️','還沒有土地','不用付防寒費！'); }},
+ {e:'✅',t:'產銷履歷驗證通過',k:'g',d:'每塊土地加收 $40。',f:k=>{ const n=G.owner.filter(o=>o===k).length; return n?money(k,40*n):message('✅','還沒有土地','下次記得買地！'); }},
+ {e:'🤝',t:'產銷班共同運銷',k:'g',d:'向每一組各收 $50。',f:async k=>{ for(let j=0;j<G.teams.length;j++) if(j!==k&&!G.teams[j].out) await transfer(j,k,50); }},
+ {e:'🍉',t:'請大家吃自己種的西瓜',k:'b',d:'付給每一組各 $100。',f:async (k,m)=>{ for(let j=0;j<G.teams.length;j++) if(j!==k&&!G.teams[j].out) await transfer(k,j,100*m); }},
+ {e:'🚜',t:'搭上農用搬運車',k:'m',d:'前進 3 格。',f:async k=>{ await move(3); await landOn(); }},
+ {e:'🥾',t:'走錯田埂',k:'m',d:'後退 2 格。',f:async k=>{ await move(-2); await landOn(); }},
+ {e:'🚩',t:'回到起點',k:'gm',d:'直接回到起點；答對才能領 $200。',f:async (k,ok)=>{ await jump(0); if(ok) await money(k,200,tilePt(0)); else { const p=tilePt(0); floatAt(p.x,p.y-20,'答錯，沒領到 $200','#a5504c'); await sleep(800); } }},
+ {e:'🔍',t:'病蟲害檢疫',k:'m',neg:1,d:'到休耕地停一回合。',f:async k=>{ await jump(REST); G.teams[k].skip=1; drawTeams(); }},
+ {e:'🛠️',t:'免費升級券',k:'g',d:'你最便宜的一塊地免費升一級；沒有土地就領 $100。',f:async k=>{ const L=G.owner.map((o,i)=>o===k&&G.level[i]<3?i:-1).filter(i=>i>=0).sort((a,b)=>TILES[a].p-TILES[b].p); if(!L.length) return money(k,100); const i=L[0]; G.level[i]++; paintTiles(); const p=tilePt(i); burst(p.x,p.y,50); sfx('up'); floatAt(p.x,p.y-20,`升級 ${LV[G.level[i]].n}`); await sleep(800); }},
+];
+async function drawCard(kind){
+ const k=G.turn, t=T(), c=CARDS[Math.floor(Math.random()*CARDS.length)], col=kind==='chance'?'#f59f00':'#836cb7';
+ show(`<div class="card3d" id="c3"><div class="in"><div class="f" style="background:url(img/${kind==='chance'?'card_back_chance':'card_back_fate'}.webp) center/cover"></div><div class="b"><img class="cimg" src="img/${EVIMG[CARDS.indexOf(c)]}.webp">${c.t}<div style="font-size:.8em;color:#6c5a3f;margin-top:6px">${c.d}</div></div></div></div>`,t.color);
+ sfx('card'); await sleep(500); $('#c3').classList.add('flip'); await sleep(800); const r=rect($('#c3')); burst(r.x,r.y,30,[col,'#fff','#d1b362']);
+ await buttons([{t:'好！',cls:'pri',v:1}]); hide(); logMsg(`${tname(t)} 抽到「${c.t}」`);
+ if(c.neg&&t.role==='doctor'){ await message('img:avatar_doctor','植物醫生出動！','專業診斷與防治，這張負面事件卡對你沒有影響。','讚！',t.color); hide(); logMsg(`${tname(t)} 是植物醫生，不受影響`); return; }
+ if(c.k==='g'||c.k==='gm'){ const ok=await ask(`抽到「${c.t}」：答對才能領取獎勵！`,2);
+  await buttons([{t:ok?'領取獎勵 🎁':'好可惜，沒有獎勵',cls:ok?'pri':'',v:1}]); hide();
+  if(c.k==='gm'){ await c.f(k,ok); logMsg(`${tname(t)} 回到起點${ok?'，答對領 $200':'，答錯沒領到'}`); return; }
+  if(!ok){ logMsg(`${tname(t)} 答錯，沒領到「${c.t}」的獎勵`); return; }
+  logMsg(`${tname(t)} 答對，領取「${c.t}」`); await c.f(k); if(ov.classList.contains('on')) hide(); return; }
+ if(c.k==='b'){ const ok=await ask(`抽到「${c.t}」：答錯罰款加倍！`,2); const m=ok?1:2;
+  await buttons([{t:ok?'答對了，照原價罰款':'答錯了，罰款加倍 ×2',cls:ok?'pri':'red',v:1}]); hide();
+  logMsg(`${tname(t)} ${ok?'答對，照原價受罰':'答錯，罰款加倍'}`); await c.f(k,m); if(ov.classList.contains('on')) hide(); return; }
+ await c.f(k); if(ov.classList.contains('on')) hide();
+}
+
+async function gainLand(k,i,txt){ const t=G.teams[k]; setTimeout(()=>say(k,'buy'),300); const before=groupOwner(TILES[i].g); G.owner[i]=k; G.level[i]=0; paintTiles(); drawTeams();
+ const e=tileEl(i); e.animate([{transform:'scale(1)'},{transform:'scale(1.25) rotate(-4deg)'},{transform:'scale(1)'}],{duration:500}); const p=tilePt(i); burst(p.x,p.y,50,[t.color,'#d1b362','#fff']); sfx('buy'); floatAt(p.x,p.y-20,txt,t.color); await sleep(600);
+ const g=TILES[i].g; if(before==null&&groupOwner(g)===k){ sfx('fan'); TILES.forEach((d,j)=>{ if(d.t==='land'&&d.g===g){ const q=tilePt(j); burst(q.x,q.y,40,['#d1b362','#fff',t.color],8); tileEl(j).animate([{transform:'translateY(0)'},{transform:'translateY(-30px)'},{transform:'translateY(0)'}],{duration:600,delay:j*20}); } });
+  await message('👑',`${esc(t.name)} 買齊整個${GRP[g].n}！`,`${GRP[g].n}所有土地的過路費變成 2 倍！`,'太強了！',t.color); hide(); logMsg(`${tname(t)} 買齊${GRP[g].n}，過路費 ×2`); } }
+async function upgradeAnim(k,i){ const t=G.teams[k]; setTimeout(()=>say(k,'up'),300); G.level[i]++; paintTiles(); drawTeams(); const e=tileEl(i);
+ e.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.3)',filter:'brightness(1.6)'},{transform:'scale(1)',filter:'brightness(1)'}],{duration:600}); const p=tilePt(i); burst(p.x,p.y,60,['#d1b362','#fff',t.color],9); sfx('up'); floatAt(p.x,p.y-20,`升級 ${LV[G.level[i]].e}${LV[G.level[i]].n}`,t.color);
+ if(G.level[i]===3){ setTimeout(()=>{ for(let n=0;n<4;n++) setTimeout(()=>{ burst(p.x+(Math.random()*160-80),p.y-80-Math.random()*60,40,['#dc8a83','#d1b362','#91b9cf','#fff'],7); sfx('coin'); },n*250); },300); }
+ await sleep(900); }
+async function auction(i,seller,start,forced){
+ const d=TILES[i], lv=G.level[i], bidders=G.teams.map((t,k)=>k).filter(k=>k!==seller&&!G.teams[k].out); if(!bidders.length) return;
+ const st=G.teams[seller]; let bid=0, who=null, left=10, iv=null, resolve;
+ const done=new Promise(r=>resolve=r);
+ const draw=()=>{ const next=who==null?start:bid+10;
+  md.innerHTML=`<div class="big"><div class="e"><img class="eimg" src="img/ui_gavel.webp"></div><h2>拍賣會：${d.e} ${d.n}（${LV[lv].n}）</h2><p>${forced?`<b style="color:#a5504c">⚠️ 強制拍賣</b>：<b style="color:${st.color}">${esc(st.name)}</b> 現金不足，土地必須拍賣！`:`<b style="color:${st.color}">${esc(st.name)}</b> 提出拍賣，其他組加價競標！`}起標價 <b>$${start}</b>（參考價值 $${landValue(i,lv)}）</p></div>
+   <div class="auc"><div class="ab1">目前最高價</div><div class="ab2">${who==null?'尚無人出價':`$${bid}`}</div><div class="ab3">${who==null?'':`<b style="color:${G.teams[who].color}">${esc(G.teams[who].name)}</b> 領先`}</div><div class="cd"><i style="width:${left*10}%"></i></div><div class="ab4">${who==null?`${left} 秒內沒人出價就流標`:left>6?`倒數 ${left} 秒`:left>3?'一次…':left>0?'兩次…':''}</div></div>
+   <div class="bids">${bidders.map(k=>{ const t=G.teams[k]; const v50=who==null?start+50:bid+50; return `<div class="bd" style="--c:${t.color}"><span>${roleOf(t).e} ${esc(t.name)}<small>$${t.money}</small></span><button data-k="${k}" data-v="${next}" ${t.money<next||who===k?'disabled':''}>${who==null?`出價 $${start}`:'+$10'}</button><button data-k="${k}" data-v="${v50}" ${t.money<v50||who===k?'disabled':''}>+$50</button></div>`; }).join('')}</div>
+   <div class="acts"><button class="ab pri" id="aDone" ${who==null?'disabled':''}>🔨 落槌成交</button><button class="ab" id="aCancel">${forced?'沒人要買（流標）':'取消拍賣'}</button></div>`;
+  md.querySelectorAll('.bd button').forEach(b=>b.onclick=()=>{ bid=+b.dataset.v; who=+b.dataset.k; left=10; sfx('coin'); draw(); const r=rect(b); burst(r.x,r.y,14,[G.teams[who].color,'#d1b362']); });
+  $('#aDone').onclick=()=>finish(); $('#aCancel').onclick=()=>{ who=null; finish(); }; };
+ const finish=()=>{ clearInterval(iv); resolve(); };
+ show('',st.color); draw(); sfx('card');
+ iv=setInterval(()=>{ left--; if(left<=3&&left>0) sfx('tick'); if(left<=0){ finish(); return; } draw(); },1000);
+ await done;
+ if(who==null){ if(forced) return false; md.innerHTML=`<div class="big"><div class="e">🍂</div><h2>流標</h2><p>${d.n} 沒有成交，仍然屬於 ${esc(st.name)}。</p></div>`; await buttons([{t:'繼續',cls:'pri',v:1}]); hide(); logMsg(`${tname(st)} 拍賣 ${d.n} 流標`); return false; }
+ const w=G.teams[who];
+ md.innerHTML=`<div class="big"><div class="e"><img class="eimg" src="img/ui_gavel.webp"></div><h2>成交！</h2><p><b style="color:${w.color}">${esc(w.name)}</b> 以 <b>$${bid}</b> 標下 ${esc(st.name)} 的 ${d.e}${d.n}</p></div>`; sfx('slam'); md.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:300});
+ await buttons([{t:'好！',cls:'pri',v:1}]); hide(); await transfer(who,seller,bid,['bid','sold']);
+ const before=groupOwner(d.g); G.owner[i]=who; G.level[i]=lv; paintTiles(); drawTeams();
+ const p=tilePt(i); burst(p.x,p.y,50,[w.color,'#fff','#d1b362']); sfx('buy'); floatAt(p.x,p.y-20,'標下了！',w.color); await sleep(600);
+ logMsg(`${tname(w)} 以 $${bid} 標下 ${tname(st)} 的 ${d.n}`);
+ if(groupOwner(d.g)===who&&before!==who){ await message('👑',`${esc(w.name)} 買齊整個${GRP[d.g].n}！`,`${GRP[d.g].n}所有土地的過路費變成 2 倍！`,'太強了！',w.color); hide(); }  return true; }
+async function sellAuction(){
+ if(!G||G.over||busy) return; busy=true; canRoll(false);
+ const alive=G.teams.map((t,k)=>k).filter(k=>!G.teams[k].out);
+ let seller=alive.find(k=>G.owner.includes(k)); if(seller==null||alive.length<2){ await message('🔨','還沒有土地可以拍賣','等有組買到土地再來拍賣吧！','關閉'); hide(); busy=false; canRoll(true); return; }
+ let land=null, start=0;
+ const draw=()=>{ const lands=G.owner.map((o,i)=>o===seller?i:-1).filter(i=>i>=0); if(!lands.includes(land)){ land=lands[0]; start=r10(landValue(land,G.level[land])*.8); }
+  md.innerHTML=`<div class="big"><div class="e"><img class="eimg" src="img/ui_gavel.webp"></div><h2>提出拍賣</h2><p>擁有土地的組可以把土地拿出來拍賣，由其他組加價競標，價高者得。</p></div>
+   <div class="trow"><label>拍賣組</label><div class="seg">${alive.filter(k=>G.owner.includes(k)).map(k=>`<button data-s="${k}" class="${k===seller?'on':''}" style="color:${G.teams[k].color}">${esc(G.teams[k].name)}</button>`).join('')}</div></div>
+   <div class="trow"><label>土地</label><div class="seg">${lands.map(i=>`<button data-l="${i}" class="${i===land?'on':''}">${TILES[i].e} ${TILES[i].n}（${LV[G.level[i]].n}）</button>`).join('')}</div></div>
+   <div class="trow"><label>起標價</label><input id="aStart" type="number" min="10" step="10" value="${start}" style="width:140px;font:inherit;font-size:22px;font-weight:900;padding:6px 10px;border:3px solid #c9bc9d;border-radius:10px"><span style="color:#6c5a3f">參考價值 $${landValue(land,G.level[land])}</span></div>`;
+  md.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ seller=+b.dataset.s; land=null; sfx('click'); draw(); });
+  md.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ land=+b.dataset.l; start=r10(landValue(land,G.level[land])*.8); sfx('click'); draw(); });
+  $('#aStart').oninput=e=>{ start=Math.max(10,r10(+e.target.value||10)); };
+  const box=document.createElement('div'); box.className='acts'; box.innerHTML=`<button class="ab pri" id="sGo">🔨 開始拍賣</button><button class="ab" id="sNo">取消</button>`; md.appendChild(box);
+  $('#sGo').onclick=async()=>{ await auction(land,seller,start); save(); busy=false; canRoll(true); };
+  $('#sNo').onclick=()=>{ hide(); busy=false; canRoll(true); }; };
+ show('',G.teams[seller].color); draw(); }
+async function drawItem(){
+ const k=G.turn, t=T(), keys=Object.keys(ITEMS), key=keys[Math.floor(Math.random()*keys.length)], it=ITEMS[key];
+ show(`<div class="card3d" id="c3"><div class="in"><div class="f" style="background:url(img/card_back_item.webp) center/cover"></div><div class="b"><img class="cimg" src="img/item_${key}.webp" style="object-fit:contain">${it.n}<div style="font-size:.8em;color:#6c5a3f;margin-top:6px">${it.d}</div></div></div></div>`,t.color);
+ sfx('card'); await sleep(500); $('#c3').classList.add('flip'); await sleep(800); const r=rect($('#c3')); burst(r.x,r.y,40,['#c16d83','#fff','#d1b362']); sfx('buy');
+ await buttons([{t:'答題領取道具 →',cls:'pri',v:1}]);
+ const ok=await ask(`答對才能領取道具「${it.n}」！`,2); await buttons([{t:ok?'收下道具 🎁':'好可惜，沒拿到道具',cls:ok?'pri':'',v:1}]); hide();
+ if(!ok){ logMsg(`${tname(t)} 答錯，沒拿到道具「${it.n}」`); return; }
+ t.items[key]=(t.items[key]||0)+1; drawTeams(); const p=teamPt(k); floatAt(p.x,p.y-20,`${it.e} ${it.n} +1`,'#894054'); logMsg(`${tname(t)} 獲得道具「${it.n}」`); }
+async function trade(){
+ if(!G||G.over||busy) return; busy=true; canRoll(false);
+ const alive=G.teams.map((t,k)=>k).filter(k=>!G.teams[k].out);
+ let seller=alive.find(k=>G.owner.includes(k)); if(seller==null){ await message('🤝','還沒有人有土地','等有組買到土地再來交易吧！','關閉'); hide(); busy=false; canRoll(true); return; }
+ let land=null, buyer=null, price=0;
+ const draw=()=>{ const lands=G.owner.map((o,i)=>o===seller?i:-1).filter(i=>i>=0); if(!lands.includes(land)){ land=lands[0]; price=landValue(land,G.level[land]); }
+  const buyers=alive.filter(k=>k!==seller); if(!buyers.includes(buyer)) buyer=buyers[0];
+  md.innerHTML=`<div class="big"><div class="e">🤝</div><h2>土地交易所</h2><p>兩組談好價錢後，由老師在這裡完成交易。</p></div>
+   <div class="trow"><label>賣方</label><div class="seg">${alive.filter(k=>G.owner.includes(k)).map(k=>`<button data-s="${k}" class="${k===seller?'on':''}" style="color:${G.teams[k].color}">${esc(G.teams[k].name)}</button>`).join('')}</div></div>
+   <div class="trow"><label>土地</label><div class="seg">${lands.map(i=>`<button data-l="${i}" class="${i===land?'on':''}">${TILES[i].e} ${TILES[i].n}（${LV[G.level[i]].n}）</button>`).join('')}</div></div>
+   <div class="trow"><label>買方</label><div class="seg">${buyers.map(k=>`<button data-b="${k}" class="${k===buyer?'on':''}" style="color:${G.teams[k].color}">${esc(G.teams[k].name)}（$${G.teams[k].money}）</button>`).join('')}</div></div>
+   <div class="trow"><label>成交價</label><input id="tPrice" type="number" min="0" step="10" value="${price}" style="width:140px;font:inherit;font-size:22px;font-weight:900;padding:6px 10px;border:3px solid #c9bc9d;border-radius:10px"><span style="color:#6c5a3f">參考價值 $${landValue(land,G.level[land])}</span></div>`;
+  md.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ seller=+b.dataset.s; land=null; sfx('click'); draw(); });
+  md.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ land=+b.dataset.l; price=landValue(land,G.level[land]); sfx('click'); draw(); });
+  md.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ buyer=+b.dataset.b; sfx('click'); draw(); });
+  $('#tPrice').oninput=e=>{ price=Math.max(0,Math.round(+e.target.value||0)); };
+  const box=document.createElement('div'); box.className='acts'; box.innerHTML=`<button class="ab pri" id="tOk">✅ 完成交易</button><button class="ab" id="tNo">取消</button>`; md.appendChild(box);
+  $('#tOk').onclick=async()=>{ if(G.teams[buyer].money<price){ $('#tPrice').animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300}); sfx('bad'); return; }
+   hide(); const lv=G.level[land]; await transfer(buyer,seller,price); const before=groupOwner(TILES[land].g); G.owner[land]=buyer; G.level[land]=lv; paintTiles(); drawTeams();
+   const p=tilePt(land); burst(p.x,p.y,50,[G.teams[buyer].color,'#fff','#d1b362']); sfx('buy'); floatAt(p.x,p.y-20,'易主！',G.teams[buyer].color);
+   logMsg(`${tname(G.teams[seller])} 以 $${price} 把 ${TILES[land].n} 賣給 ${tname(G.teams[buyer])}`);
+   const g=TILES[land].g; if(groupOwner(g)===buyer&&before!==buyer){ await message('👑',`${esc(G.teams[buyer].name)} 買齊整個${GRP[g].n}！`,'過路費變成 2 倍！','太強了！',G.teams[buyer].color); hide(); }
+   save(); busy=false; canRoll(true); };
+  $('#tNo').onclick=()=>{ hide(); busy=false; canRoll(true); }; };
+ show('',T().color); draw(); }
+const PROD=['番茄','高麗菜','草莓','稻米','茶葉','甘蔗','花生','香蕉','鳳梨','芒果','柑橘','蝴蝶蘭','玫瑰','菊花','聖誕紅'];
+const MKT=[
+ {k:'crash',e:'📉',f:(p,n)=>`${p}價格崩盤：${n}過路費減半`,rent:.5,harv:1},
+ {k:'hot',e:'📈',f:(p,n)=>`${p}熱銷搶手：${n}過路費 ×2`,rent:2,harv:1},
+ {k:'export',e:'🚢',f:(p,n)=>`${p}外銷大好：${n}收成 ×3`,rent:1,harv:3},
+ {k:'surge',e:'🌀',f:(p,n)=>`颱風過後${p}價格飆漲：${n}過路費 ×3`,rent:3,harv:1},
+ {k:'tv',e:'📺',f:(p,n)=>`美食節目大推${p}：${n}過路費 ×2、收成 ×2`,rent:2,harv:2},
+];
+function mktMul(i,type){ const m=G&&G.market; if(!m||m.i!==i) return 1; const M=MKT.find(x=>x.k===m.k); return M?(type==='rent'?M.rent:M.harv):1; }
+async function newMarket(){ const L=TILES.map((d,i)=>d.t==='land'?i:-1).filter(i=>i>=0); const i=L[Math.floor(Math.random()*L.length)], M=MKT[Math.floor(Math.random()*MKT.length)];
+ G.market={i,k:M.k,e:M.e,text:M.f(PROD[L.indexOf(i)],TILES[i].n)}; paintTiles(); drawTeams(); sfx('chance');
+ show(`<div class="big"><div class="e news">📰</div><h2>第 ${G.round} 回合・今日行情</h2><p class="nw">${M.e} ${G.market.text}</p><p style="font-size:.8em;color:#6c5a3f">效果維持到下一回合公布新行情為止</p></div>`);
+ const p=tilePt(i); burst(p.x,p.y,40,['#d1b362','#fff','#ce9257'],7); tileEl(i).animate([{transform:'translateY(0)'},{transform:'translateY(-24px)'},{transform:'translateY(0)'}],{duration:500,iterations:2});
+ await buttons([{t:'知道了！',cls:'pri',v:1}]); hide(); logMsg(`📰 今日行情：${G.market.text}`); }
+async function festival(){ G.fest=true; document.body.classList.add('fest'); sfx('fan'); confetti(220);
+ show(`<div class="big"><div class="e">🎉</div><h2>最後一回合：豐收祭！</h2><p>所有<b>過路費</b>和<b>作物收成</b>全部翻倍！<br>落後的組還有機會大逆轉！</p></div>`);
+ await buttons([{t:'衝啊！',cls:'pri',v:1}]); hide(); drawTeams(); logMsg('🎉 豐收祭開始：過路費與收成翻倍'); }
+const LUCK=[
+ {e:'💰',t:'土地公賜財',d:'獲得 $300！',f:k=>money(k,300)},
+ {e:'🎁',t:'土地公送道具',d:'隨機獲得一個道具！',f:async k=>{ const ks=Object.keys(ITEMS), x=ks[Math.floor(Math.random()*ks.length)]; G.teams[k].items[x]=(G.teams[k].items[x]||0)+1; drawTeams(); const p=teamPt(k); floatAt(p.x,p.y-20,`${ITEMS[x].e} ${ITEMS[x].n} +1`,'#894054'); sfx('buy'); await sleep(700); }},
+ {e:'✂️',t:'土地公給提示',d:'刪去卡 +1 張！',f:async k=>{ G.teams[k].help++; drawTeams(); const p=teamPt(k); floatAt(p.x,p.y-20,'✂️ 刪去卡 +1','#894054'); sfx('buy'); await sleep(700); }},
+ {e:'🏗️',t:'土地公保佑建設',d:'最便宜的一塊地免費升一級；沒有地就領 $200。',f:async k=>{ const L=G.owner.map((o,i)=>o===k&&G.level[i]<3?i:-1).filter(i=>i>=0).sort((a,b)=>TILES[a].p-TILES[b].p); if(!L.length) return money(k,200); await upgradeAnim(k,L[0]); }},
+];
+async function temple(){ const k=G.turn, t=T(); say(k,'temple');
+ show(`<div class="big"><div class="e">${typeof EI==='function'?EI('img:tile_temple'):'🛕'}</div><h2>土地公廟祈福</h2><p>誠心擲筊：<b>聖筊</b>（一平一凸）就能得到土地公的好運！</p><div class="jiao"><span class="jb" id="j1"></span><span class="jb" id="j2"></span></div><p class="jres" id="jres">&nbsp;</p></div>`,t.color);
+ await buttons([{t:'🙏 擲筊',cls:'pri',v:1}]); md.querySelector('.acts')?.remove();
+ const a=Math.random()<.5, b=Math.random()<.5; sfx('dice');
+ [['#j1',a],['#j2',b]].forEach(([id,up],j)=>{ const e=$(id); e.className='jb'; e.animate([{transform:'translateY(0) rotateX(0)'},{transform:`translateY(-140px) rotateX(${720+j*180}deg) rotateZ(${j?-40:40}deg)`,offset:.5},{transform:`translateY(0) rotateX(${1440+(up?0:180)}deg)`}],{duration:1100,easing:'ease-in-out'}); });
+ await sleep(1100); $('#j1').classList.add(a?'flat':'round'); $('#j2').classList.add(b?'flat':'round'); sfx('land');
+ const res=a!==b?'sheng':(a?'xiao':'yin'), jr=$('#jres');
+ if(res==='sheng'){ const c=LUCK[Math.floor(Math.random()*LUCK.length)]; jr.innerHTML=`<b style="color:#a5504c;font-size:1.3em">🎊 聖筊！</b>土地公答應了！<br>${c.e} <b>${c.t}</b>：${c.d}`; sfx('ok'); const r=rect(jr); burst(r.x,r.y,60,['#d1b362','#dc8a83','#fff'],9);
+  await buttons([{t:'謝謝土地公！',cls:'pri',v:1}]); hide(); logMsg(`${tname(t)} 擲出聖筊：${c.t}`); await c.f(k); }
+ else { jr.innerHTML=res==='xiao'?'<b style="color:#b5693e;font-size:1.3em">😄 笑筊</b>　土地公笑一笑，這次沒有獎勵。':'<b style="color:#505352;font-size:1.3em">😶 陰筊</b>　土地公不同意，這次沒有獎勵。'; sfx('bad');
+  await buttons([{t:'下次再來',v:1}]); hide(); logMsg(`${tname(t)} 擲出${res==='xiao'?'笑筊':'陰筊'}，沒有獎勵`); }
+}
+const LINES={buy:['買到了！讚啦～','這塊地我包了！','以後收租金囉～'],pay:['蝦米！又要付錢喔！','哀～荷包失血了','好啦好啦，給你啦'],fine:['蝦米！又罰錢喔！','夭壽喔～','我的錢啊～'],reward:['哇～豐收啦！','賺到了！','今天手氣真好！'],typhoon:['颱風來了快跑！','我的斗笠飛走了～'],up:['蓋起來了！','越來越氣派囉～'],rent:['收租金囉～','謝謝光臨～'],bid:['標到了！讚啦～','這塊地歸我了！'],sold:['賣掉了，現金入袋！','謝謝惠顧～'],temple:['土地公保佑～','拜託拜託～'],combo:['手感正熱！','停不下來啦！'],dbl:['哇！同點耶！','今天運氣爆棚！','發財啦～']};
+function say(k,key){ if(k==null||k<0) return; const arr=LINES[key]||[key], txt=arr[Math.floor(Math.random()*arr.length)], ps=B3&&B3.pawnScreen(k); if(!ps||!G.teams[k]) return;
+ document.getElementById('say'+k)?.remove(); const b=document.createElement('div'); b.className='say'; b.id='say'+k; b.textContent=txt; b.style.left=ps.x+'px'; b.style.top=ps.y+'px'; b.style.setProperty('--c',G.teams[k].color); document.body.appendChild(b);
+ b.animate([{transform:'translate(-50%,-100%) scale(.3)',opacity:0},{transform:'translate(-50%,-100%) scale(1.1)',opacity:1,offset:.1},{transform:'translate(-50%,-100%) scale(1)',opacity:1,offset:.18},{transform:'translate(-50%,-100%) scale(1)',opacity:1,offset:.85},{transform:'translate(-50%,-115%) scale(.9)',opacity:0}],{duration:2400}).onfinish=()=>b.remove(); }
+let rankPrev={};
+function drawRank(){ const el=$('#rank'); if(!el||!G) return; const R=G.teams.map((t,k)=>({t,k,a:t.out?-1e9:assets(k)})).sort((x,y)=>y.a-x.a);
+ const old={}; el.querySelectorAll('.rk').forEach(e=>old[e.dataset.k]=e.getBoundingClientRect().top);
+ el.innerHTML='<div class="rkh">🏆 即時排行</div>'+R.map((r,j)=>`<div class="rk${r.t.out?' out':''}" data-k="${r.k}" style="--c:${r.t.color}"><b class="rn">${j+1}</b><span class="rnm">${esc(r.t.name)}</span><span class="ra">${r.t.out?'破產':'$'+r.a}</span><i class="mv"></i></div>`).join('');
+ el.querySelectorAll('.rk').forEach((e,j)=>{ const k=e.dataset.k, pj=rankPrev[k]; if(old[k]!=null){ const dy=old[k]-e.getBoundingClientRect().top; if(dy) e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:500,easing:'ease-out'}); }
+  if(pj!=null&&pj!==j){ const mv=e.querySelector('.mv'); mv.textContent=j<pj?'▲':'▼'; mv.className='mv '+(j<pj?'up':'dn'); e.animate([{background:j<pj?'#d3f9d8':'#f7dfd4'},{background:'transparent'}],{duration:1500}); }
+  rankPrev[k]=j; }); }
+function drawMkt(){ const m=$('#mkt'); if(!m||!G) return; m.innerHTML=(G.market?`📰 ${G.market.e} ${G.market.text}`:'')+(G.fest?'<br><b style="color:#b5693e">🎉 豐收祭：過路費、收成 ×2</b>':''); document.body.classList.toggle('fest',!!G.fest); }
+function markMarket(){}
+async function forcedSale(k){
+ const t=G.teams[k];
+ while(t.money<0&&G.owner.includes(k)){
+  const lands=G.owner.map((o,i)=>o===k?i:-1).filter(i=>i>=0);
+  sfx('bad'); document.getElementById('tm'+k)?.animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'none'}],{duration:300,iterations:2});
+  show(`<div class="big"><div class="e">⚠️</div><h2>${esc(t.name)} 現金不足！</h2><p>現金 <b style="color:#a5504c">$${t.money}</b>，不夠繳清欠款。<br>必須<b>強制拍賣</b>一塊土地，請選擇要拍賣哪一塊：</p></div>`,t.color);
+  const i=await buttons(lands.map(i=>({t:`${TILES[i].e} ${TILES[i].n}（${LV[G.level[i]].n}，價值 $${landValue(i,G.level[i])}）`,cls:'red',v:i})));
+  const start=r10(landValue(i,G.level[i])*.5); logMsg(`${tname(t)} 現金不足，強制拍賣 ${TILES[i].n}`);
+  const sold=await auction(i,k,start,true);
+  if(!sold){ const v=r10(landValue(i,G.level[i])*.5);
+   md.innerHTML=`<div class="big"><div class="e">🏦</div><h2>沒人出價，由農會收購</h2><p>${TILES[i].e}${TILES[i].n} 以價值的一半 <b>$${v}</b> 賣給農會，變回沒人的土地。</p></div>`;
+   await buttons([{t:'好',cls:'pri',v:1}]); hide(); G.owner[i]=null; G.level[i]=0; paintTiles(); const p=tilePt(i); burst(p.x,p.y,30,['#afb2ad','#fff']); await money(k,v,p); logMsg(`${tname(t)} 的 ${TILES[i].n} 由農會以 $${v} 收購`); }
+  drawTeams(); await sleep(300);
+ }
+ if(t.money>=0){ await message('😮‍💨','渡過危機！',`${esc(t.name)} 靠拍賣土地還清欠款，現金剩 $${t.money}。`,'繼續',t.color); hide(); }
+}
+async function checkBust(){
+ for(const [k,t] of G.teams.entries()){ if(!t.out&&t.money<0&&G.owner.includes(k)) await forcedSale(k); }
+ for(const [k,t] of G.teams.entries()){ if(!t.out&&t.money<0){ t.out=true; G.owner.forEach((o,i)=>{ if(o===k){ G.owner[i]=null; G.level[i]=0; } }); sfx('bust'); refresh();
+  await message('💸',`${esc(t.name)} 破產了！`,'土地全部收回，變回沒人的土地。','好可惜…',t.color); hide(); logMsg(`${tname(t)} 破產`); } }
+}
+async function endTurn(){
+ clearHL(); await checkBust();
+ const alive=G.teams.filter(t=>!t.out);
+ if(alive.length<=1){ return finishGame(); }
+ // 下一組
+ let n=G.turn;
+ let newR=false;
+ for(;;){ n=(n+1)%G.teams.length; if(n===0){ G.round++; newR=true; } if(G.maxRound&&G.round>G.maxRound){ G.turn=n; return finishGame(); }
+  const t=G.teams[n]; if(t.out) continue; if(t.skip){ t.skip=0; logMsg(`${tname(t)} 在休耕地休息，跳過這回合`); G.turn=n; refresh(); setMsg(`${esc(t.name)} 休耕中，跳過一次`); await sleep(1300); continue; } break; }
+ G.turn=n; if(newR){ refresh(); if(G.maxRound&&G.round===G.maxRound&&!G.fest) await festival(); await newMarket(); }
+ G.turn=n; busy=false; refresh(); canRoll(true); setMsg('按「擲骰子」開始'); save();
+ const e=document.getElementById('tm'+n); e?.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1.03)'}],{duration:400});
+}
+function assets(k){ let v=G.teams[k].money; G.owner.forEach((o,i)=>{ if(o===k) v+=landValue(i,G.level[i]); }); return v; }
+async function finishGame(){
+ G.over=true; busy=true; canRoll(false); save(); refresh(); bgmStop();
+ const R=G.teams.map((t,k)=>({t,k,a:t.out?-1e9+t.money:assets(k),l:G.owner.filter(o=>o===k).length})).sort((a,b)=>b.a-a.a);
+ const top=R.slice(0,3), order=[1,0,2].filter(i=>top[i]), H={0:240,1:180,2:130};
+ show(`<div class="big"><div class="e"><img class="eimg" src="img/ui_trophy.webp"></div><h2>${esc(R[0].t.name)} 成為園藝大地主！</h2></div>
+  <div class="podium" style="background:url(img/ui_podium.webp) center bottom/contain no-repeat">${order.map(i=>`<div class="pod" style="--c:${top[i].t.color}"><div class="pn">${esc(top[i].t.name)}</div><div class="pa">$${Math.max(0,top[i].a)}</div><div class="bar" data-h="${H[i]}">${i+1}</div></div>`).join('')}</div>
+  <table class="rank"><tr><th>名次</th><th>組別</th><th>現金</th><th>土地</th><th>總資產</th><th>答對率</th></tr>${R.map((r,j)=>`<tr><td>${j+1}</td><td><b style="color:${r.t.color}">${esc(r.t.name)}</b></td><td>$${r.t.money}</td><td>${r.l} 塊</td><td><b>${r.t.out?'破產':'$'+r.a}</b></td><td>${r.t.qn?Math.round(r.t.qo/r.t.qn*100)+'%':'—'}</td></tr>`).join('')}</table>`,R[0].t.color);
+ await sleep(300); md.querySelectorAll('.bar').forEach((b,j)=>b.animate([{height:'0px'},{height:b.dataset.h+'px'}],{duration:900,delay:300+j*250,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'forwards'}));
+ setTimeout(()=>{ sfx('fan'); confetti(240); },1100); setTimeout(()=>confetti(150),3000);
+ await buttons([{t:'看看棋盤',v:1},{t:'⟲ 新遊戲',cls:'pri',v:2}]).then(v=>{ hide(); if(v===2) newGame(); });
+}
+function tileInfo(i){ if(busy||!G) return; const d=TILES[i]; let body=d.d||'';
+ if(d.t==='land'){ const o=G.owner[i]; body=`${GRP[d.g].n}｜地價 $${d.p}<br>`+LV.map((l,k)=>`${l.e} ${l.n}：過路費 $${rent(i,k)}${k?`（升級 $${upCost(i,k)}）`:''}`).join('<br>')+'<br>'+(o==null?'目前沒人擁有':`擁有者：<b style="color:${G.teams[o].color}">${esc(G.teams[o].name)}</b>（${LV[G.level[i]].n}）${groupOwner(d.g)===o?'<br>👑 全區加成：過路費 ×2':''}`)+`${G.boost?'<br>⚡ 加速中：過路費再 ×2':''}<br>題目難度：${'★'.repeat(GDIFF[d.g])}${'☆'.repeat(3-GDIFF[d.g])}　收成：每經過起點 $${HARV[G.level[i]]}`; }
+ message(d.e,d.n,body,'關閉').then(hide); }
+
+/* ---------- 設定 ---------- */
+function seg(id,list,val,cb){ const el=$(id); el.innerHTML=list.map(([v,t])=>`<button data-v="${v}" class="${String(v)===String(val)?'on':''}">${t}</button>`).join(''); el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ sfx('click'); cb(b.dataset.v); drawSetup(); }); }
+function drawSetup(){
+ seg('#sCount',[2,3,4,5,6].map(n=>[n,n+' 組']),cfg.count,v=>cfg.count=+v);
+ cfg.roles=cfg.roles||ROLES.map(r=>r.id);
+ $('#names').innerHTML=cfg.names.slice(0,cfg.count).map((n,k)=>`<div class="nrow"><i style="background:${TCOL[k]}"></i><input maxlength="10" data-k="${k}" value="${esc(n)}"><div class="roles">${ROLES.map(r=>`<button data-k="${k}" data-r="${r.id}" class="${cfg.roles[k]===r.id?'on':''}" title="${r.d}"><img src="img/avatar_${r.id}.webp" style="width:44px;height:44px;border-radius:50%;object-fit:cover"><small>${r.n}</small></button>`).join('')}</div><div class="rdesc">${roleOf({role:cfg.roles[k]}).e} ${roleOf({role:cfg.roles[k]}).n}：${roleOf({role:cfg.roles[k]}).d}</div></div>`).join('');
+ $('#names').querySelectorAll('.roles button').forEach(b=>b.onclick=()=>{ sfx('click'); cfg.roles[+b.dataset.k]=b.dataset.r; saveCfg(); drawSetup(); });
+ $('#names').querySelectorAll('input').forEach(x=>x.oninput=()=>{ cfg.names[+x.dataset.k]=x.value; saveCfg(); });
+ seg('#sMoney',[[1000,'$1,000'],[1500,'$1,500（建議）'],[2000,'$2,000'],[2500,'$2,500'],[3000,'$3,000'],[5000,'$5,000']],cfg.money,v=>cfg.money=+v);
+ const mi=$('#iMoney'); if(document.activeElement!==mi) mi.value=cfg.money; mi.oninput=()=>{ const v=Math.round(+mi.value); if(v>=100&&v<=99999){ cfg.money=v; saveCfg(); $('#sMoney').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v)); } };
+ seg('#sRound',[[6,'6 回合'],[10,'10 回合'],[15,'15 回合'],[0,'不限（破產為止）']],cfg.rounds,v=>cfg.rounds=+v);
+ seg('#sTime',[[0,'不限時'],[20,'20 秒'],[30,'30 秒'],[60,'60 秒']],cfg.time,v=>cfg.time=+v);
+ const cnt=c=>BANK.filter(q=>q.ch===c).length;
+ const el=$('#sCh'); el.innerHTML=`<button data-v="all" class="${cfg.chs.length===13?'on':''}">全部 1～13 章（${BANK.length}）</button>`+ALLCH.map(c=>`<button data-v="${c}" class="${cfg.chs.includes(c)?'on':''}">${CHN[c].split(' ')[0]} ${CHN[c].split(' ')[1]}（${cnt(c)}）</button>`).join('');
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ sfx('click'); if(b.dataset.v==='all'){ cfg.chs=cfg.chs.length===13?[1]:ALLCH.slice(); saveCfg(); drawSetup(); return; } const c=+b.dataset.v; if(cfg.chs.length===13){ cfg.chs=[c]; saveCfg(); drawSetup(); return; } if(cfg.chs.includes(c)){ if(cfg.chs.length>1) cfg.chs=cfg.chs.filter(x=>x!==c); } else cfg.chs.push(c); saveCfg(); drawSetup(); });
+ saveCfg();
+}
+function saveCfg(){ localStorage.setItem('mono3d-cfg',JSON.stringify(cfg)); }
+$('#bStart').onclick=()=>{ ac(); sfx('buy');
+ const pool=BANK.map((q,i)=>cfg.chs.includes(q.ch)?i:-1).filter(i=>i>=0);
+ G={teams:cfg.names.slice(0,cfg.count).map((n,k)=>({name:n.trim()||`第${CN[k]}組`,color:TCOL[k],money:Math.max(100,Math.min(99999,Math.round(+cfg.money)||1500)),pos:0,skip:0,out:false,qn:0,qo:0,role:(cfg.roles||[])[k]||ROLES[k%6].id,help:((cfg.roles||[])[k]==='agent')?5:3,items:{shield:0,fert:0,remote:0}})),
+  owner:Array(NT).fill(null),level:Array(NT).fill(0),turn:0,round:1,maxRound:cfg.rounds,time:cfg.time,pool,bags:{},log:[],over:false,dice:1,boost:false};
+ $('#setup').style.display='none'; start(true); };
+function start(intro){
+ document.querySelectorAll('.token').forEach(e=>e.remove()); buildBoard(); fit(); refresh(); busy=false; canRoll(!G.over); setMsg(G.over?'比賽已結束':'按「擲骰子」開始'); save();
+ if(intro){ G.log=[]; logMsg('遊戲開始！各組從起點出發'); introAnim(); bgmStart(); busy=true; canRoll(false); setTimeout(async()=>{ await newMarket(); busy=false; canRoll(true); save(); },3300); }
+}
+let armEnd=0, armNew=0;
+function arm(btn,label,ts,fn){ const b=$(btn); if(Date.now()-ts.v>3000){ ts.v=Date.now(); b.classList.add('warn'); b.textContent='再按一次確認'; setTimeout(()=>{ b.classList.remove('warn'); b.textContent=label; },3000); return; } ts.v=0; b.classList.remove('warn'); b.textContent=label; fn(); }
+const tsE={v:0}, tsN={v:0};
+function syncMods(){ if(!G) return; const d=$('#bDice'), b=$('#bBoost'); d.textContent=(G.dice||1)===2?'🎲🎲 2 顆骰子':'🎲 1 顆骰子'; d.classList.toggle('on',(G.dice||1)===2);
+ b.textContent=G.boost?'⚡ 加速中：過路費 ×2':'⚡ 加速'; b.classList.toggle('boost',!!G.boost); $('#die2').style.display=(G.dice||1)===2?'':'none'; document.body.classList.toggle('boosting',!!G.boost); }
+$('#bDice').onclick=()=>{ if(!G||busy||G.over) return; sfx('click'); G.dice=(G.dice||1)===2?1:2; syncMods(); setDie(1,'#die2'); const e=$('#die2'); if(G.dice===2) e.animate([{transform:'scale(0) rotate(-180deg)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:450}); logMsg(G.dice===2?'改成擲 2 顆骰子（2～12 點）':'改回擲 1 顆骰子'); save(); };
+$('#bBoost').onclick=async()=>{ if(!G||busy||G.over) return; G.boost=!G.boost; syncMods(); paintTiles(); save();
+ if(G.boost){ sfx('up'); confetti(60); logMsg('⚡ 啟動加速：所有過路費翻倍！'); busy=true; await message('⚡','加速模式啟動！','從現在起，<b>所有土地的過路費翻倍</b>！（可以和全區加成疊加）<br>再按一次「⚡ 加速」可以關閉。','衝啊！'); hide(); busy=false; }
+ else { sfx('click'); logMsg('關閉加速，過路費恢復正常'); } };
+$('#bAuc').onclick=()=>{ sfx('click'); sellAuction(); };
+$('#bEnd').onclick=()=>arm('#bEnd','🏁 結算比賽',tsE,()=>{ if(G&&!G.over&&!busy) finishGame(); });
+$('#bNew').onclick=()=>arm('#bNew','⟲ 新遊戲',tsN,newGame);
+function newGame(){ hide(); bgmStop(); localStorage.removeItem(KEY); G=null; document.querySelectorAll('.token').forEach(e=>e.remove()); drawSetup(); $('#setup').style.display=''; }
+addEventListener('resize',fit);
+document.addEventListener('fullscreenchange',()=>setTimeout(fit,150));
+document.addEventListener('pointerdown',()=>{ if(G&&!G.over&&!STUDENT) bgmStart(); },{once:true});
+syncAudioBtns(); fitFx(); drawSetup();
+if(!STUDENT){ const bs=$('#bStart'); bs.disabled=true; bs.textContent='3D 地圖載入中…';
+ import('./lib/board3d.js').then(()=>B3ready).then(async b=>{ await b.init({tiles:TILES,canvas:$('#cv3d'),host:$('#scene'),onTile:i=>tileInfo(i)}); B3=b; bs.disabled=false; bs.textContent='開始遊戲';
+  try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.teams){ G=s; $('#setup').style.display='none'; start(false); } }catch(e){} })
+ .catch(e=>{ console.error(e); bs.textContent='這個裝置無法顯示 3D 地圖'; }); }
+</script>
+<script src="lib/qrcode.js"></script>
+<script src="class.js"></script>
+</body>
+</html>

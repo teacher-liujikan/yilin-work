@@ -1,0 +1,71 @@
+
+/* ===== 3D 版主題：低彩度、紙張感 ===== */
+:root{--ink:#4a3f35;--paper:#f8f2e2;--wood:#a98a62;--wood2:#7d6547;--line:#d9cdb0;--accent:#a85f4c}
+html,body{background:#cfdcd6;font-family:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.qt,.opt,.fb p,.rules{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+#scene{background:linear-gradient(#ece6d6,#cfdcd6);touch-action:none}
+#cv3d{width:100%;height:100%;display:block;touch-action:none}
+.hud{background:#f8f2e2ee;border-color:#fffaf0}
+.hud .r1,.hud .r3{color:#6a5d50}
+#bar{background:linear-gradient(180deg,#b7a685,#8f7d62);border-top-color:#d9cdb0}
+#setup{background:radial-gradient(circle at 30% 20%,#d5dcc0,#a9b78f 60%,#8a9a78)}
+#yl-sign{color:#fffaf0}
+.zm button{border-color:#fffaf0;background:#f8f2e2e6;color:var(--ink)}
+.ab.pri,.roll,.go{filter:saturate(.9)}
+/* 班級連線 */
+#clsBox{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.cbtn{font-size:18px;font-weight:900;padding:10px 16px;border-radius:14px;border:3px solid var(--line);background:#fffaf0;box-shadow:0 3px 0 #c9bd9f}
+.cbtn.pri{background:var(--accent);color:#fff;border-color:#8a4a3a;box-shadow:0 3px 0 #7a4031}
+.cqr{background:#fff;padding:6px;border-radius:12px;border:3px solid var(--line);line-height:0}
+.cqr svg{width:min(190px,38vw);height:auto;display:block}
+.cinfo{flex:1;min-width:220px;line-height:1.5}
+.ccode{font-size:clamp(30px,5vw,46px);font-weight:900;letter-spacing:.12em;color:var(--accent)}
+.curl{font-size:13px;word-break:break-all;opacity:.8}
+.cteams{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cteams span{padding:3px 10px;border-radius:20px;border:2px solid var(--c);font-weight:900;font-size:14px;opacity:.45}
+.cteams span.on{background:var(--c);color:#fff;opacity:1}
+.cst{font-size:14px;font-weight:700}
+#clsPanel{position:fixed;inset:0;z-index:45;background:#4a3f3588;display:none;align-items:center;justify-content:center;padding:14px}
+#clsPanel.on{display:flex}
+#clsPanel .cp{width:min(640px,100%);max-height:94vh;overflow:auto;background:var(--paper);border:6px solid var(--wood);border-radius:20px;box-shadow:0 10px 0 var(--wood2);padding:18px clamp(14px,3vw,26px)}
+#clsPanel h2{margin:0 0 10px}
+#clsChip{position:fixed;left:12px;bottom:126px;z-index:19;background:#f8f2e2ee;border:3px solid #fffaf0;border-radius:14px;padding:4px 12px;font-weight:900;font-size:15px;display:none;cursor:pointer}
+#clsChip.on{display:block}
+#clsChip i{font-style:normal;display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;color:#fff;font-size:12px;margin-left:3px}
+/* 學生平板 */
+body.stu{overflow:auto;background:#e9e3d2}
+body.stu #scene,body.stu .hud,body.stu #bar,body.stu .tools,body.stu #setup,body.stu #rank,body.stu #msg,body.stu .zm,body.stu #logBox,body.stu #yl-sign,body.stu #clsChip{display:none!important}
+#stu{display:none;min-height:100%;padding:12px clamp(10px,3vw,24px) 40px;max-width:900px;margin:0 auto}
+body.stu #stu{display:block}
+#stu h1{font-size:clamp(24px,5vw,36px);margin:6px 0 2px;text-align:center}
+#stu .sub{text-align:center;opacity:.8;margin-bottom:12px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.pick button{padding:18px 8px;font-size:22px;font-weight:900;border-radius:16px;border:4px solid var(--c);background:#fffaf0;color:var(--c);box-shadow:0 4px 0 #c9bd9f}
+.rolegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.rolegrid button{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;text-align:left;padding:10px;border-radius:16px;border:4px solid var(--line);background:#fffaf0;box-shadow:0 4px 0 #c9bd9f}
+.rolegrid button.on{border-color:var(--c);background:#fff;box-shadow:0 4px 0 var(--c)}
+.rolegrid img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.rolegrid b{font-size:19px;display:block}.rolegrid small{font-size:14px;line-height:1.35;display:block;opacity:.85}
+.sname{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0;flex-wrap:wrap;font-weight:900}
+.sname input{font:inherit;font-size:20px;padding:8px 12px;border:3px solid var(--line);border-radius:12px;width:min(260px,70vw)}
+.scard{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:#fffaf0;border:4px solid var(--c);border-radius:18px;padding:8px 14px 8px 8px}
+.scard img.av{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--c)}
+.scard .nm{font-size:20px;font-weight:900}.scard .st{font-size:14px;opacity:.85}
+.scard .mo{font-size:clamp(24px,5vw,34px);font-weight:900;color:#5f7f58}
+.sturn{margin:12px 0;text-align:center;font-size:clamp(20px,4vw,28px);font-weight:900;padding:10px;border-radius:16px;background:#f8f2e2;border:3px solid var(--line)}
+.sturn.me{background:var(--c);color:#fff;border-color:#fffaf0;animation:rp 1s infinite}
+.smsg{text-align:center;font-weight:900;font-size:18px;min-height:1.4em;margin:6px 0}
+.sroll{display:block;width:100%;padding:26px 10px;font-size:clamp(30px,7vw,48px);font-weight:900;border-radius:24px;border:5px solid #8a4a3a;background:var(--accent);color:#fff;box-shadow:0 8px 0 #7a4031}
+.sroll:active{transform:translateY(5px);box-shadow:0 3px 0 #7a4031}
+.smd{width:100%;max-height:none;margin-top:10px;border-width:5px;padding:14px clamp(10px,3vw,22px)}
+.smd button:disabled{opacity:.55}
+.snote{text-align:center;font-weight:900;margin:8px 0;color:#8a4a3a}
+.srank{margin-top:14px;display:grid;gap:5px}
+.srank div{display:flex;justify-content:space-between;gap:8px;padding:5px 12px;border-radius:12px;background:#fffaf0;border-left:8px solid var(--c);font-weight:900}
+.srank div.me{background:#fff;outline:3px solid var(--c)}
+.sconn{position:fixed;left:0;right:0;top:0;z-index:90;background:#8a4a3a;color:#fff;text-align:center;font-weight:900;padding:6px;display:none}
+.sconn.on{display:block}
+.sfoot{text-align:center;font-size:12px;opacity:.7;margin-top:18px}
+.tools{max-width:calc(100vw - 370px)}.tools .pb{padding:6px 9px;font-size:14px}
+.zm{bottom:128px}.zm button{width:40px;height:40px;font-size:19px}
+@media (max-width:1250px){#rank{top:98px}}
