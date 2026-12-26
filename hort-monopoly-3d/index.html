@@ -400,7 +400,7 @@ body.stu #stu{display:block}
     ② 走到<b>沒人的土地</b>：先答題，答對才能買地；答錯這次失去購買資格。<br>
     ②-1 現金不夠繳罰款或過路費時，必須<b>強制拍賣</b>自己的土地（起標價為價值一半，沒人買就由農會半價收購）；土地賣光還不夠才破產。<br>③ 走到<b>自己的土地</b>：答對可以升級（農地 → 網室 → 溫室 → 觀光農場），<b>觀光農場要連續答對 2 題</b>。<br>
     ③-1 用 2 顆骰子擲出<b>雙骰同點</b>，獎金＝點數 × $100（6＋6 給 $600）。<br>④ 走到<b>別組的土地</b>：也要答題，答對過路費打 <b>7 折</b>，答錯付全額。<br>
-    ⑤ 題目難度：蔬菜區基礎題、農藝與果樹區進階題、花卉區挑戰題。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡。<b>抽到獎勵卡或道具要答對才能領取；抽到罰款卡答錯，罰款加倍</b>。颱風會把你吹到休耕地。<br>⑦-1 每回合公布「📰 今日行情」，某塊地的過路費或收成會漲跌；<b>最後一回合是豐收祭</b>，過路費和收成翻倍。停在<b>🛕 土地公廟</b>可以擲筊，聖筊有好運。連續答對 3 題起有 🔥 連擊獎勵。<br>⑧ 右下角可切換 <b>1 顆／2 顆骰子</b>；按「⚡ 加速」後<b>所有過路費翻倍</b>，讓遊戲更快分出勝負。<br>⑨ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標，價高者得。<br>
+    ⑤ 題目從選定的章節<b>隨機出題</b>，出過的題目不會再出，全部出完才重新開始。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡。<b>抽到獎勵卡或道具要答對才能領取；抽到罰款卡答錯，罰款加倍</b>。颱風會把你吹到休耕地。<br>⑦-1 每回合公布「📰 今日行情」，某塊地的過路費或收成會漲跌；<b>最後一回合是豐收祭</b>，過路費和收成翻倍。停在<b>🛕 土地公廟</b>可以擲筊，聖筊有好運。連續答對 3 題起有 🔥 連擊獎勵。<br>⑧ 右下角可切換 <b>1 顆／2 顆骰子</b>；按「⚡ 加速」後<b>所有過路費翻倍</b>，讓遊戲更快分出勝負。<br>⑨ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標，價高者得。<br>
     ⑩ 回合數到了，或只剩一組沒破產，就結算：<b>總資產＝現金＋土地與建設價值</b>，最高的組獲勝。
   </div>
   <button class="go" id="bStart">開始遊戲</button>
@@ -669,17 +669,18 @@ async function message(e,title,body,btn='繼續',color){ show(`<div class="big">
 
 /* ---------- 出題 ---------- */
 function drawQ(lv){
- let used; try{ used=new Set(JSON.parse(localStorage.getItem('mono3d-used')||'[]')); }catch(e){ used=new Set(); }
- const rnd=a=>a[Math.floor(Math.random()*a.length)];
- const order=[lv,lv===1?2:lv===3?2:1,lv===1?3:lv===3?1:3];
- let pick=null;
- for(const l of order){ const a=G.pool.filter(x=>BANK[x].d===l&&!used.has(x)); if(a.length){ pick=rnd(a); break; } }
- if(pick==null){ G.pool.forEach(x=>used.delete(x)); const a=G.pool.filter(x=>BANK[x].d===lv); pick=rnd(a.length?a:G.pool); } // 這個範圍全部出過了，才重新開始
- used.add(pick); try{ localStorage.setItem('mono3d-used',JSON.stringify([...used])); }catch(e){}
+ // 不分難度：從選定章節隨機出題；出過的題目記在這台裝置，全部出完才重新開始，而且不會馬上重複最近出過的題
+ const UK='mono3d-used'; let used; try{ used=new Set(JSON.parse(localStorage.getItem(UK)||'[]')); }catch(e){ used=new Set(); }
+ G.recent=G.recent||[]; const keep=Math.min(20,Math.floor(G.pool.length/3));
+ let a=G.pool.filter(x=>!used.has(x));
+ if(!a.length){ G.pool.forEach(x=>used.delete(x)); a=G.pool.filter(x=>!G.recent.includes(x)); if(!a.length) a=G.pool.slice(); }
+ const pick=a[Math.floor(Math.random()*a.length)];
+ used.add(pick); G.recent.push(pick); while(G.recent.length>keep) G.recent.shift();
+ try{ localStorage.setItem(UK,JSON.stringify([...used])); }catch(e){}
  return BANK[pick]; }
 function ask(purpose,lv=2){ return new Promise(res=>{
  const t=T(), q=drawQ(lv);
- show(`<span class="purpose">${esc(t.name)}｜${purpose}</span><span class="badge">${esc(q.src)}</span><span class="badge" style="background:#e4eeea;border-color:#74a5c3;color:#3d6583">${CHN[q.ch]?.split(' ')[0]||''}</span><span class="badge" style="background:#fae9e3;border-color:#cf8395;color:#894054">${'★'.repeat(q.d)}${'☆'.repeat(3-q.d)} ${DNAME[q.d]}</span>
+ show(`<span class="purpose">${esc(t.name)}｜${purpose}</span><span class="badge">${esc(q.src)}</span><span class="badge" style="background:#e4eeea;border-color:#74a5c3;color:#3d6583">${CHN[q.ch]?.split(' ')[0]||''}</span>
   <div class="qt">${esc(q.q)}</div><div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}"><b>${'ABCD'[k]}</b><span>${esc(o)}</span></button>`).join('')}</div>
   <div class="helps" id="helps"><span>✂️ 刪去卡剩 <b id="hcnt">${t.help}</b> 張：</span><button class="hb2" id="h50">✂️ 刪去兩個錯誤選項</button></div>
   ${G.time?'<div class="tbar"><i id="tb"></i></div>':''}<div class="fb" id="fb"></div>`,t.color);
@@ -1015,7 +1016,7 @@ async function finishGame(){
  await buttons([{t:'看看棋盤',v:1},{t:'⟲ 新遊戲',cls:'pri',v:2}]).then(v=>{ hide(); if(v===2) newGame(); });
 }
 function tileInfo(i){ if(busy||!G) return; const d=TILES[i]; let body=d.d||'';
- if(d.t==='land'){ const o=G.owner[i]; body=`${GRP[d.g].n}｜地價 $${d.p}<br>`+LV.map((l,k)=>`${l.e} ${l.n}：過路費 $${rent(i,k)}${k?`（升級 $${upCost(i,k)}）`:''}`).join('<br>')+'<br>'+(o==null?'目前沒人擁有':`擁有者：<b style="color:${G.teams[o].color}">${esc(G.teams[o].name)}</b>（${LV[G.level[i]].n}）${groupOwner(d.g)===o?'<br>👑 全區加成：過路費 ×2':''}`)+`${G.boost?'<br>⚡ 加速中：過路費再 ×2':''}<br>題目難度：${'★'.repeat(GDIFF[d.g])}${'☆'.repeat(3-GDIFF[d.g])}　收成：每經過起點 $${HARV[G.level[i]]}`; }
+ if(d.t==='land'){ const o=G.owner[i]; body=`${GRP[d.g].n}｜地價 $${d.p}<br>`+LV.map((l,k)=>`${l.e} ${l.n}：過路費 $${rent(i,k)}${k?`（升級 $${upCost(i,k)}）`:''}`).join('<br>')+'<br>'+(o==null?'目前沒人擁有':`擁有者：<b style="color:${G.teams[o].color}">${esc(G.teams[o].name)}</b>（${LV[G.level[i]].n}）${groupOwner(d.g)===o?'<br>👑 全區加成：過路費 ×2':''}`)+`${G.boost?'<br>⚡ 加速中：過路費再 ×2':''}<br>收成：每經過起點 $${HARV[G.level[i]]}`; }
  message(d.e,d.n,body,'關閉').then(hide); }
 
 /* ---------- 設定 ---------- */

@@ -74,13 +74,14 @@ R("b.style.left=(r.left+r.width/2)+'px'; b.style.top=(r.top-4)+'px';", "b.style.
 # ---------- 出題：跨場記住出過的題，某難度用完先借其他難度 ----------
 a = t.index('function drawQ(lv){'); b = t.index('function ask(purpose', a)
 t = t[:a] + r'''function drawQ(lv){
- let used; try{ used=new Set(JSON.parse(localStorage.getItem('mono3d-used')||'[]')); }catch(e){ used=new Set(); }
- const rnd=a=>a[Math.floor(Math.random()*a.length)];
- const order=[lv,lv===1?2:lv===3?2:1,lv===1?3:lv===3?1:3];
- let pick=null;
- for(const l of order){ const a=G.pool.filter(x=>BANK[x].d===l&&!used.has(x)); if(a.length){ pick=rnd(a); break; } }
- if(pick==null){ G.pool.forEach(x=>used.delete(x)); const a=G.pool.filter(x=>BANK[x].d===lv); pick=rnd(a.length?a:G.pool); } // 這個範圍全部出過了，才重新開始
- used.add(pick); try{ localStorage.setItem('mono3d-used',JSON.stringify([...used])); }catch(e){}
+ // 不分難度：從選定章節隨機出題；出過的題目記在這台裝置，全部出完才重新開始，而且不會馬上重複最近出過的題
+ const UK='mono3d-used'; let used; try{ used=new Set(JSON.parse(localStorage.getItem(UK)||'[]')); }catch(e){ used=new Set(); }
+ G.recent=G.recent||[]; const keep=Math.min(20,Math.floor(G.pool.length/3));
+ let a=G.pool.filter(x=>!used.has(x));
+ if(!a.length){ G.pool.forEach(x=>used.delete(x)); a=G.pool.filter(x=>!G.recent.includes(x)); if(!a.length) a=G.pool.slice(); }
+ const pick=a[Math.floor(Math.random()*a.length)];
+ used.add(pick); G.recent.push(pick); while(G.recent.length>keep) G.recent.shift();
+ try{ localStorage.setItem(UK,JSON.stringify([...used])); }catch(e){}
  return BANK[pick]; }
 ''' + t[b:]
 
