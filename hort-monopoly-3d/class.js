@@ -56,7 +56,7 @@ if(!STUDENT){
   s.tm=G.teams.map((t,k)=>({n:t.name,c:t.color,r:t.role,m:t.money,l:G.owner.filter(o=>o===k).length,a:t.out?0:assets(k),o:t.out?1:0,h:t.help,s:t.skip?1:0,i:[t.items.shield||0,t.items.fert||0,t.items.remote||0]}));
   s.turn=G.turn; s.round=G.round; s.max=G.maxRound; s.msg=$('#msg').innerHTML.slice(0,300); s.roll=!$('#bRoll').disabled&&!busy&&!G.over;
   if(ov.classList.contains('on')){ const sig=btnsOf(md).map(b=>b.textContent+'|'+b.className+'|'+b.disabled).join('~')+'#'+md.textContent.slice(0,40);
-   if(sig!==N.sig){ N.sig=sig; N.pid++; } s.pid=N.pid; s.own=N.own; s.md=md.innerHTML; }
+   if(sig!==N.sig){ N.sig=sig; N.pid++; } s.pid=N.pid; s.own=N.own; s.md=md.innerHTML.replace(/<div class="chint[^"]*"[^>]*>[\s\S]*?<\/div>/,''); }
   else N.sig='';
   return s; }
  function push(now){ if(!N.open) return; clearTimeout(N.timer); N.timer=setTimeout(()=>{ if(!N.open) return; let st=state(), j=JSON.stringify(st);
@@ -74,7 +74,35 @@ if(!STUDENT){
  // 對話框屬於哪一組：show() 帶的顏色就是那一組的顏色，沒帶就是目前輪到的組
  const _show=show; show=function(html,color){ const k=color&&G?G.teams.findIndex(t=>t.color===color):-1; N.own=k>=0?k:(G?G.turn:0); return _show.apply(this,arguments); };
  const _ds=drawSetup; drawSetup=function(){ _ds.apply(this,arguments); drawCls(); N.last=''; push(); };
- const mo=new MutationObserver(()=>push());
+
+ // 黑板上標示：哪些按鈕只能老師按（👩‍🏫）、哪些學生平板可以按（📱），視窗底部再寫現在在等誰
+ const cst=document.createElement('style'); cst.textContent=`
+#md .ab.cT,#md .ab.cS,#md .hb2.cS,#md .bd button.cS{position:relative}
+#md .ab.cT::after,#md .ab.cS::after,#md .hb2.cS::after{position:absolute;top:-11px;left:-8px;font-size:12px;line-height:1;padding:3px 6px;border-radius:999px;font-weight:900;box-shadow:0 2px 0 #0002;pointer-events:none;white-space:nowrap}
+#md .ab.cT::after{content:'👩‍🏫 老師';background:#fff3bf;color:#7a5200;border:2px solid #f0c040}
+#md .ab.cS::after,#md .hb2.cS::after{content:'📱 平板';background:#e6fcf5;color:#0b7a55;border:2px solid #63d3a6}
+#md .chint{margin:12px -4px -4px;padding:7px 12px;border-radius:12px;text-align:center;font-weight:900;font-size:clamp(14px,1.6vw,18px);background:#fff3bf;color:#7a5200;border:2px dashed #f0c040}
+#md .chint.s{background:#e6fcf5;color:#0b5e43;border-color:var(--hc,#63d3a6)}
+#md .chint b{color:var(--hc,#0b5e43)}
+.smd .chint,.smd .ab.cT::after,.smd .ab.cS::after,.smd .hb2.cS::after,.smd .bd button.cS::after{display:none}`; document.head.appendChild(cst);
+ function tagBtns(){ const live=N.on&&inGame()&&ov.classList.contains('on');
+  let h=md.querySelector(':scope > .chint');
+  if(!live){ if(h) h.remove(); md.querySelectorAll('.cT,.cS').forEach(b=>b.classList.remove('cT','cS')); return; }
+  let stu=0, tea=0, bid=0;
+  btnsOf(md).forEach(b=>{ const s=!N.lock&&(!!b.closest('.bd')||stuBtn(b)); const want=s?'cS':'cT', other=s?'cT':'cS';
+   if(!b.classList.contains(want)) b.classList.add(want); if(b.classList.contains(other)) b.classList.remove(other);
+   if(b.disabled) return; if(b.closest('.bd')) bid++; else if(s) stu++; else tea++; });
+  const t=G.teams[N.own]||G.teams[G.turn]; let html='', cls='', col='';
+  if(N.lock&&(stu+tea+bid)) html='👩‍🏫 學生平板目前只能看，由老師操作';
+  else if(bid){ html='📱 各組在自己的平板上出價　｜　👩‍🏫 老師按「落槌成交」'; cls='s'; }
+  else if(stu&&t){ html=`📱 請 <b>${esc(t.name)}</b> 在平板上操作`+(tea?'　｜　👩‍🏫 標「老師」的按鈕由老師按':''); cls='s'; col=t.color; }
+  else if(tea) html='👩‍🏫 由老師按下一步';
+  if(!html){ if(h) h.remove(); return; }
+  if(!h){ h=document.createElement('div'); md.appendChild(h); } else if(md.lastElementChild!==h) md.appendChild(h);
+  const c='chint'+(cls?' '+cls:''); if(h.className!==c) h.className=c;
+  if(h.innerHTML!==html) h.innerHTML=html;
+  if((h.style.getPropertyValue('--hc')||'')!==col) h.style.setProperty('--hc',col); }
+ let tagging=false; const mo=new MutationObserver(()=>{ if(!tagging){ tagging=true; try{ tagBtns(); }catch(e){} tagging=false; } push(); });
  mo.observe(md,{childList:true,subtree:true,attributes:true,attributeFilter:['class','disabled'],characterData:true});
  mo.observe(ov,{attributes:true,attributeFilter:['class']});
  mo.observe($('#msg'),{childList:true,characterData:true,subtree:true});
@@ -92,7 +120,7 @@ if(!STUDENT){
    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="cbtn" data-c="lock">${N.lock?'🔒 學生平板：只能看（老師代點）':'🔓 學生平板：可以操作'}</button><button class="cbtn" data-c="close">結束班級</button></div></div>`; }
  const panel=document.createElement('div'); panel.id='clsPanel'; document.body.appendChild(panel);
  const chip=document.createElement('div'); chip.id='clsChip'; document.body.appendChild(chip);
- function drawCls(){ const h=clsHtml(); const box=$('#clsBox'); if(box) box.innerHTML=h;
+ function drawCls(){ try{ tagBtns(); }catch(e){} const h=clsHtml(); const box=$('#clsBox'); if(box) box.innerHTML=h;
   panel.innerHTML=`<div class="cp"><h2>📱 班級連線</h2><div id="clsBox2" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">${h}</div><div style="text-align:right;margin-top:12px"><button class="cbtn pri" data-c="hide">關閉</button></div></div>`;
   chip.classList.toggle('on',N.on&&inGame()); chip.innerHTML=N.on?`📱 ${N.room}${N.teams.map(n=>`<i style="background:${TCOL[n-1]||'#888'}">${n}</i>`).join('')}${N.open?'':' 🟠'}`:''; }
  document.addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b) return; const c=b.dataset.c;
