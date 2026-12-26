@@ -11,13 +11,23 @@ const PAGE=location.origin+location.pathname.replace(/index\.html$/,'');
 const TEACHER_ONLY=new Set(['aDone','aCancel','sGo','sNo','tOk','tNo']);
 const btnsOf=root=>[...root.querySelectorAll('button')];
 // 哪一組可以按這個按鈕：拍賣出價看按鈕是哪一組的；老師專用的按鈕學生不能按；其餘由「這個對話框屬於哪一組」決定
-// 學生平板（輪到的那一組）只能按：答題選項、刪去卡、購買／升級（和同一個對話框的「先不要」），另外有擲骰子鈕；
-// 抽卡、擲筊、拍賣、道具等其他按鈕一律由老師在黑板上操作
+// 學生平板可以按的按鈕（這一組自己要做的決定）：
+//   輪到的那一組：擲骰子（另外的鈕）、答題選項、刪去卡、購買／升級（和同一個視窗的「先不要」）、
+//                 抽卡視窗的按鈕（「好！」「答題領取道具 →」）、土地公廟「🙏 擲筊」、遙控骰子選點數
+//   每一組：拍賣時自己那一列的出價鈕
+// 其他（知道了、繼續、領取結果、事件說明、落槌成交、強制拍賣選地…）都由老師在黑板上按，控制全班節奏
 const BUY_RE=/^(💰 購買|🔨 升級為)/;
 function isBuy(b){ const tx=b.textContent.trim(); if(BUY_RE.test(tx)) return true;
  if(tx==='先不要'){ const p=b.parentElement; return !!p&&[...p.querySelectorAll('button')].some(x=>BUY_RE.test(x.textContent.trim())); } return false; }
-function allowed(b,tk,own,over,lock){ if(lock||over||b.disabled||b.closest('.bd')) return false;
- if(!(b.classList.contains('opt')||b.id==='h50'||isBuy(b))) return false; return tk===own; }
+function stuBtn(b){ if(b.classList.contains('opt')||b.id==='h50'||isBuy(b)) return true;
+ const box=b.closest('.md')||b.closest('#md')||document;
+ if(box.querySelector('.card3d')) return true;                 // 機會／命運／道具卡
+ if(b.textContent.trim()==='🙏 擲筊') return true;            // 土地公廟
+ const h=box.querySelector('h2'); if(h&&h.textContent.includes('遙控骰子')) return true; // 遙控骰子選點數
+ return false; }
+function allowed(b,tk,own,over,lock){ if(lock||over||b.disabled) return false;
+ if(b.closest('.bd')) return +b.dataset.k===tk;                // 拍賣：只能按自己那一組的出價
+ if(!stuBtn(b)) return false; return tk===own; }
 
 /* ================= 老師端 ================= */
 if(!STUDENT){
