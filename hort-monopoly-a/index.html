@@ -375,7 +375,7 @@ body.stu #stu{display:block}
 <div id="setup"><button class="sfs" id="sFs">⛶ 全螢幕</button><div class="sp">
   <div class="slogo"><img src="img/ui_logo.webp"><span>園藝科大富翁</span></div><!--A-CLS-->
   <div class="row" id="clsRow"><label>班級連線</label><div id="clsBox" style="flex:1"></div></div><!--/A-CLS-->
-  <div class="ds">擲骰子走遍蔬菜、農藝、果樹、花卉四大園區！每走到一塊土地都要先答一題<b>農業概論統測歷屆試題</b>，答對才有資格買地、升級，答對過路費還能打 7 折。</div>
+  <div class="ds">擲骰子走遍蔬菜、農藝、果樹、花卉四大園區！每走到一塊土地都要先答一題<b>農業概論統測歷屆試題</b>，答對才有資格買地、升級，答對過路費還能打 6 折。</div>
   <div class="row"><label>組數</label><div class="seg" id="sCount"></div></div>
   <div class="row" style="align-items:flex-start"><label style="padding-top:8px">組別名稱</label><div class="names" id="names" style="flex:1"></div></div>
   <div class="row"><label>起始籌碼</label><div class="seg" id="sMoney"></div><span style="font-weight:900">自訂 $</span><input id="iMoney" type="number" min="100" max="99999" step="100" style="width:130px;font:inherit;font-size:20px;font-weight:900;padding:6px 10px;border:3px solid #d9c79b;border-radius:10px;color:#2f9e44"></div>
@@ -384,10 +384,10 @@ body.stu #stu{display:block}
   <div class="row"><label>題目範圍</label><div class="seg" id="sCh"></div></div>
   <div class="rules">
     <b>遊戲規則</b><br>
-    ① 輪到的組按「擲骰子」，前進點數格，經過「起點」領 $200。<br>
+    ① 輪到的組按「擲骰子」，前進點數格，經過「起點」領 $300。<br>
     ② 走到<b>沒人的土地</b>：先答題，答對才能買地；答錯這次失去購買資格。<br>
     ②-1 現金不夠繳罰款或過路費時，必須<b>強制拍賣</b>自己的土地（起標價為價值一半，沒人買就由農會半價收購）；土地賣光還不夠才破產。<br>③ 走到<b>自己的土地</b>：答對可以升級（農地 → 網室 → 溫室 → 觀光農場），<b>觀光農場要連續答對 2 題</b>。<br>
-    ③-1 用 2 顆骰子擲出<b>雙骰同點</b>，獎金＝點數 × $100（6＋6 給 $600）。<br>④ 走到<b>別組的土地</b>：也要答題，答對過路費打 <b>7 折</b>，答錯付全額。<br>
+    ③-1 用 2 顆骰子擲出<b>雙骰同點</b>，獎金＝點數 × $100（6＋6 給 $600）。<br>④ 走到<b>別組的土地</b>：也要答題，答對過路費打 <b>6 折</b>，答錯付全額。<br>
     ⑤ 題目從選定的章節<b>隨機出題</b>，出過的題目不會再出，全部出完才重新開始。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡。<b>抽到獎勵卡或道具要答對才能領取；抽到罰款卡答錯，罰款加倍</b>。颱風會把你吹到休耕地。<br>⑦-1 每回合公布「📰 今日行情」，某塊地的過路費或收成會漲跌；<b>最後一回合是豐收祭</b>，過路費和收成翻倍。停在<b>🛕 土地公廟</b>可以擲筊，聖筊有好運。連續答對 3 題起有 🔥 連擊獎勵。<br>⑧ 右下角可切換 <b>1 顆／2 顆骰子</b>；按「⚡ 加速」後<b>所有過路費翻倍</b>，讓遊戲更快分出勝負。<br>⑨ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標，價高者得。<br>
     ⑩ 回合數到了，或只剩一組沒破產，就結算：<b>總資產＝現金＋土地與建設價值</b>，最高的組獲勝。
   </div>
@@ -408,14 +408,14 @@ const CN=['一','二','三','四','五','六'];
 const CHN={1:'第一章 緒論',2:'第二章 農業環境與發展',3:'第三章 作物生產',4:'第四章 土壤肥料',5:'第五章 植物保護',6:'第六章 農藝',7:'第七章 園藝',8:'第八章 林業經營管理',9:'第九章 水產養殖',10:'第十章 畜牧',11:'第十一章 農業加工',12:'第十二章 農業經營管理',13:'第十三章 農民組織與農業推廣'};
 const ALLCH=[1,2,3,4,5,6,7,8,9,10,11,12,13];
 const GRP=[{n:'蔬菜區',c:'#f76707'},{n:'農藝區',c:'#b08900'},{n:'果樹區',c:'#2f9e44'},{n:'花卉區',c:'#d6336c'}];
-const LV=[{n:'農地',e:'🌱',r:.35},{n:'網室',e:'⛺',r:.7,c:.5},{n:'溫室',e:'🏠',r:1.2,c:.6},{n:'觀光農場',e:'🏰',r:2,c:.8}];
+const LV=[{n:'農地',e:'🌱',r:.5},{n:'網室',e:'⛺',r:.9,c:.4},{n:'溫室',e:'🏠',r:1.4,c:.5},{n:'觀光農場',e:'🏰',r:2,c:.6}];
 const TILES=[
- {t:'go',n:'起點',e:'🚩',d:'經過領 $200＋作物收成'},
+ {t:'go',n:'起點',e:'🚩',d:'經過領 $300＋作物收成'},
  {t:'land',g:0,n:'番茄園',e:'🍅',p:300},
  {t:'chance',n:'機會',e:'❓'},
  {t:'land',g:0,n:'甘藍菜園',e:'🥬',p:330},
  {t:'item',n:'道具卡',e:'🎁',d:'抽一張道具'},
- {t:'tax',n:'農藥肥料費',e:'🧪',d:'罰款 $500'},
+ {t:'tax',n:'農藥肥料費',e:'🧪',d:'罰款 $300'},
  {t:'land',g:0,n:'草莓園',e:'🍓',p:360},
  {t:'rest',n:'休耕地',e:'🛌',d:'參觀／停一回'},
  {t:'land',g:1,n:'水稻田',e:'🌾',p:390},
@@ -838,7 +838,7 @@ async function roll(){
 async function move(n){ const k=G.turn, t=T(), e=tokEl(k), dir=n>0?1:-1;
  for(let s=0;s<Math.abs(n);s++){ const a=tilePos(t.pos,k); t.pos=(t.pos+dir+NT)%NT; const b=tilePos(t.pos,k);
   hop(e,a,b,40,260); sfx('step',s); await sleep(270);
-  if(t.pos===0&&dir>0){ logMsg(`${tname(t)} 經過起點，領 $200`); await money(k,200,tilePt(0)); await harvest(k); } }
+  if(t.pos===0&&dir>0){ logMsg(`${tname(t)} 經過起點，領 $300`); await money(k,300,tilePt(0)); await harvest(k); } }
  const tp=tilePt(t.pos); burst(tp.x,tp.y,12,[t.color,'#fff']); sfx('land');
  tileEl(t.pos).classList.add('hl'); await sleep(250); }
 async function doubles(k,v){ const t=G.teams[k], bonus=v*100; sfx('dbl');
@@ -883,19 +883,19 @@ async function landOn(){
    else { await buttons([{t:'這次不能升級',v:1}]); hide(); }
   } else {
    const ow=G.teams[o], gb=groupOwner(d.g)===o, full0=rentEff(i), full=r10(full0*(ow.role==='fruit'?1.2:1));
-   const ok=await ask(`來到 ${esc(ow.name)} 的「${d.n}」：答對過路費打 7 折（全額 $${full}${gb?'，全區加成 ×2':''}${ow.role==='fruit'?'，果農 +20%':''}${G.boost?'，⚡加速 ×2':''}）`,lvQ);
-   const amt=ok?r10(full*.7):full;
-   await buttons([{t:`付給 ${esc(ow.name)} $${amt}${ok?'（7 折）':''}`,cls:ok?'pri':'red',v:1}]); hide();
+   const ok=await ask(`來到 ${esc(ow.name)} 的「${d.n}」：答對過路費打 6 折（全額 $${full}${gb?'，全區加成 ×2':''}${ow.role==='fruit'?'，果農 +20%':''}${G.boost?'，⚡加速 ×2':''}）`,lvQ);
+   const amt=ok?r10(full*.6):full;
+   await buttons([{t:`付給 ${esc(ow.name)} $${amt}${ok?'（6 折）':''}`,cls:ok?'pri':'red',v:1}]); hide();
    await transfer(k,o,amt); logMsg(`${tname(t)} 付給 ${tname(ow)} 過路費 $${amt}${gb?'（全區加成）':''}${G.boost?'（加速）':''}`);
   }
   return;
  }
  if(d.t==='item'){ await drawItem(); return; }
  if(d.t==='temple'){ await temple(); return; }
- if(d.t==='go'){ await message('img:tile_go','回到起點','已經領過 $200，繼續加油！','繼續',t.color); hide(); return; }
+ if(d.t==='go'){ await message('img:tile_go','回到起點','已經領過 $300，繼續加油！','繼續',t.color); hide(); return; }
  if(d.t==='rest'){ await message('img:tile_rest','休耕地參觀','只是路過，順便看看休耕的田。','繼續',t.color); hide(); return; }
  if(d.t==='market'){ await message('img:tile_market','農夫市集','擺攤賣自家農產品，賺進 $150！','收下 $150',t.color); hide(); await money(k,150,tilePt(i)); logMsg(`${tname(t)} 在農夫市集賺 $150`); return; }
- if(d.t==='tax'){ await message('img:tile_tax','農藥肥料費','購買肥料與防治資材，罰款 $500。','付 $500',t.color); hide(); await money(k,-500,tilePt(i)); logMsg(`${tname(t)} 付農藥肥料費 $500`); return; }
+ if(d.t==='tax'){ await message('img:tile_tax','農藥肥料費','購買肥料與防治資材，罰款 $300。','付 $300',t.color); hide(); await money(k,-300,tilePt(i)); logMsg(`${tname(t)} 付農藥肥料費 $300`); return; }
  if(d.t==='typhoon'){ sfx('wind'); const bw=$('#scene'); bw.animate([{transform:'rotate(0)'},{transform:'rotate(1.5deg)'},{transform:'rotate(-1.5deg)'},{transform:'rotate(0)'}],{duration:400,iterations:3});
   if(t.items.shield>0){ t.items.shield--; drawTeams(); await message('img:item_shield','防颱網擋住了！','颱風來襲，但你事先架好防颱網，平安無事。（防颱網用掉 1 個）','太好了！',t.color); hide(); logMsg(`${tname(t)} 用防颱網擋住颱風`); return; }
   say(k,'typhoon'); await message('img:tile_typhoon','颱風來襲！','強風把你吹到休耕地，停留一回合。','被吹走了…',t.color); hide(); await jump(REST); t.skip=1; drawTeams(); logMsg(`${tname(t)} 被颱風吹到休耕地，停一回`); return; }
@@ -906,15 +906,15 @@ const CARDS=[
  {e:'🌾',t:'作物大豐收！',k:'g',d:'今年風調雨順，獲得 $200。',f:k=>money(k,200)},
  {e:'📜',t:'申請到青年農民補助',k:'g',d:'獲得 $150。',f:k=>money(k,150)},
  {e:'🏅',t:'園藝技藝競賽得獎',k:'g',d:'獲得獎金 $300。',f:k=>money(k,300)},
- {e:'💨',t:'強風吹壞網室',k:'b',neg:1,d:'修繕罰款 $500。',f:(k,m)=>money(k,-500*m)},
- {e:'🐌',t:'福壽螺入侵水田',k:'b',neg:1,d:'防治罰款 $500。',f:(k,m)=>money(k,-500*m)},
- {e:'❄️',t:'寒流來襲',k:'b',neg:1,d:'每塊土地付防寒費 $100。',f:(k,m)=>{ const n=G.owner.filter(o=>o===k).length; return n?money(k,-100*n*m):message('❄️','還沒有土地','不用付防寒費！'); }},
+ {e:'💨',t:'強風吹壞網室',k:'b',neg:1,d:'修繕罰款 $300。',f:(k,m)=>money(k,-300*m)},
+ {e:'🐌',t:'福壽螺入侵水田',k:'b',neg:1,d:'防治罰款 $300。',f:(k,m)=>money(k,-300*m)},
+ {e:'❄️',t:'寒流來襲',k:'b',neg:1,d:'每塊土地付防寒費 $80。',f:(k,m)=>{ const n=G.owner.filter(o=>o===k).length; return n?money(k,-80*n*m):message('❄️','還沒有土地','不用付防寒費！'); }},
  {e:'✅',t:'產銷履歷驗證通過',k:'g',d:'每塊土地加收 $40。',f:k=>{ const n=G.owner.filter(o=>o===k).length; return n?money(k,40*n):message('✅','還沒有土地','下次記得買地！'); }},
  {e:'🤝',t:'產銷班共同運銷',k:'g',d:'向每一組各收 $50。',f:async k=>{ for(let j=0;j<G.teams.length;j++) if(j!==k&&!G.teams[j].out) await transfer(j,k,50); }},
  {e:'🍉',t:'請大家吃自己種的西瓜',k:'b',d:'付給每一組各 $100。',f:async (k,m)=>{ for(let j=0;j<G.teams.length;j++) if(j!==k&&!G.teams[j].out) await transfer(k,j,100*m); }},
  {e:'🚜',t:'搭上農用搬運車',k:'m',d:'前進 3 格。',f:async k=>{ await move(3); await landOn(); }},
  {e:'🥾',t:'走錯田埂',k:'m',d:'後退 2 格。',f:async k=>{ await move(-2); await landOn(); }},
- {e:'🚩',t:'回到起點',k:'gm',d:'直接回到起點；答對才能領 $200。',f:async (k,ok)=>{ await jump(0); if(ok) await money(k,200,tilePt(0)); else { const p=tilePt(0); floatAt(p.x,p.y-20,'答錯，沒領到 $200','#c92a2a'); await sleep(800); } }},
+ {e:'🚩',t:'回到起點',k:'gm',d:'直接回到起點；答對才能領 $300。',f:async (k,ok)=>{ await jump(0); if(ok) await money(k,300,tilePt(0)); else { const p=tilePt(0); floatAt(p.x,p.y-20,'答錯，沒領到 $300','#c92a2a'); await sleep(800); } }},
  {e:'🔍',t:'病蟲害檢疫',k:'m',neg:1,d:'到休耕地停一回合。',f:async k=>{ await jump(REST); G.teams[k].skip=1; drawTeams(); }},
  {e:'🛠️',t:'免費升級券',k:'g',d:'你最便宜的一塊地免費升一級；沒有土地就領 $100。',f:async k=>{ const L=G.owner.map((o,i)=>o===k&&G.level[i]<3?i:-1).filter(i=>i>=0).sort((a,b)=>TILES[a].p-TILES[b].p); if(!L.length) return money(k,100); const i=L[0]; G.level[i]++; paintTiles(); const p=tilePt(i); burst(p.x,p.y,50); sfx('up'); floatAt(p.x,p.y-20,`升級 ${LV[G.level[i]].n}`); await sleep(800); }},
 ];
@@ -926,7 +926,7 @@ async function drawCard(kind){
  if(c.neg&&t.role==='doctor'){ await message('img:avatar_doctor','植物醫生出動！','專業診斷與防治，這張負面事件卡對你沒有影響。','讚！',t.color); hide(); logMsg(`${tname(t)} 是植物醫生，不受影響`); return; }
  if(c.k==='g'||c.k==='gm'){ const ok=await ask(`抽到「${c.t}」：答對才能領取獎勵！`,2);
   await buttons([{t:ok?'領取獎勵 🎁':'好可惜，沒有獎勵',cls:ok?'pri':'',v:1}]); hide();
-  if(c.k==='gm'){ await c.f(k,ok); logMsg(`${tname(t)} 回到起點${ok?'，答對領 $200':'，答錯沒領到'}`); return; }
+  if(c.k==='gm'){ await c.f(k,ok); logMsg(`${tname(t)} 回到起點${ok?'，答對領 $300':'，答錯沒領到'}`); return; }
   if(!ok){ logMsg(`${tname(t)} 答錯，沒領到「${c.t}」的獎勵`); return; }
   logMsg(`${tname(t)} 答對，領取「${c.t}」`); await c.f(k); if(ov.classList.contains('on')) hide(); return; }
  if(c.k==='b'){ const ok=await ask(`抽到「${c.t}」：答錯罰款加倍！`,2); const m=ok?1:2;
