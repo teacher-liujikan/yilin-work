@@ -537,7 +537,7 @@ const tname=(t)=>`<b style="color:${t.color}">${esc(t.name)}</b>`;
 const SVGNS='http://www.w3.org/2000/svg';
 const IMG=n=>`img/${n}.webp`;
 const SZ={}; // 素材尺寸（w/h）
-Object.assign(SZ,{"tile_chance": [364, 344], "crop_cabbage": [276, 238], "lv2_greenhouse": [520, 354], "ev_cold": [231, 203], "deco_ricefield": [700, 401], "ui_coin": [379, 387], "item_remote": [420, 410], "crop_sugarcane": [288, 314], "ev_watermelon": [240, 210], "tile_temple": [235, 205], "avatar_fruit": [256, 264], "ev_quarantine": [237, 190], "crop_strawberry": [275, 219], "fx_egret": [92, 110], "crop_peanut": [277, 262], "lv1_nethouse": [520, 371], "tile_base_agr": [400, 297], "tile_go": [370, 384], "item_shield": [420, 382], "deco_pond": [586, 352], "crop_pineapple": [291, 236], "tile_fate": [319, 403], "pawn_farmer": [213, 420], "deco_bamboo": [364, 553], "ui_podium": [503, 311], "tile_rest": [370, 338], "card_back_item": [284, 382], "crop_poinsettia": [276, 237], "ev_snail": [238, 203], "avatar_farmer": [241, 267], "bg_island": [1536, 1024], "avatar_agent": [256, 268], "tile_item": [366, 374], "ev_coop": [238, 205], "pawn_agent": [219, 420], "tile_base_special": [400, 295], "tile_base_flower": [400, 293], "card_back_chance": [283, 383], "ev_backtostart": [230, 212], "deco_banana": [523, 534], "crop_orchid": [255, 276], "ev_harvest": [235, 203], "crop_banana": [294, 331], "pawn_florist": [211, 420], "crop_tomato": [254, 277], "bg_island2": [1536, 1024], "card_back_fate": [271, 379], "ev_tractor": [246, 210], "ev_wind": [250, 200], "ui_trophy": [356, 420], "ev_subsidy": [236, 203], "avatar_breeder": [243, 269], "item_fert": [409, 420], "ui_dice": [329, 345], "pawn_fruit": [215, 420], "ui_logo": [520, 287], "deco_temple": [458, 498], "ev_cert": [239, 200], "ev_wrongpath": [241, 208], "fx_tractor": [260, 160], "crop_rose": [260, 253], "ev_contest": [239, 203], "crop_chrysanthemum": [279, 236], "tile_base_fruit": [400, 296], "fx_boat": [185, 125], "tile_tax": [365, 381], "ev_upgrade": [241, 192], "avatar_florist": [233, 263], "crop_mango": [279, 331], "pawn_breeder": [198, 420], "lv0_farmland": [520, 368], "crop_tea": [280, 218], "avatar_doctor": [256, 263], "deco_sanheyuan": [800, 508], "crop_citrus": [291, 302], "lv3_farm": [520, 352], "ui_gavel": [420, 344], "tile_market": [366, 396], "crop_rice": [269, 264], "pawn_doctor": [193, 420], "tile_base_veg": [400, 296], "tile_typhoon": [353, 420]});
+Object.assign(SZ,{"tile_chance": [364, 344], "crop_cabbage": [276, 238], "lv2_greenhouse": [520, 354], "ev_cold": [231, 203], "deco_ricefield": [700, 401], "ui_coin": [379, 387], "item_remote": [420, 410], "crop_sugarcane": [288, 314], "ev_watermelon": [240, 210], "tile_temple": [235, 205], "avatar_fruit": [256, 264], "ev_quarantine": [237, 190], "crop_strawberry": [275, 219], "fx_egret": [92, 110], "crop_peanut": [277, 262], "lv1_nethouse": [520, 371], "tile_base_agr": [400, 297], "tile_go": [370, 384], "item_shield": [420, 382], "deco_pond": [586, 352], "crop_pineapple": [291, 236], "tile_fate": [319, 403], "pawn_farmer": [269, 463], "deco_bamboo": [364, 553], "ui_podium": [503, 311], "tile_rest": [370, 338], "card_back_item": [284, 382], "crop_poinsettia": [276, 237], "ev_snail": [238, 203], "avatar_farmer": [241, 267], "bg_island": [1536, 1024], "avatar_agent": [256, 268], "tile_item": [366, 374], "ev_coop": [238, 205], "pawn_agent": [290, 495], "tile_base_special": [400, 295], "tile_base_flower": [400, 293], "card_back_chance": [283, 383], "ev_backtostart": [230, 212], "deco_banana": [523, 534], "crop_orchid": [255, 276], "ev_harvest": [235, 203], "crop_banana": [294, 331], "pawn_florist": [275, 462], "crop_tomato": [254, 277], "bg_island2": [1536, 1024], "card_back_fate": [271, 379], "ev_tractor": [246, 210], "ev_wind": [250, 200], "ui_trophy": [356, 420], "ev_subsidy": [236, 203], "avatar_breeder": [243, 269], "item_fert": [409, 420], "ui_dice": [329, 345], "pawn_fruit": [263, 472], "ui_logo": [520, 287], "deco_temple": [458, 498], "ev_cert": [239, 200], "ev_wrongpath": [241, 208], "fx_tractor": [260, 160], "crop_rose": [260, 253], "ev_contest": [239, 203], "crop_chrysanthemum": [279, 236], "tile_base_fruit": [400, 296], "fx_boat": [185, 125], "tile_tax": [365, 381], "ev_upgrade": [241, 192], "avatar_florist": [233, 263], "crop_mango": [279, 331], "pawn_breeder": [258, 498], "lv0_farmland": [520, 368], "crop_tea": [280, 218], "avatar_doctor": [256, 263], "deco_sanheyuan": [800, 508], "crop_citrus": [291, 302], "lv3_farm": [520, 352], "ui_gavel": [420, 344], "tile_market": [366, 396], "crop_rice": [269, 264], "pawn_doctor": [232, 490], "tile_base_veg": [400, 296], "tile_typhoon": [353, 420]});
 // 菱形（等角）棋盤：以島嶼圖 1536×1024 為座標
 const CX=772, CY=540, IA=101, IB=53;              // 每走一格：x 方向 IA、y 方向 IB
 const CW=128, CH=86;                               // 素材大小基準
@@ -566,9 +566,13 @@ function avatar(col,n,role){ return `<img src="${IMG('avatar_'+(role||'farmer'))
 const ISL='matrix(1.1595 0.0172 0.0866 1.0269 -173.9 46.5)';   // 島嶼底圖對齊棋盤的變形
 // 島上裝飾：[素材, 底部中心 x, 底部 y, 寬]（依 y 由後往前畫）
 const DECO=[
- ['deco_bamboo',265,322,120],['deco_sanheyuan',430,300,250],['deco_temple',1110,262,135],['deco_bamboo',1240,330,105],
- ['deco_ricefield',505,612,215],['deco_pond',1050,688,190],
- ['deco_banana',205,700,150],['deco_banana',1395,770,135]];
+ // 內圈（棋盤中間，招牌四周）：三合院在左、稻田在後、池塘在右、香蕉在前
+ ['deco_ricefield',778,452,190],['deco_sanheyuan',478,612,245],['deco_pond',1075,680,170],['deco_banana',830,770,92],
+ // 外圈後方（棋盤後面，不擋格子）：土地公廟、竹林
+ ['deco_bamboo',318,336,96],['deco_temple',1110,262,118],['deco_bamboo',1262,352,86],
+ // 外圈前方（島的前緣草地）：香蕉樹
+ ['deco_banana',205,808,118],['deco_banana',1448,750,104]];
+const DK=n=>DECO.find(d=>d[0]===n);
 function sceneFX(){
  // 海浪、閃光放在島的外圍（棋盤菱形放大 1.42 倍的外圈）
  const C=[768,540], ring=[[721,195],[1428,566],[822,884],[115,513]].map(([x,y])=>[C[0]+(x-C[0])*1.42,C[1]+(y-C[1])*1.42]);
@@ -576,7 +580,7 @@ function sceneFX(){
  const W=pts.filter(([x,y])=>x>20&&x<1516&&y>20&&y<1010), SP=W.filter((_,k)=>k%3===1);
  const RIP=[[1018,650],[1062,662],[1035,672]];
  return `<defs><linearGradient id="shimG" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fffbe0" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <clipPath id="riceClip"><polygon points="400,560 505,505 612,560 505,615"/></clipPath>
+  <clipPath id="riceClip">${(()=>{ const [n,x,y,w]=DK('deco_ricefield'), h=w*(SZ[n]||[700,401])[1]/(SZ[n]||[700,401])[0], cy=y-h*.52; return `<polygon points="${x-w*.47},${cy} ${x},${cy-h*.42} ${x+w*.47},${cy} ${x},${cy+h*.42}"/>`; })()}</clipPath>
   <radialGradient id="cloudG"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
  <g class="fx" pointer-events="none">
   ${W.map(([x,y],i)=>`<path class="wv" style="animation-delay:-${(i*0.7)%4}s" d="M${x-20} ${y} q10 -7 20 0 t20 0"/>`).join('')}
@@ -586,9 +590,9 @@ function sceneFX(){
   ${[[0,1],[1,.8],[2,1.1]].map(([i,s])=>`<g class="bird" style="animation-delay:-${i*5}s"><g transform="translate(0 ${160+i*40}) scale(${s})"><path class="wing" d="M-12 0 Q-6 -8 0 0 Q6 -8 12 0" fill="none" stroke="#3d3d3d" stroke-width="3" stroke-linecap="round"/></g></g>`).join('')}
  </g>`; }
 // 動畫中要蓋在裝飾上面的部分（稻浪、水波、蝴蝶、雲）
-function sceneFX2(){ const RIP=[[1018,650],[1062,662],[1035,672]];
+function sceneFX2(){ const [pn,px,py,pw]=DK('deco_pond'), ph=pw*(SZ[pn]||[586,352])[1]/(SZ[pn]||[586,352])[0], RIP=[[px-pw*.12,py-ph*.42],[px+pw*.06,py-ph*.36],[px-pw*.02,py-ph*.28]]; const [rn,rx,ry,rw]=DK('deco_ricefield');
  return `<g class="fx" pointer-events="none">
-  <g clip-path="url(#riceClip)"><rect class="shim" x="330" y="480" width="160" height="200" fill="url(#shimG)"/><rect class="shim s2" x="330" y="480" width="120" height="200" fill="url(#shimG)"/></g>
+  <g clip-path="url(#riceClip)"><rect class="shim" x="${rx-rw*.75}" y="${ry-rw*.7}" width="${rw*.7}" height="${rw*.8}" fill="url(#shimG)"/><rect class="shim s2" x="${rx-rw*.75}" y="${ry-rw*.7}" width="${rw*.5}" height="${rw*.8}" fill="url(#shimG)"/></g>
   ${RIP.map(([x,y],i)=>`<ellipse class="rip" style="animation-delay:-${i*1.1}s;transform-origin:${x}px ${y}px" cx="${x}" cy="${y}" rx="14" ry="5"/>`).join('')}
   ${[['#ff8cc6','M300 640 C340 600 380 660 420 620 S500 600 460 680 S340 700 300 640'],['#ffd43b','M1150 560 C1190 520 1240 560 1210 600 S1120 620 1150 560'],['#fff3bf','M560 330 C600 300 660 340 620 370 S540 380 560 330']].map(([c,p],i)=>`<g><g class="bfly"><ellipse cx="-4" cy="0" rx="6" ry="4" fill="${c}"/><ellipse cx="4" cy="0" rx="6" ry="4" fill="${c}"/><rect x="-1" y="-4" width="2" height="8" fill="#5c3a1e"/></g><animateMotion dur="${14+i*4}s" repeatCount="indefinite" path="${p}"/></g>`).join('')}
   <g class="cloud c1"><ellipse cx="0" cy="0" rx="90" ry="34" fill="url(#cloudG)"/><ellipse cx="50" cy="-14" rx="60" ry="28" fill="url(#cloudG)"/><ellipse cx="-50" cy="-8" rx="55" ry="24" fill="url(#cloudG)"/></g>
@@ -637,7 +641,7 @@ function drawTeams(){
  const t=T(); const w=$('#who'); if(w){ w.innerHTML=G.over?'比賽結束':`輪到 <b style="color:${t.color}">${esc(t.name)}</b>`; }
 }
 function tokEl(k){ let e=document.getElementById('tok'+k); if(!e){ const t=G.teams[k]; e=S('g',{id:'tok'+k,class:'tok'});
-  e.innerHTML=`<ellipse cx="0" cy="2" rx="26" ry="10" fill="#0005"/><ellipse cx="0" cy="0" rx="24" ry="9" fill="none" stroke="${t.color}" stroke-width="5"/><g class="bob">${spr('pawn_'+t.role,0,4,62)}<circle cx="22" cy="-88" r="11" fill="${t.color}" stroke="#fff" stroke-width="3"/><text x="22" y="-83" font-size="13" font-weight="900" fill="#fff" text-anchor="middle">${k+1}</text></g>`;
+  e.innerHTML=`<ellipse cx="0" cy="2" rx="26" ry="10" fill="#0005"/><ellipse cx="0" cy="0" rx="24" ry="9" fill="none" stroke="${t.color}" stroke-width="5"/><g class="bob">${spr('pawn_'+t.role,0,6,60)}<circle cx="22" cy="-88" r="11" fill="${t.color}" stroke="#fff" stroke-width="3"/><text x="22" y="-83" font-size="13" font-weight="900" fill="#fff" text-anchor="middle">${k+1}</text></g>`;
   gTok.appendChild(e); } return e; }
 const OFF=[[-.12,-.2],[.12,.2],[-.12,.2],[.12,-.2],[0,0],[.18,0]];
 function tilePos(i,k){ const [r,c]=rc(i); const p=P(r+OFF[k][0],c+OFF[k][1]); return {x:p.x,y:p.y+CH*.15}; }
