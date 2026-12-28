@@ -3,6 +3,8 @@
 import sys, re, json, colorsys
 src, out = sys.argv[1], sys.argv[2]
 t = open(src, encoding='utf8').read()
+# A 版招牌文字改成「農概大富翁」（2026-12-28），3D 版維持原名
+t = t.replace('<span>農概大富翁</span>', '<span>園藝科大富翁</span>')
 # A 版自己的班級連線（包在 A-CLS 記號裡）先拿掉，3D 版用自己的 class.js
 t = re.sub(r'/\*A-CLS\*/\n.*?/\*/A-CLS\*/\n', '', t, flags=re.S)
 t = re.sub(r'<!--A-CLS--><script>const STUDENT.*?<!--/A-CLS-->\n', '', t, flags=re.S)

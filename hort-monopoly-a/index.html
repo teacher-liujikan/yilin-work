@@ -373,7 +373,7 @@ body.stu #stu{display:block}
 <div id="bar"><div id="teams"></div><div id="dicebox"><div class="dice"><div class="die" id="die"></div><div class="die" id="die2" style="display:none"></div></div><button class="roll" id="bRoll">🎲 擲骰子</button><div class="mods"><button class="mb" id="bDice">🎲 1 顆骰子</button><button class="mb" id="bBoost">⚡ 加速</button></div></div></div>
 <div id="yl-sign">園藝與休閒學程　蔡易霖</div>
 <div id="setup"><button class="sfs" id="sFs">⛶ 全螢幕</button><div class="sp">
-  <div class="slogo"><img src="img/ui_logo.webp"><span>園藝科大富翁</span></div><!--A-CLS-->
+  <div class="slogo"><img src="img/ui_logo.webp"><span>農概大富翁</span></div><!--A-CLS-->
   <div class="row" id="clsRow"><label>班級連線</label><div id="clsBox" style="flex:1"></div></div><!--/A-CLS-->
   <div class="ds">擲骰子走遍蔬菜、農藝、果樹、花卉四大園區！每走到一塊土地都要先答一題<b>農業概論統測歷屆試題</b>，答對才有資格買地、升級，答對過路費還能打 6 折。</div>
   <div class="row"><label>組數</label><div class="seg" id="sCount"></div></div>
@@ -604,7 +604,7 @@ function buildBoard(){
  svgRoot.innerHTML=`<rect x="-400" y="-300" width="2336" height="1624" fill="#a7c6ca"/><defs><filter id="islF"><feGaussianBlur stdDeviation="28"/></filter><mask id="islM" maskContentUnits="userSpaceOnUse"><rect x="60" y="60" width="1416" height="904" fill="#fff" filter="url(#islF)"/></mask></defs><g transform="${ISL}"><image href="${IMG('bg_island2')}" x="0" y="0" width="1536" height="1024" mask="url(#islM)"/></g>`+sceneFX()
   +[...DECO].sort((p,q)=>p[2]-q[2]).map(([n,x,y,w])=>spr(n,x,y,w,'class="dc"')).join('')+sceneFX2();
  // 中央招牌
- svgRoot.insertAdjacentHTML('beforeend',`<g class="logo">${spr('ui_logo',772,628,300)}<text x="772" y="578" font-size="36" font-weight="900" text-anchor="middle" fill="#fff" stroke="#7a4e2a" stroke-width="8" paint-order="stroke">園藝科大富翁</text></g>`);
+ svgRoot.insertAdjacentHTML('beforeend',`<g class="logo">${spr('ui_logo',772,628,300)}<text x="772" y="578" font-size="40" font-weight="900" text-anchor="middle" fill="#fff" stroke="#7a4e2a" stroke-width="8" paint-order="stroke">農概大富翁</text></g>`);
  tileEls.length=0; const gT=S('g'); svgRoot.appendChild(gT); const gL=S('g',{class:'labels'});
  TILES.forEach((d,i)=>{ const [r,c]=rc(i), p=P(r,c);
   const g=S('g',{class:'tl','data-i':i}); g.style.transformOrigin=`${p.x}px ${p.y}px`; g.style.transformBox='view-box';
