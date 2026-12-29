@@ -360,7 +360,7 @@ function flip(i){
       plus(el(G.up[0])); sfx("ok");
       G.score[G.turn]++; G.done.push({fam:a.fam,a:a.n,b:b.n,t:G.turn});
       const sc=$(G.turn==="r"?"sR":"sB"); sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump");
-      say(`✓ 答對了！${a.n}和${b.n}都是 <b>${a.fam}</b>${oldN(a.n)||oldN(b.n)}，${G.nm[G.turn]}加 1 分，再翻一次！`,"ok");
+      say(`✓ 答對了！${a.n}和${b.n}都是 <b>${a.fam}</b>${(()=>{ const x=OLDNOTE[a.n], y=OLDNOTE[b.n]; if(!x&&!y) return ''; if(x===y||!y) return `（${a.n}${x}）`.replace(a.n+x, x); if(!x) return `（${y}）`; return `（${a.n}${x}；${b.n}${y}）`; })()}，${G.nm[G.turn]}加 1 分，再翻一次！`,"ok");
       G.up=[]; upd();
       if(G.done.length===nPairs) setTimeout(end,1700); else G.lock=false;
     },380);
