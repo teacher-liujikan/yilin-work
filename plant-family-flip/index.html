@@ -213,7 +213,7 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom
 <script>
 {
 const $=id=>document.getElementById(id);
-// 科別資料：參考教甄／技藝競賽筆記的「作物科別」，再補常見果樹、花卉。v＝蔬菜 f＝果樹 h＝花卉觀賞 c＝農藝作物
+// 科別資料：參考教甄／技藝競賽筆記的「作物科別」，再補常見果樹、花卉。科別採 APG IV 新分類（2026-12-29 更新）。v＝蔬菜 f＝果樹 h＝花卉觀賞 c＝農藝作物
 const FAM={
  "十字花科":"甘藍v 蘿蔔v 花椰菜v 青花菜v 小白菜v 芥藍v 山葵v 葉牡丹h",
  "菊科":"萵苣v 茼蒿v 牛蒡v 紅鳳菜v 大波斯菊h 萬壽菊h 向日葵h 菊花h 瑪格麗特h",
@@ -223,9 +223,10 @@ const FAM={
  "繖形花科":"胡蘿蔔v 芹菜v 芫荽v 茴香v",
  "禾本科":"水稻c 玉米c 小麥c 甘蔗c 高粱c 竹筍v 茭白筍v",
  "旋花科":"甘藷c 蕹菜v 牽牛花h 蔦蘿h",
- "蔥科":"蔥v 洋蔥v 大蒜v 韭菜v",
- "石蒜科":"水仙h 孤挺花h 文殊蘭h 蜘蛛百合h",
- "百合科":"百合h 鬱金香h 金針菜v 吊蘭h",
+ "石蒜科":"蔥v 洋蔥v 大蒜v 韭菜v 紅蔥頭v 薤v 水仙h 孤挺花h 文殊蘭h 蜘蛛百合h",
+ "百合科":"百合h 鬱金香h",
+ "天門冬科":"蘆筍v 吊蘭h 文竹h 武竹h",
+ "阿福花科":"金針菜v 蘆薈h",
  "薔薇科":"蘋果f 梨f 枇杷f 桃f 梅f 李f 草莓f 玫瑰h",
  "芸香科":"柑橘f 檸檬f 柚子f 金柑f 柳橙f",
  "無患子科":"荔枝f 龍眼f 紅毛丹f",
@@ -249,6 +250,9 @@ const FAM={
  "葡萄科":"葡萄f 地錦h",
  "鳳梨科":"鳳梨f 空氣鳳梨h"
 };
+// 科別依 APG IV 新分類；舊分類註記（作答後顯示）
+const OLDNOTE={"蔥":"舊分類為蔥科／百合科","洋蔥":"舊分類為蔥科／百合科","大蒜":"舊分類為蔥科／百合科","韭菜":"舊分類為蔥科／百合科","紅蔥頭":"舊分類為蔥科／百合科","薤":"舊分類為蔥科／百合科","蘆筍":"舊分類為百合科","吊蘭":"舊分類為百合科","文竹":"舊分類為百合科","武竹":"舊分類為百合科","金針菜":"舊分類為百合科、萱草科","蘆薈":"舊分類為百合科"};
+const oldN=n=>OLDNOTE[n]?`（${OLDNOTE[n]}）`:'';
 const CAT={v:["🥬","蔬菜"],f:["🍎","果樹"],h:["🌸","花卉觀賞"],c:["🌾","農藝作物"]};
 const DATA=Object.entries(FAM).map(([fam,s])=>({fam,plants:s.split(" ").map(x=>({n:x.slice(0,-1),c:x.slice(-1)}))}));
 const RANGES=[["all","全部植物"],["v","蔬菜"],["f","果樹"],["h","花卉觀賞"]];
@@ -356,7 +360,7 @@ function flip(i){
       plus(el(G.up[0])); sfx("ok");
       G.score[G.turn]++; G.done.push({fam:a.fam,a:a.n,b:b.n,t:G.turn});
       const sc=$(G.turn==="r"?"sR":"sB"); sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump");
-      say(`✓ 答對了！${a.n}和${b.n}都是 <b>${a.fam}</b>，${G.nm[G.turn]}加 1 分，再翻一次！`,"ok");
+      say(`✓ 答對了！${a.n}和${b.n}都是 <b>${a.fam}</b>${oldN(a.n)||oldN(b.n)}，${G.nm[G.turn]}加 1 分，再翻一次！`,"ok");
       G.up=[]; upd();
       if(G.done.length===nPairs) setTimeout(end,1700); else G.lock=false;
     },380);

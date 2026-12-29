@@ -205,9 +205,10 @@ const FAM={
  "繖形花科":"胡蘿蔔v 芹菜v 芫荽v 茴香v",
  "禾本科":"水稻c 玉米c 小麥c 甘蔗c 高粱c 竹筍v 茭白筍v",
  "旋花科":"甘藷c 蕹菜v 牽牛花h 蔦蘿h",
- "蔥科":"蔥v 洋蔥v 大蒜v 韭菜v",
- "石蒜科":"水仙h 孤挺花h 文殊蘭h 蜘蛛百合h",
- "百合科":"百合h 鬱金香h 金針菜v 吊蘭h",
+ "石蒜科":"蔥v 洋蔥v 大蒜v 韭菜v 紅蔥頭v 薤v 水仙h 孤挺花h 文殊蘭h 蜘蛛百合h",
+ "百合科":"百合h 鬱金香h",
+ "天門冬科":"蘆筍v 吊蘭h 文竹h 武竹h",
+ "阿福花科":"金針菜v 蘆薈h",
  "薔薇科":"蘋果f 梨f 枇杷f 桃f 梅f 李f 草莓f 玫瑰h",
  "芸香科":"柑橘f 檸檬f 柚子f 金柑f 柳橙f",
  "無患子科":"荔枝f 龍眼f 紅毛丹f",
@@ -248,10 +249,10 @@ function easyQ(){
   const others=shuffle(P.filter(x=>x.fam!==d.fam));
   if(Math.random()<.55){ // 〇〇是哪一科？
     const o=shuffle([d.fam,...others.slice(0,3).map(x=>x.fam)]);
-    return {q:`「${p.n}」是哪一科？`,o,a:o.indexOf(d.fam),tip:`${p.n}是${d.fam}`};
+    return {q:`「${p.n}」是哪一科？`,o,a:o.indexOf(d.fam),tip:`${p.n}是${d.fam}${oldN(p.n)}`};
   } else { // 哪一個是〇〇科？
     const o=shuffle([p.n,...others.slice(0,3).map(x=>pick(x.plants).n)]);
-    return {q:`下列哪一個是「${d.fam}」？`,o,a:o.indexOf(p.n),tip:`${p.n}是${d.fam}`};
+    return {q:`下列哪一個是「${d.fam}」？`,o,a:o.indexOf(p.n),tip:`${p.n}是${d.fam}${oldN(p.n)}`};
   }
 }
 function bossQ(T){ if(!T.bossBag.length) T.bossBag=shuffle(BOSS.map((_,i)=>i)); const b=BOSS[T.bossBag.pop()]; return {q:b.q,o:b.o,a:b.a,tip:`正確答案：${"ABCD"[b.a]}. ${b.o[b.a]}`,boss:true,n:b.n}; }
