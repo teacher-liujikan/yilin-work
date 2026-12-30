@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>園藝科別打地鼠</title>
+<meta name="claude:search" content="園藝作物科別的打地鼠遊戲。上方出題如「打出茄科」，地洞冒出舉作物名牌的地鼠，只點同一科的。有體力條、連擊狂熱、黃金地鼠、炸彈地鼠、最後十秒衝刺、易混作物與錯題加權，結束給稱號並列出錯題。可選單人或雙人對戰、三種難度、3×3 到 5×5 地洞、蔬菜果樹花卉範圍。菜園泥土風格，手機、平板、教室大螢幕都能玩。">
+<style>
+:root{--bg:#f3eedd;--ink:#33291c;--muted:#7a6d58;--card:#fffaf0;--line:#cdbf9f;--grass:#8fae6e;--grass2:#7d9c5e;--pit:#3d2a1c;
+  --wood:#ecd3a0;--wood2:#b98d4f;--mole:#8a6748;--mole2:#6d4f36;--good:#2f7d4f;--bad:#c2452f;--gold:#e9b63a;--deep:#2f4a33;--deepink:#fdf6dc;
+  --f:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1a14;--ink:#f1e8d4;--muted:#b3a68c;--card:#2a251c;--line:#4c4233;--grass:#4f6a3d;--grass2:#435c33;--pit:#140d08;
+  --wood:#e3c890;--wood2:#9b7440;--good:#58b57c;--bad:#e36a52;--deep:#16261a}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:12px 14px 20px}
+[hidden]{display:none!important}
+#yl-sign{text-align:center;color:var(--muted);font-size:14px;padding:6px 0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top h1{flex:1;margin:0;font-size:clamp(22px,5vw,32px);font-weight:900;letter-spacing:.04em;line-height:1.2}
+.top h1 small{display:block;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.12em}
+.tg{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:44px;font-weight:700;font-size:15px;white-space:nowrap}
+.tg[aria-pressed="false"]{opacity:.55;text-decoration:line-through}
+</style>
+<header class="top">
+  <h1><small>園藝作物分類</small>科別打地鼠</h1>
+  <button class="tg" id="sfxBtn" type="button" aria-pressed="true">音效</button>
+  <button class="tg" id="fsBtn" type="button" hidden>全螢幕</button>
+</header>
+
+<style>
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:18px}
+.rules{margin:0;padding-left:1.3em}
+.rules li{margin:2px 0}
+.rules b{color:var(--good)}.rules b.no{color:var(--bad)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pk{flex:1 1 auto;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 14px;min-height:52px;font-weight:800;text-align:center;line-height:1.3}
+.pk small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
+.pk[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:var(--deepink)}
+.pk[aria-pressed="true"] small{color:var(--deepink);opacity:.8}
+.go{display:block;width:100%;border:0;border-radius:18px;background:var(--bad);color:#fff;font-size:24px;font-weight:900;padding:14px;letter-spacing:.2em;box-shadow:0 5px 0 #7d2a1c}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #7d2a1c}
+.best{text-align:center;color:var(--muted);margin:10px 0 0;font-size:15px;min-height:1.6em}
+</style>
+<section id="vSetup">
+  <div class="card">
+    <h2>怎麼玩</h2>
+    <ol class="rules">
+      <li>上方會出題，例如「打出 <b>茄科</b>」。地鼠舉著作物名牌冒出來，<b>只打同一科的</b>。</li>
+      <li>打對加分，連續打對分數加倍；<b>連擊每滿 10 次進入 5 秒狂熱</b>，分數再 ×2。</li>
+      <li><b class="no">打錯扣 5 分、扣體力</b>，牌子會翻出牠真正的科別。打對會回體力，<b class="no">體力歸零就出局</b>。</li>
+      <li>該打的沒打到，牠會<b>賊笑溜走</b>，連擊中斷。打錯或溜走的作物之後會更常出現，直到打對。</li>
+      <li><b style="color:#b07a00">黃金地鼠</b>分數加倍，但也可能不是這一科，打錯扣的也加倍。</li>
+      <li><b class="no">炸彈地鼠</b>（黑色、頭上有 💣）不管牌子寫什麼都不能打，打到體力 −30。</li>
+      <li>每隔十幾秒換一科；<b>最後 10 秒</b>地鼠變多變快。</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>玩法</h2>
+    <div class="pick" id="pickMode"></div>
+    <h2 style="margin-top:14px">作物範圍</h2>
+    <div class="pick" id="pickCat"></div>
+    <h2 style="margin-top:14px">難度</h2>
+    <div class="pick" id="pickLv"></div>
+    <h2 style="margin-top:14px">地洞數量</h2>
+    <div class="pick" id="pickGrid"></div>
+    <h2 style="margin-top:14px">時間</h2>
+    <div class="pick" id="pickDur"></div>
+  </div>
+  <button class="go" id="goBtn" type="button">開始</button>
+  <p class="best" id="bestLine"></p>
+</section>
+
+<style>
+.hud{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.hud div{background:var(--card);border:2px solid var(--line);border-radius:14px;text-align:center;padding:4px 6px;line-height:1.25}
+.hud small{display:block;font-size:12.5px;color:var(--muted);font-weight:700}
+.hud b{font-size:clamp(22px,5.5vw,30px);font-variant-numeric:tabular-nums}
+.hud b.bump{animation:bump .3s}
+@keyframes bump{40%{transform:scale(1.35)}}
+.hp{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:900}
+.hp .ic{font-size:20px;line-height:1;color:#e0321c}
+.hpbar{flex:1;height:20px;border-radius:99px;background:var(--line);overflow:hidden;border:2px solid var(--ink);position:relative}
+.hpbar i{display:block;height:100%;width:100%;background:#3fae5f;transition:width .25s,background .25s;border-radius:99px}
+.hp.mid .hpbar i{background:#e9a920}.hp.low .hpbar i{background:#e0321c}
+.hp.low .ic{animation:beat .5s infinite}
+@keyframes beat{50%{transform:scale(1.3)}}
+.hp b{min-width:2.4em;text-align:right;font-variant-numeric:tabular-nums;font-size:18px}
+.hp.hurt .hpbar{animation:hurt .4s}.hp.heal .hpbar{animation:heal .4s}
+@keyframes hurt{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 5px #e0321c;transform:translateX(-4px)}60%{transform:translateX(4px)}}
+@keyframes heal{0%,100%{box-shadow:none}40%{box-shadow:0 0 0 5px #7be08f}}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;width:100%;background:var(--good);transform-origin:left}
+.bar i.low{background:var(--bad)}
+.target{background:var(--deep);color:var(--deepink);border-radius:18px;padding:8px 14px;text-align:center;line-height:1.25}
+.target small{display:block;font-size:14px;font-weight:700;opacity:.85}
+.target b{font-size:clamp(30px,9vw,52px);font-weight:900;color:var(--gold);letter-spacing:.06em}
+.target.rev{background:var(--bad)}
+.target.rev b{color:#fff}
+.fb{min-height:2.9em;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:clamp(16px,4.2vw,20px);margin:6px 0;line-height:1.3}
+.fb span{display:inline-block;padding:4px 14px;border-radius:14px}
+.fb.ok{color:var(--good)}
+/* 打錯：紅底白字大提示＋整個地洞區搖晃、閃紅框 */
+.fb.no span{background:var(--bad);color:#fff;font-size:1.12em;padding:7px 16px;box-shadow:0 4px 0 #7d2a1c;animation:fbno .45s}
+.fb.no span b{color:#ffe27a;font-size:1.15em}
+@keyframes fbno{0%{transform:scale(.6)}35%{transform:scale(1.12) rotate(-2deg)}55%{transform:scale(1) rotate(2deg)}75%{transform:rotate(-1deg)}100%{transform:none}}
+.boardbox.wrong .board{animation:shake .42s}
+@keyframes shake{15%{transform:translateX(-10px)}30%{transform:translateX(9px)}45%{transform:translateX(-7px)}60%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+.boardbox::after{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 8px var(--bad),inset 0 0 60px 10px rgba(210,50,30,.55);z-index:2}
+.boardbox.wrong::after{animation:redflash .6s}
+@keyframes redflash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.xmark{position:absolute;left:50%;top:27%;z-index:4;pointer-events:none;font-size:46cqw;font-weight:900;line-height:1;color:#e0321c;-webkit-text-stroke:2.5cqw #fff;paint-order:stroke fill;transform:translate(-50%,-50%);animation:xin .9s ease-out forwards}
+@keyframes xin{0%{transform:translate(-50%,-50%) scale(2.2);opacity:0}18%{transform:translate(-50%,-50%) scale(.9);opacity:1}30%{transform:translate(-50%,-50%) scale(1.08)}75%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.boardbox{position:relative;width:min(100%,calc((100dvh - 300px) * .97));min-width:min(100%,300px);margin:0 auto}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(3px,1.2vw,12px);background:var(--grass);border-radius:22px;padding:clamp(8px,2.4vw,20px);
+  background-image:radial-gradient(circle at 20% 30%,var(--grass2) 0 6%,transparent 7%),radial-gradient(circle at 75% 60%,var(--grass2) 0 5%,transparent 6%),radial-gradient(circle at 45% 88%,var(--grass2) 0 4%,transparent 5%)}
+.hole{position:relative;aspect-ratio:1/1.02;border:0;background:none;padding:0;container-type:inline-size;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pit{position:absolute;left:4%;right:4%;bottom:5%;height:30%;background:var(--pit);border-radius:50%;box-shadow:inset 0 6px 0 rgba(0,0,0,.35),0 3px 0 var(--grass2)}
+.clip{position:absolute;left:4%;right:4%;top:0;bottom:8%;overflow:hidden;border-radius:0 0 50% 50%/0 0 30% 30%}
+.mole{position:absolute;left:0;right:0;bottom:0;height:90%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transform:translateY(104%);transition:transform .16s ease-out}
+.hole.up .mole{transform:translateY(0)}
+.mole svg{width:60cqw;height:34cqw;display:block;flex:none;margin-bottom:-7cqw}
+.mole::after{content:"";position:absolute;bottom:0;left:16%;right:16%;height:50%;background:var(--mole);border-radius:30% 30% 0 0;z-index:0}
+.sign{position:relative;z-index:1;width:92cqw;min-height:40cqw;margin-bottom:10cqw;background:var(--wood);border:1.2cqw solid var(--wood2);border-radius:5cqw;color:#33291c;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;box-shadow:0 1.5cqw 0 rgba(0,0,0,.25)}
+.sign b{font-size:22cqw;font-weight:900;white-space:nowrap}
+.sign b.l4{font-size:19cqw}.sign b.l5{font-size:15.5cqw}.sign b.l6{font-size:13.5cqw}
+.sign i{font-style:normal;font-size:9.5cqw;font-weight:700;opacity:.75}
+.hole.ok .sign{background:#cfeecd;border-color:var(--good)}
+.hole.no .sign{background:#f8d2c8;border-color:var(--bad)}
+.hole.ok .mole,.hole.no .mole{animation:bonk .3s .1s}
+@keyframes bonk{30%{transform:translateY(16%) scaleY(.86)}}
+/* 鎚子：握柄尾端當軸心，從右上往地鼠頭上敲 */
+.hammer{position:absolute;left:68cqw;top:-11cqw;width:40cqw;height:60cqw;z-index:4;pointer-events:none;transform-origin:50% 95%;animation:swing .42s ease-in forwards}
+.hammer svg{width:100%;height:100%;display:block;overflow:visible}
+@keyframes swing{0%{transform:rotate(20deg);opacity:1}28%{transform:rotate(-82deg)}42%{transform:rotate(-64deg)}75%{transform:rotate(-64deg);opacity:1}100%{transform:rotate(-64deg);opacity:0}}
+.bang{position:absolute;left:38cqw;top:14cqw;font-size:22cqw;line-height:1;z-index:4;pointer-events:none;animation:bang .32s .1s ease-out both}
+@keyframes bang{0%{transform:scale(.2);opacity:0}40%{transform:scale(1.2);opacity:1}100%{transform:scale(1.5);opacity:0}}
+/* 該打的沒打到：探高一點賊笑、搖頭晃腦再溜走 */
+.mole .es{display:none}
+.hole.smirk .mole .en{display:none}.hole.smirk .mole .es{display:inline}
+.hole.smirk .mole svg{margin-bottom:-1cqw}
+.hole.smirk .mole{animation:tease .7s ease-in-out}
+@keyframes tease{0%,100%{transform:none}20%{transform:rotate(-7deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(5deg)}}
+.hole.smirk .sign{background:#ffe9a8;border-color:#c98a12}
+.heh{position:absolute;left:50%;top:-6cqw;z-index:4;pointer-events:none;white-space:nowrap;background:#fff;color:#33291c;font-weight:900;font-size:15cqw;line-height:1.2;padding:1cqw 5cqw;border-radius:8cqw;border:1cqw solid #33291c;transform:translateX(-50%);animation:heh .8s ease-out forwards}
+@keyframes heh{0%{transform:translateX(-50%) scale(.3);opacity:0}20%{transform:translateX(-50%) scale(1.1);opacity:1}80%{opacity:1}100%{transform:translateX(-50%) translateY(-6cqw);opacity:0}}
+.fb.miss span{background:#f0b429;color:#33291c;box-shadow:0 4px 0 #a87400}
+/* 黃金地鼠 */
+.crown{display:none;font-size:15cqw;line-height:1;margin-bottom:-5cqw;position:relative;z-index:2}
+.hole.gold .crown{display:block}
+.hole.gold .hd{fill:#efbf3a}.hole.gold .er{fill:#c9961e}
+.hole.gold .mole::after{background:#efbf3a}
+.hole.gold:not(.ok):not(.no) .sign{background:linear-gradient(120deg,#ffd84d 0 35%,#fff6c4 48%,#ffd84d 60% 100%);background-size:250% 100%;border-color:#b07a00;animation:shine 1s linear infinite;box-shadow:0 0 4cqw #ffe27a,0 1.5cqw 0 rgba(0,0,0,.25)}
+@keyframes shine{from{background-position:120% 0}to{background-position:-60% 0}}
+/* 被敲到：暈眼、流眼淚、頭上轉星星 */
+.mole .ez{display:none}
+.hole.dizzy .mole .en{display:none}.hole.dizzy .mole .ez{display:inline}
+.tear{transform-box:fill-box;animation:tear .5s linear infinite}
+.tear.t2{animation-delay:-.25s}.tear.t3{animation-delay:-.12s}.tear.t4{animation-delay:-.38s}
+@keyframes tear{0%{transform:translateY(-4px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(9px);opacity:0}}
+.stars{position:absolute;left:50%;top:9cqw;width:0;height:0;z-index:3;pointer-events:none;display:none}
+.hole.dizzy .stars{display:block}
+.stars span{position:absolute;left:-8cqw;top:-8cqw;font-size:16cqw;line-height:1;color:#ffd21f;text-shadow:0 0 1.5cqw rgba(0,0,0,.35);animation:orbit .8s linear infinite}
+.stars span:nth-child(2){animation-delay:-.27s}.stars span:nth-child(3){animation-delay:-.53s}
+@keyframes orbit{0%{transform:translate(-22cqw,0) scale(.65)}25%{transform:translate(0,-5cqw) scale(.85)}50%{transform:translate(22cqw,0) scale(.65)}75%{transform:translate(0,5cqw) scale(1.15)}100%{transform:translate(-22cqw,0) scale(.65)}}
+.pop{position:absolute;left:50%;top:0;transform:translateX(-50%);font-weight:900;font-size:20cqw;pointer-events:none;animation:rise .7s ease-out forwards;text-shadow:0 2px 0 rgba(0,0,0,.25);z-index:3;white-space:nowrap}
+.pop.ok{color:#fff}.pop.no{color:#ffe1d9}
+@keyframes rise{to{transform:translate(-50%,-70%);opacity:0}}
+.over{position:absolute;inset:0;z-index:5;border-radius:22px;background:rgba(30,22,14,.82);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:10px}
+.over small{font-size:clamp(16px,4.4vw,22px);font-weight:700}
+.over b{font-size:clamp(40px,13vw,84px);font-weight:900;color:var(--gold);line-height:1.15}
+.over.rev b{color:#ffb3a3}
+#vGame{display:flex;flex-direction:column}.side{display:contents}
+.quit{display:block;order:9;margin:10px auto 0;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 20px;min-height:44px;font-weight:700;font-size:15px}
+/* ===== 玩家面板、雙人對戰、狂熱、炸彈、最後衝刺 ===== */
+.trow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.trow .tl{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 12px;font-weight:900;white-space:nowrap;line-height:1.5}
+.trow .tl small{font-size:12.5px;color:var(--muted);margin-right:6px}
+.trow .tl b{font-size:24px;font-variant-numeric:tabular-nums}
+.trow .bar{flex:1;margin:0;height:10px}
+#vGame.rush .trow .tl{border-color:var(--bad);color:var(--bad);animation:beat .5s infinite}
+.target{margin-bottom:8px}
+.arena{position:relative;order:5}
+.panels{display:grid;gap:14px;justify-items:center}
+.panel{container-type:inline-size;width:min(100%,calc((100dvh - 390px) * .97));min-width:min(100%,280px)}
+.prow{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}
+.pstat{display:flex;align-items:center;gap:6px}
+.pstat .tag{font-weight:900;border-radius:10px;padding:2px 10px;color:#fff;background:#d9483b}
+.p2 .pstat .tag{background:#2f6fd0}
+.pstat .st{flex:1;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 10px;display:flex;align-items:baseline;justify-content:center;gap:8px;line-height:1.5}
+.st small{font-size:12.5px;color:var(--muted);font-weight:700}
+.st b{font-size:24px;font-variant-numeric:tabular-nums;font-weight:900}
+.st b.bump{animation:bump .3s}
+.prow .hp{margin:0}
+@container (min-width:520px){.prow{flex-direction:row;align-items:center}.pstat{flex:0 0 46%}.prow .hp{flex:1}}
+.panel .fb{font-size:clamp(14px,4.3cqw,24px);min-height:2.9em;margin:4px 0}
+.boardbox{width:100%;min-width:0}
+/* 狂熱時間 */
+.fev{position:absolute;left:50%;top:0;transform:translate(-50%,-30%);z-index:6;background:#ff7a1a;color:#fff;font-weight:900;border-radius:99px;padding:2px 16px 7px;white-space:nowrap;font-size:clamp(14px,4.6cqw,24px);box-shadow:0 3px 0 #a84300;overflow:hidden;pointer-events:none}
+.fev i{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#ffe27a;transform-origin:left}
+.panel.fever .board{background-color:#e8973a;animation:fever .45s infinite alternate}
+@keyframes fever{to{background-color:#f4bd4f;box-shadow:0 0 0 5px #ff7a1a,0 0 30px #ffb347}}
+/* 出局 */
+.ko{position:absolute;inset:0;z-index:5;border-radius:22px;background:rgba(30,22,14,.8);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:15cqw;line-height:1.3}
+.ko small{font-size:5cqw;font-weight:700}
+/* 炸彈地鼠 */
+.hole.bomb .hd{fill:#3b3b46}.hole.bomb .er{fill:#25252d}
+.hole.bomb .mole::after{background:#3b3b46}
+.hole.bomb .crown{display:block;animation:fuse .28s infinite alternate}
+@keyframes fuse{to{transform:scale(1.25) rotate(10deg)}}
+.hole.bomb .sign{background:#2b2b33;color:#fff;border-color:#e0321c}
+.boomfx{position:absolute;left:50%;top:42%;font-size:95cqw;line-height:1;transform:translate(-50%,-50%);z-index:5;pointer-events:none;animation:boom .65s ease-out forwards}
+@keyframes boom{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}55%{transform:translate(-50%,-50%) scale(1.3);opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+/* 最後 10 秒 */
+.rushflag{position:absolute;left:50%;top:38%;z-index:6;transform:translate(-50%,-50%);background:var(--bad);color:#fff;font-weight:900;font-size:clamp(26px,8vw,64px);padding:6px 26px;border-radius:18px;white-space:nowrap;pointer-events:none;box-shadow:0 6px 0 #7d2a1c;animation:rushin 1.5s ease-out forwards}
+@keyframes rushin{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-50%) scale(1.1);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+/* 換題複習（新手） */
+.olist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:94%;margin-top:6px}
+.olist span{background:var(--wood);color:#33291c;font-weight:800;border-radius:10px;padding:2px 10px;font-size:clamp(15px,3.6vw,24px)}
+@media (min-width:800px) and (orientation:landscape){
+  .wrap:has(#vGame:not([hidden])){max-width:1500px}
+  #vGame{display:grid;grid-template-columns:minmax(260px,1fr) auto;gap:20px;align-items:center}
+  .side{display:block}.quit{margin:10px auto 0}
+  .target{padding:18px 14px}.target b{font-size:clamp(44px,6.5vw,96px)}
+  .panel{width:min(62vw,calc((100dvh - 178px) * .97))}
+  /* 雙人：題目橫在上方，左右各一塊地洞 */
+  #vGame.two{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+  #vGame.two .side{display:flex;align-items:center;gap:12px;justify-content:center}
+  #vGame.two .trow{margin:0;flex:0 0 230px}
+  #vGame.two .target{flex:1;margin:0;padding:4px 14px;display:flex;align-items:baseline;justify-content:center;gap:14px}
+  #vGame.two .target b{font-size:clamp(34px,5vw,60px)}
+  #vGame.two .quit{margin:0;order:0}
+  #vGame.two .panels{grid-template-columns:1fr 1fr}
+  #vGame.two .panel{width:min(100%,calc((100dvh - 268px) * .97))}
+  /* 遊戲中收起標題列和頁尾，把高度留給地洞（音效、全螢幕在設定頁切換） */
+  body:has(#vGame:not([hidden])) .top{display:none}
+  body:has(#vGame:not([hidden])) #yl-sign{display:none}
+}
+</style>
+<section id="vGame" hidden>
+  <div class="side">
+    <div class="trow"><span class="tl"><small>剩餘</small><b id="hTime">60</b></span><div class="bar"><i id="hBar"></i></div></div>
+    <div class="target" id="target"><small id="tLabel">打出</small><b id="tFam">茄科</b></div>
+    <button class="quit" id="quitBtn" type="button">結束這一局</button>
+  </div>
+  <div class="arena">
+    <div class="panels" id="panels"></div>
+    <div class="over" id="over" hidden><small id="oSmall"></small><b id="oBig"></b><small id="oHint"></small><div class="olist" id="oList"></div></div>
+  </div>
+</section>
+
+<style>
+.res{text-align:center}
+.res .big{font-size:clamp(54px,16vw,92px);font-weight:900;line-height:1.1;color:var(--good);font-variant-numeric:tabular-nums}
+.res .new{display:inline-block;background:var(--gold);color:#33291c;font-weight:900;border-radius:999px;padding:2px 14px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0}
+.stats div{background:var(--bg);border-radius:12px;padding:6px 4px;line-height:1.3}
+.stats small{display:block;color:var(--muted);font-size:13px}
+.stats b{font-size:22px;font-variant-numeric:tabular-nums}
+.miss{list-style:none;margin:0;padding:0}
+.miss li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.miss li:last-child{border:0}
+.miss b{font-size:19px}
+.miss .fam{font-weight:800;color:var(--good)}
+.miss .why{font-size:14px;color:var(--muted);flex-basis:100%}
+.acts{display:grid;gap:10px}
+.btn2{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px;min-height:52px;font-weight:800;font-size:18px}
+.btn2.main{background:var(--deep);border-color:var(--deep);color:var(--deepink)}
+.win{text-align:center;font-weight:900;font-size:clamp(26px,7vw,44px);margin:0 0 12px;padding:8px;border-radius:18px;background:var(--gold);color:#33291c}
+.ecards{display:grid;gap:12px}
+.ecards .card{margin:0}
+.ecards.two{grid-template-columns:1fr 1fr}
+.ecards.two .res .big{font-size:clamp(40px,11vw,80px)}
+.ecards.two .stats b{font-size:18px}
+.res .tag{display:inline-block;font-weight:900;border-radius:10px;padding:1px 12px;color:#fff;background:#d9483b}
+.res.p2 .tag{background:#2f6fd0}
+.res .ttl{font-size:clamp(20px,5.6vw,32px);font-weight:900;color:#b07a00;line-height:1.3;margin-top:4px}
+.res .ttl small{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.chips span{border:2px solid var(--line);border-radius:99px;padding:0 10px;font-size:14px;font-weight:700}
+.miss .who{font-size:12px;font-weight:900;color:#fff;border-radius:8px;padding:0 6px;background:#d9483b}
+.miss .who.b{background:#2f6fd0}
+#vEnd .ecards{margin-bottom:14px}
+</style>
+<section id="vEnd" hidden>
+  <div id="eWin" class="win" hidden></div>
+  <div id="eCards" class="ecards"></div>
+  <div class="card" id="eMissCard">
+    <h2 id="eMissTitle">要再記一次的作物</h2>
+    <ul class="miss" id="eMiss"></ul>
+  </div>
+  <div class="acts">
+    <button class="btn2 main" id="againBtn" type="button">再玩一次</button>
+    <button class="btn2" id="drillBtn" type="button">只練這次錯的科別</button>
+    <button class="btn2" id="backBtn" type="button">回到設定</button>
+  </div>
+</section>
+
+</div>
+<div id="yl-sign">園藝與休閒學程　蔡易霖</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// 科別資料：沿用 plant-family-flip／hort-link 的 FAM（APG IV 新分類）。改資料時三個網頁要一起改。v＝蔬菜 f＝果樹 h＝花卉觀賞 c＝農藝作物
+const FAM={
+ "十字花科":"甘藍v 蘿蔔v 花椰菜v 青花菜v 小白菜v 芥藍v 山葵v 葉牡丹h",
+ "菊科":"萵苣v 茼蒿v 牛蒡v 紅鳳菜v 大波斯菊h 萬壽菊h 向日葵h 菊花h 瑪格麗特h",
+ "豆科":"豌豆v 菜豆v 毛豆v 豇豆v 豆薯v 落花生c 大豆c",
+ "葫蘆科":"西瓜v 南瓜v 絲瓜v 胡瓜v 苦瓜v 冬瓜v 甜瓜v 扁蒲v",
+ "茄科":"番茄v 茄子v 辣椒v 甜椒v 馬鈴薯v 矮牽牛h",
+ "繖形花科":"胡蘿蔔v 芹菜v 芫荽v 茴香v",
+ "禾本科":"水稻c 玉米c 小麥c 甘蔗c 高粱c 竹筍v 茭白筍v",
+ "旋花科":"甘藷c 蕹菜v 牽牛花h 蔦蘿h",
+ "石蒜科":"蔥v 洋蔥v 大蒜v 韭菜v 紅蔥頭v 薤v 水仙h 孤挺花h 文殊蘭h 蜘蛛百合h",
+ "百合科":"百合h 鬱金香h",
+ "天門冬科":"蘆筍v 吊蘭h 文竹h 武竹h",
+ "阿福花科":"金針菜v 蘆薈h",
+ "薔薇科":"蘋果f 梨f 枇杷f 桃f 梅f 李f 草莓f 玫瑰h",
+ "芸香科":"柑橘f 檸檬f 柚子f 金柑f 柳橙f",
+ "無患子科":"荔枝f 龍眼f 紅毛丹f",
+ "桃金孃科":"蓮霧f 番石榴f 白千層h 尤加利h",
+ "漆樹科":"芒果f 腰果f 開心果f",
+ "蘭科":"蝴蝶蘭h 文心蘭h 石斛蘭h 嘉德麗雅蘭h 拖鞋蘭h",
+ "天南星科":"芋v 黛粉葉h 黃金葛h 白鶴芋h 海芋h 粗肋草h",
+ "大戟科":"聖誕紅h 變葉木h 麒麟花h 木薯c",
+ "莧科":"莧菜v 雞冠花h 千日紅h",
+ "錦葵科":"朱槿h 木槿h 黃秋葵v 棉花c",
+ "桑科":"桑f 無花果f 麵包樹f 榕樹h",
+ "唇形科":"薄荷v 九層塔v 紫蘇v 迷迭香v",
+ "石竹科":"康乃馨h 滿天星h 石竹h",
+ "苦苣苔科":"非洲堇h 大岩桐h",
+ "鳶尾科":"唐菖蒲h 鳶尾h 小蒼蘭h 番紅花h",
+ "山茶科":"茶c 山茶花h 茶梅h",
+ "芭蕉科":"香蕉f 芭蕉f",
+ "藜科":"菠菜v 甜菜v 紅藜c",
+ "薑科":"薑v 薑黃c 月桃h",
+ "杜鵑花科":"杜鵑h 藍莓f",
+ "葡萄科":"葡萄f 地錦h",
+ "鳳梨科":"鳳梨f 空氣鳳梨h"
+};
+const OLDNOTE={"蔥":"舊分類為蔥科／百合科","洋蔥":"舊分類為蔥科／百合科","大蒜":"舊分類為蔥科／百合科","韭菜":"舊分類為蔥科／百合科","紅蔥頭":"舊分類為蔥科／百合科","薤":"舊分類為蔥科／百合科","蘆筍":"舊分類為百合科","吊蘭":"舊分類為百合科","文竹":"舊分類為百合科","武竹":"舊分類為百合科","金針菜":"舊分類為百合科、萱草科","蘆薈":"舊分類為百合科","菠菜":"新分類併入莧科","甜菜":"新分類併入莧科","紅藜":"新分類併入莧科"};
+// 新舊分類會打架的科：出這一科時，另一邊的作物不會冒出來，避免兩種答案都說得通
+const AMBIG={"莧科":["藜科"],"藜科":["莧科"],"百合科":["石蒜科","天門冬科","阿福花科"]};
+const CAT={v:["🥬","蔬菜"],f:["🍎","果樹"],h:["🌸","花卉"],c:["🌾","農藝"]};
+const PLANTS=[];for(const [fam,s] of Object.entries(FAM))for(const x of s.split(" "))PLANTS.push({n:x.slice(0,-1),c:x.slice(-1),fam});
+const FAMOF={};for(const p of PLANTS)FAMOF[p.n]=p.fam;
+// 易混組合：出這一科時，這些「長得像、名字像、用途像」但不同科的作物會比較常冒出來
+const CONFUSE={
+ "茄科":"甘藷 芋 豆薯 黃秋葵 牽牛花 苦瓜 胡瓜",
+ "旋花科":"馬鈴薯 矮牽牛 芋 豆薯 莧菜 菠菜",
+ "十字花科":"萵苣 茼蒿 菠菜 莧菜 芹菜 胡蘿蔔 甜菜 蕹菜 紅鳳菜",
+ "菊科":"小白菜 甘藍 芥藍 菠菜 莧菜 芹菜 康乃馨 石竹 千日紅 雞冠花 葉牡丹 非洲堇",
+ "豆科":"黃秋葵 蘆筍 玉米 馬鈴薯 甘藷 芋 腰果 開心果",
+ "葫蘆科":"茄子 番茄 甜椒 黃秋葵 甘藷 草莓 鳳梨 香蕉 無花果",
+ "繖形花科":"蘿蔔 茼蒿 萵苣 九層塔 薄荷 紫蘇 迷迭香 韭菜 蔥 牛蒡",
+ "唇形科":"芫荽 茴香 芹菜 茼蒿 萵苣 韭菜",
+ "禾本科":"蘆筍 甘藷 薑 芋 韭菜 蔥 文竹 武竹 吊蘭",
+ "石蒜科":"百合 鬱金香 蘆筍 金針菜 薑 鳶尾 唐菖蒲 小蒼蘭 番紅花 蝴蝶蘭 文心蘭",
+ "百合科":"鳶尾 唐菖蒲 小蒼蘭 番紅花 蝴蝶蘭 海芋 薑 月桃 白鶴芋",
+ "天門冬科":"竹筍 茭白筍 百合 蘆薈 金針菜 黃金葛 文心蘭",
+ "阿福花科":"空氣鳳梨 鳳梨 百合 蘆筍 吊蘭 文殊蘭",
+ "薔薇科":"柑橘 檸檬 柳橙 金柑 荔枝 芒果 蓮霧 番石榴 藍莓 葡萄 桑 山茶花 朱槿 康乃馨 無花果",
+ "芸香科":"蘋果 梨 枇杷 桃 李 梅 芒果 荔枝 龍眼 番石榴",
+ "無患子科":"芒果 蓮霧 枇杷 葡萄 番石榴 腰果",
+ "桃金孃科":"荔枝 龍眼 芒果 枇杷 桃 梨 榕樹 月桃",
+ "漆樹科":"荔枝 龍眼 紅毛丹 落花生 大豆 番石榴 蓮霧",
+ "蘭科":"百合 鳶尾 文殊蘭 吊蘭 水仙 孤挺花 小蒼蘭 唐菖蒲 白鶴芋 海芋 蜘蛛百合",
+ "天南星科":"甘藷 馬鈴薯 薑 百合 蝴蝶蘭 吊蘭 變葉木 豆薯 榕樹 文竹",
+ "大戟科":"朱槿 木槿 黛粉葉 粗肋草 甘藷 馬鈴薯 榕樹 玫瑰 棉花",
+ "莧科":"小白菜 萵苣 茼蒿 蕹菜 菊花 萬壽菊 紅鳳菜 康乃馨 紫蘇",
+ "藜科":"小白菜 萵苣 蘿蔔 茼蒿 蕹菜 甘蔗 小麥 紅鳳菜",
+ "錦葵科":"山茶花 茶梅 玫瑰 聖誕紅 杜鵑 茄子 辣椒 絲瓜 牽牛花",
+ "桑科":"桃 梅 蓮霧 番石榴 白千層 尤加利 葡萄 藍莓 香蕉",
+ "石竹科":"菊花 瑪格麗特 玫瑰 千日紅 大波斯菊 石斛蘭 文竹 武竹",
+ "苦苣苔科":"萵苣 茼蒿 矮牽牛 蝴蝶蘭 杜鵑 瑪格麗特 紅鳳菜",
+ "鳶尾科":"百合 鬱金香 水仙 孤挺花 文心蘭 蝴蝶蘭 薑 月桃 海芋",
+ "山茶科":"玫瑰 朱槿 木槿 杜鵑 梅 桑 薄荷",
+ "芭蕉科":"月桃 薑 薑黃 鳳梨 甘蔗 芒果",
+ "薑科":"芋 甘藷 香蕉 芭蕉 蘆筍 百合 鳶尾 竹筍",
+ "杜鵑花科":"山茶花 茶梅 玫瑰 葡萄 草莓 桑 朱槿",
+ "葡萄科":"藍莓 草莓 桑 無花果 黃金葛 牽牛花 蔦蘿",
+ "鳳梨科":"蘆薈 香蕉 芭蕉 吊蘭 蝴蝶蘭 荔枝"
+};
+const RANGES=[["all","全部","蔬果花＋農藝"],["v","蔬菜",""],["f","果樹",""],["h","花卉觀賞",""]];
+const LEVELS=[
+ {k:"0",name:"新手",tip:"5 個大科，換題先複習",up:2500,gap:950,max:2,round:15000,rev:0,bomb:.05},
+ {k:"1",name:"進階",tip:"全部的科，變快",up:1900,gap:720,max:3,round:15000,rev:0,bomb:.08},
+ {k:"2",name:"魔王",tip:"更快，還有反向題",up:1500,gap:560,max:3,round:12000,rev:.5,bomb:.11}
+];
+// 地洞數量：洞越多，同時冒出的地鼠越多、冒得越密
+const GRIDS=[{k:"3",name:"3×3",tip:"9 洞",more:0,gap:1},{k:"4",name:"4×4",tip:"16 洞",more:1,gap:.8},{k:"5",name:"5×5",tip:"25 洞，適合大螢幕",more:2,gap:.66}];
+const MODES=[{k:"1",name:"單人",tip:"自己挑戰最高分"},{k:"2",name:"雙人對戰",tip:"大螢幕左右各一塊，同題比分"}];
+const DURS=[["60","60 秒"],["90","90 秒"],["120","120 秒"]];
+const KEY="hort-whack-115";
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}};
+const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}};
+const saved=load();
+const S={cat:"all",lv:"0",grid:"3",mode:"1",dur:"60",sfx:true,...(saved.set||{})};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({set:S}));
+const keep=()=>{const o=load();o.set=S;save(o);};
+
+/* ---------- 音效 ---------- */
+let AC=null;
+function beep(f,d,type,vol,when){
+  if(!S.sfx)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||"square";o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(vol||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);
+  }catch(e){}
+}
+const sOk=c=>{const b=520+Math.min(c,10)*40;beep(b,.09,"square",.07);beep(b*1.5,.12,"square",.06,.07);};
+const sGold=()=>{beep(1320,.12,"triangle",.09,.14);beep(1760,.2,"triangle",.09,.24);};
+const sNo=()=>{beep(190,.16,"sawtooth",.1);beep(130,.32,"sawtooth",.1,.15);};
+const sBoom=()=>{beep(90,.5,"sawtooth",.16);beep(60,.6,"square",.12,.05);};
+const sHeh=()=>{[520,440,520,440].forEach((f,i)=>beep(f,.07,"square",.05,i*.09));};
+const sRound=()=>{beep(660,.1,"triangle",.1);beep(880,.16,"triangle",.1,.1);};
+const sFever=()=>{[523,659,784,1047,1319].forEach((f,i)=>beep(f,.1,"square",.07,i*.06));};
+const sRush=()=>{[880,880,880].forEach((f,i)=>beep(f,.12,"square",.09,i*.16));};
+const sEnd=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.18,"triangle",.1,i*.13));};
+// 背景節拍：平常慢、最後 10 秒變快變高
+const BEAT=[110,110,165,110,131,131,196,131],BEAT2=[220,277,330,277,247,311,370,311];
+
+/* ---------- 設定畫面 ---------- */
+function picks(box,list,key){
+  box.innerHTML="";
+  for(const it of list){
+    const k=it.k||it[0],name=it.name||it[1],tip=it.tip||it[2]||"";
+    const b=document.createElement("button");b.type="button";b.className="pk";
+    b.setAttribute("aria-pressed",String(S[key]===k));
+    b.innerHTML=name+(tip?`<small>${tip}</small>`:"");
+    b.onclick=()=>{S[key]=k;keep();picks(box,list,key);showBest();};
+    box.appendChild(b);
+  }
+}
+const bestKey=()=>`${S.cat}-${S.lv}-${S.dur}`+(S.grid==="3"?"":`-g${S.grid}`);
+function showBest(){
+  const b=(load().best||{})[bestKey()];
+  $("bestLine").textContent=S.mode==="2"?"雙人對戰不記最高分":(b?`這個組合的最高分：${b} 分`:"");
+}
+function drawSetup(){
+  picks($("pickMode"),MODES,"mode");picks($("pickCat"),RANGES,"cat");picks($("pickLv"),LEVELS,"lv");picks($("pickGrid"),GRIDS,"grid");picks($("pickDur"),DURS,"dur");
+  $("sfxBtn").setAttribute("aria-pressed",String(S.sfx));showBest();
+}
+$("sfxBtn").onclick=()=>{S.sfx=!S.sfx;keep();$("sfxBtn").setAttribute("aria-pressed",String(S.sfx));if(S.sfx)sOk(0);};
+if(document.documentElement.requestFullscreen){
+  $("fsBtn").hidden=false;
+  $("fsBtn").onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{});}catch(e){}};
+}
+function view(v){for(const id of ["vSetup","vGame","vEnd"])$(id).hidden=id!==v;window.scrollTo(0,0);}
+
+/* ---------- 玩家面板與地洞 ---------- */
+const MOLE=`<svg viewBox="0 0 100 56" aria-hidden="true"><ellipse class="er" cx="22" cy="16" rx="11" ry="10" fill="#6d4f36"/><ellipse class="er" cx="78" cy="16" rx="11" ry="10" fill="#6d4f36"/><path class="hd" d="M8 56C8 26 26 6 50 6s42 20 42 50z" fill="#8a6748"/><g class="en"><circle cx="35" cy="30" r="5" fill="#fff"/><circle cx="65" cy="30" r="5" fill="#fff"/><circle cx="36" cy="31" r="2.6" fill="#2a1d12"/><circle cx="64" cy="31" r="2.6" fill="#2a1d12"/></g><g class="ez"><path d="M29 25l11 5-11 5M71 25l-11 5 11 5" fill="none" stroke="#2a1d12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path class="tear t1" d="M24 30c-5 7-5 12 0 12s5-5 0-12z" fill="#4fb3f5" stroke="#fff" stroke-width="1"/><path class="tear t2" d="M76 30c-5 7-5 12 0 12s5-5 0-12z" fill="#4fb3f5" stroke="#fff" stroke-width="1"/><path class="tear t3" d="M33 33c-3 5-3 9 0 9s3-4 0-9z" fill="#9bd8fb"/><path class="tear t4" d="M67 33c-3 5-3 9 0 9s3-4 0-9z" fill="#9bd8fb"/><ellipse cx="50" cy="51" rx="5" ry="3.5" fill="#4a2f22"/></g><g class="es"><path d="M27 25l13 4M73 25l-13 4" fill="none" stroke="#2a1d12" stroke-width="3" stroke-linecap="round"/><path d="M29 34q5.5-7 11 0M60 34q5.5-7 11 0" fill="none" stroke="#2a1d12" stroke-width="3.2" stroke-linecap="round"/><path d="M36 46q16 7 30-5-2 14-15 14-11 0-15-9z" fill="#fff" stroke="#2a1d12" stroke-width="2.2" stroke-linejoin="round"/><path d="M44 49.5v5M51 50v5.5M58 47.5v5.5" stroke="#2a1d12" stroke-width="1.4"/></g><ellipse cx="50" cy="42" rx="7" ry="5" fill="#e79a8f"/></svg>`;
+const HAMMER=`<svg viewBox="0 0 100 150" aria-hidden="true"><rect x="44" y="40" width="12" height="104" rx="6" fill="#c08a4a"/><rect x="44" y="118" width="12" height="26" rx="6" fill="#8a5a2b"/><rect x="8" y="6" width="84" height="46" rx="10" fill="#d9483b"/><rect x="8" y="6" width="16" height="46" rx="8" fill="#f2c94c"/><rect x="76" y="6" width="16" height="46" rx="8" fill="#f2c94c"/><rect x="30" y="13" width="40" height="7" rx="3.5" fill="#fff" opacity=".35"/></svg>`;
+function hammer(h,hit){
+  const s=document.createElement("span");s.className="hammer";s.innerHTML=HAMMER;h.el.appendChild(s);
+  setTimeout(()=>s.remove(),440);
+  if(hit){const b=document.createElement("span");b.className="bang";b.textContent="💥";h.el.appendChild(b);setTimeout(()=>b.remove(),460);}
+}
+const CLS=["up","ok","no","dizzy","gold","bomb","smirk"];
+function mkPlayer(i,n,two){
+  const el=document.createElement("div");el.className="panel p"+(i+1);
+  el.innerHTML=`<div class="prow"><div class="pstat">${two?`<span class="tag">${i+1}P</span>`:""}<span class="st"><small>分數</small><b class="sc">0</b></span><span class="st"><small>連擊</small><b class="cb">0</b></span></div>
+  <div class="hp"><span class="ic" aria-hidden="true">♥</span><div class="hpbar" role="progressbar" aria-label="體力" aria-valuemin="0" aria-valuemax="100"><i></i></div><b>100</b></div></div>
+  <div class="fb" aria-live="polite"></div>
+  <div class="boardbox"><div class="board"></div><span class="fev" hidden>🔥 狂熱 ×2<i></i></span><div class="ko" hidden>出局<small>體力歸零</small></div></div>`;
+  const q=s=>el.querySelector(s);
+  const pl={i,el,holes:[],score:0,combo:0,maxCombo:0,good:0,bad:0,miss:0,bombs:0,golds:0,fevers:0,hp:100,dead:false,deadAt:0,
+    log:[],weak:new Map(),famGood:{},fever:0,feverAt:0,dry:0,spawnT:400*i,
+    $sc:q(".sc"),$cb:q(".cb"),$hp:q(".hp"),$hpi:q(".hpbar i"),$hpb:q(".hpbar"),$hpn:q(".hp b"),fb:q(".fb"),box:q(".boardbox"),$fev:q(".fev"),$fevi:q(".fev i"),$ko:q(".ko")};
+  const board=q(".board");board.style.gridTemplateColumns=`repeat(${n},1fr)`;
+  for(let k=0;k<n*n;k++){
+    const b=document.createElement("button");b.type="button";b.className="hole";b.setAttribute("aria-label","地洞");
+    b.innerHTML=`<span class="pit"></span><span class="clip"><span class="mole"><span class="crown" aria-hidden="true">👑</span>${MOLE}<span class="sign"><b></b><i></i></span></span></span><span class="stars" aria-hidden="true"><span>★</span><span>★</span><span>★</span></span>`;
+    const h={el:b,nm:b.querySelector(".sign b"),sub:b.querySelector(".sign i"),cr:b.querySelector(".crown"),p:null,kind:"",phase:"idle",until:0};
+    b.addEventListener("pointerdown",e=>{e.preventDefault();swing(pl,h);});
+    b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();swing(pl,h);}});
+    board.appendChild(b);pl.holes.push(h);
+  }
+  return pl;
+}
+const nameCls=s=>s.length>=6?"l6":s.length===5?"l5":s.length===4?"l4":"";
+function raise(pl,h,p,kind){
+  h.p=p;h.kind=kind||"";h.phase="up";
+  h.until=G.t+G.L.up*(1-.22*G.t/G.dur)*(kind==="gold"?.8:1)*(G.rush?.9:1);
+  h.nm.textContent=p.n;h.nm.className=nameCls(p.n);
+  h.sub.textContent=kind==="bomb"?"💣 不能打":CAT[p.c][0]+" "+CAT[p.c][1];
+  h.cr.textContent=kind==="bomb"?"💣":"👑";
+  h.el.classList.remove(...CLS);h.el.classList.add("up");if(kind)h.el.classList.add(kind);
+  h.el.dataset.n=p.n;h.el.dataset.k=kind||"";
+  h.el.setAttribute("aria-label",(kind==="gold"?"黃金地鼠 ":kind==="bomb"?"炸彈地鼠 ":"")+p.n);
+}
+function sink(h,wait){
+  h.el.classList.remove("up");h.phase="down";h.until=G.t+(wait||260);h.el.setAttribute("aria-label","地洞");
+}
+
+/* ---------- 遊戲 ---------- */
+let G=null;
+function famPool(inRange,lv){
+  const cnt={};for(const p of inRange)cnt[p.fam]=(cnt[p.fam]||0)+1;
+  let fams=Object.keys(cnt).filter(f=>cnt[f]>=2).sort((a,b)=>cnt[b]-cnt[a]);
+  if(lv.k==="0"){
+    // 新手：蔬菜和全部範圍固定出最基本的五科；果樹、花卉取種類最多的五科
+    const base=["十字花科","葫蘆科","茄科","豆科","菊科"];
+    fams=(S.cat==="all"||S.cat==="v")?base.filter(f=>cnt[f]>=2):fams.slice(0,5);
+  }
+  return fams;
+}
+function start(drill){
+  const L=LEVELS.find(l=>l.k===S.lv)||LEVELS[0];
+  const GR=GRIDS.find(g=>g.k===S.grid)||GRIDS[0];
+  const two=S.mode==="2";
+  const inRange=PLANTS.filter(p=>S.cat==="all"||p.c===S.cat);
+  let pool=famPool(inRange,L);
+  if(drill&&drill.length)pool=drill.filter(f=>inRange.some(p=>p.fam===f));
+  if(!pool.length)pool=famPool(inRange,LEVELS[1]);
+  $("panels").innerHTML="";
+  const players=[];for(let i=0;i<(two?2:1);i++){const pl=mkPlayer(i,+GR.k,two);$("panels").appendChild(pl.el);players.push(pl);}
+  G={L,GR,two,players,inRange,pool,queue:[],drill:!!(drill&&drill.length),dur:(+S.dur||60)*1000,t:0,roundT:0,hold:0,last:0,run:true,
+     ending:false,rush:false,beatT:0,beatN:0,round:0,fam:"",rev:false};
+  $("vGame").classList.toggle("two",two);$("vGame").classList.remove("rush");
+  view("vGame");nextRound();hud();
+  requestAnimationFrame(ts=>{G.last=ts;requestAnimationFrame(tick);});
+}
+const alive=()=>G.players.filter(p=>!p.dead);
+function nextRound(){
+  for(const pl of G.players)for(const h of pl.holes)if(h.phase==="up"||h.phase==="hit"||h.phase==="tease")sink(h,200);
+  if(!G.queue.length)G.queue=shuffle(G.pool).filter((f,i,a)=>a.length<2||i>0||f!==G.fam);
+  // 錯題加權：還有沒打對的作物時，一半機率優先出牠的科
+  const weakFams=[...new Set(G.players.flatMap(pl=>[...pl.weak.keys()].map(n=>FAMOF[n])))].filter(f=>f!==G.fam&&G.pool.includes(f));
+  if(weakFams.length&&Math.random()<.5){const f=rnd(weakFams);G.queue=G.queue.filter(x=>x!==f);G.fam=f;}
+  else G.fam=G.queue.shift();
+  G.round++;G.roundT=0;for(const pl of G.players)pl.dry=0;
+  G.rev=G.round>1&&Math.random()<G.L.rev;
+  G.yes=G.inRange.filter(p=>p.fam===G.fam);
+  const ban=AMBIG[G.fam]||[];
+  let others=G.inRange.filter(p=>p.fam!==G.fam&&!ban.includes(p.fam));
+  const cf=(CONFUSE[G.fam]||"").split(" ");
+  G.conf=others.filter(p=>cf.includes(p.n));
+  if(G.L.k==="0"&&!G.drill){const o=others.filter(p=>G.pool.includes(p.fam));if(o.length>=6)others=o;}
+  G.others=others;
+  $("target").classList.toggle("rev",G.rev);
+  $("tLabel").textContent=G.rev?"反向題：打「不是」這一科的":"打出";
+  $("tFam").textContent=G.fam;
+  $("over").classList.toggle("rev",G.rev);
+  $("oSmall").textContent=`第 ${G.round} 題`;$("oBig").textContent=G.fam;
+  $("oHint").textContent=G.rev?"反向題：這一科不要打，其他都打":"只打這一科的作物";
+  // 新手：換題時先複習「這一科有誰」
+  const ol=$("oList");ol.innerHTML="";
+  const review=G.L.k==="0"&&!G.rev;
+  if(review){$("oHint").textContent="這一科有：";for(const p of shuffle(G.yes).slice(0,10)){const s=document.createElement("span");s.textContent=p.n;ol.appendChild(s);}}
+  $("over").hidden=false;G.hold=(review?2600:1250)+(G.round===1?450:0);sRound();
+}
+// 錯題加權：打錯或溜走過的作物，被抽到的機率是 4～10 倍，直到處理對為止
+function pick(list,pl){
+  let tot=0;const w=list.map(p=>{const x=1+3*(pl.weak.get(p.n)||0);tot+=x;return x;});
+  let r=Math.random()*tot;
+  for(let i=0;i<list.length;i++){r-=w[i];if(r<=0)return list[i];}
+  return list[list.length-1];
+}
+const weaken=(pl,n)=>pl.weak.set(n,Math.min(3,(pl.weak.get(n)||0)+1));
+function spawn(pl){
+  const free=pl.holes.filter(h=>h.phase==="idle");
+  const ups=pl.holes.filter(h=>h.phase==="up");
+  if(!free.length||ups.length>=G.L.max+G.GR.more+(G.rush?1:0))return;
+  const shown=new Set(pl.holes.filter(h=>h.p&&h.phase!=="idle").map(h=>h.p.n));
+  const hole=rnd(free);
+  // 炸彈地鼠：開局 5 秒後才會出現，同時只有一隻；牌子上是什麼作物都不能打
+  if(G.t>5000&&!pl.holes.some(h=>h.kind==="bomb"&&h.phase==="up")&&Math.random()<G.L.bomb){
+    const any=G.inRange.filter(p=>!shown.has(p.n));
+    if(any.length){raise(pl,hole,rnd(any),"bomb");return;}
+  }
+  // 「該打的」比例約一半；連續兩次沒出現該打的，下一隻一定是
+  const hitSide=G.rev?G.others:G.yes, skipSide=G.rev?G.yes:G.others;
+  const wantHit=pl.dry>=2||Math.random()<(G.rev?.55:.46);
+  let side=wantHit?hitSide:skipSide,list=side.filter(p=>!shown.has(p.n));
+  if(!list.length){side=wantHit?skipSide:hitSide;list=side.filter(p=>!shown.has(p.n));}
+  if(!list.length)return;
+  let p=null;
+  // 易混組合：不同科的作物有 45% 從易混名單裡挑
+  if(side===G.others&&Math.random()<.45){const c=G.conf.filter(x=>!shown.has(x.n));if(c.length)p=pick(c,pl);}
+  p=p||pick(list,pl);
+  pl.dry=((p.fam===G.fam)!==G.rev)?0:pl.dry+1;
+  // 黃金地鼠：開局 3 秒後約 14% 機率，同時只會有一隻；牠是不是這一科照一般機率，所以也可能是錯的
+  const gold=G.t>3000&&!pl.holes.some(h=>h.kind==="gold"&&h.phase==="up")&&Math.random()<.14;
+  raise(pl,hole,p,gold?"gold":"");
+}
+function setHp(pl,d){
+  const before=pl.hp;pl.hp=Math.max(0,Math.min(100,pl.hp+d));
+  pl.$hp.classList.remove("hurt","heal");
+  if(pl.hp!==before){void pl.$hp.offsetWidth;pl.$hp.classList.add(d<0?"hurt":"heal");}
+}
+function pop(h,txt,cls){
+  const s=document.createElement("span");s.className="pop "+cls;s.textContent=txt;h.el.appendChild(s);
+  setTimeout(()=>s.remove(),720);
+}
+function shake(pl){pl.box.classList.remove("wrong");void pl.box.offsetWidth;pl.box.classList.add("wrong");try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}}
+// 每次點地洞都揮鎚；有地鼠才算敲到
+function swing(pl,h){
+  if(!G||!G.run||G.ending||G.hold>0||pl.dead)return;
+  hammer(h,h.phase==="up");whack(pl,h);
+}
+function whack(pl,h){
+  if(h.phase!=="up")return;
+  const p=h.p,kind=h.kind,gd=kind==="gold",isFam=p.fam===G.fam,ok=kind!=="bomb"&&isFam!==G.rev,old=OLDNOTE[p.n]?`（${OLDNOTE[p.n]}）`:"";
+  const inFever=pl.fever>G.t,fb=pl.fb;
+  h.phase="hit";h.until=G.t+(ok?760:1300);
+  setTimeout(()=>{if(h.phase==="hit"&&h.p===p)h.el.classList.add("dizzy");},110);
+  if(kind==="bomb"){
+    // 炸彈：大扣體力、連擊歸零、狂熱結束（不列入錯題，因為跟科別無關）
+    h.nm.textContent="炸彈";h.nm.className="";h.sub.textContent="不能打";h.el.classList.add("no");
+    pl.combo=0;pl.feverAt=0;pl.fever=0;pl.bombs++;pl.score=Math.max(0,pl.score-10);setHp(pl,-30);
+    const b=document.createElement("span");b.className="boomfx";b.textContent="💥";h.el.appendChild(b);setTimeout(()=>b.remove(),680);
+    pop(h,"−10","no");sBoom();shake(pl);
+    fb.className="fb no";fb.innerHTML="<span>💣 炸彈地鼠不能打！<b>體力 −30</b></span>";
+  }else if(ok){
+    h.nm.textContent=p.fam;h.nm.className=p.fam.length>=4?"l4":"";h.sub.textContent=p.n;h.el.classList.add("ok");
+    pl.combo++;pl.maxCombo=Math.max(pl.maxCombo,pl.combo);pl.good++;if(gd)pl.golds++;
+    if(isFam)pl.famGood[p.fam]=(pl.famGood[p.fam]||0)+1;
+    pl.weak.delete(p.n);
+    const mult=Math.min(4,1+Math.floor(pl.combo/5)),gain=10*mult*(gd?2:1)*(inFever?2:1);
+    pl.score+=gain;pop(h,"+"+gain,"ok");sOk(pl.combo);if(gd)sGold();
+    // 回體力：打對 +4，每連擊 5 次再 +10，黃金地鼠再 +8
+    setHp(pl,4+(pl.combo%5===0?10:0)+(gd?8:0));
+    fb.className="fb ok";fb.innerHTML="<span></span>";
+    fb.firstChild.textContent=(gd?"👑 ":"")+`${p.n}是${p.fam}${old}，+${gain}`+(inFever?"（狂熱 ×2）":mult>1?`（連擊 ×${mult}）`:"");
+    // 狂熱時間：連擊每累積 10 次進入 5 秒，分數再 ×2
+    if(!inFever&&pl.combo-pl.feverAt>=10){pl.fever=G.t+5000;pl.feverAt=pl.combo;pl.fevers++;sFever();}
+  }else{
+    h.nm.textContent=p.fam;h.nm.className=p.fam.length>=4?"l4":"";h.sub.textContent=p.n;h.el.classList.add("no");
+    const lose=gd?10:5;
+    pl.combo=0;pl.feverAt=0;pl.fever=0;pl.bad++;pl.score=Math.max(0,pl.score-lose);pop(h,"−"+lose,"no");sNo();
+    setHp(pl,gd?-40:-20);weaken(pl,p.n);
+    fb.className="fb no";fb.innerHTML="<span>"+(gd?"✗ 黃金地鼠是陷阱！":"✗ 打錯了！")+"<b></b></span>";
+    fb.querySelector("b").textContent=`${p.n}是${p.fam}`;
+    fb.firstChild.append(G.rev?`${old}，這題不能打`:`${old}，不是${G.fam}`);
+    const x=document.createElement("span");x.className="xmark";x.textContent="✗";h.el.appendChild(x);setTimeout(()=>x.remove(),920);
+    shake(pl);
+    pl.log.push({p,target:G.fam,rev:G.rev,kind:"hit",who:pl.i});
+  }
+  bump(pl.$sc);hud();
+  if(pl.hp<=0&&!pl.dead){
+    pl.dead=true;pl.deadAt=G.t;pl.fever=0;pl.$ko.hidden=false;
+    for(const x of pl.holes)if(x!==h&&x.phase!=="idle")sink(x,200);
+    // 全部出局：停住畫面讓學生看完這一下，再結算
+    if(!alive().length){const g=G;G.ending=true;setTimeout(()=>{if(G===g&&g.run)finish();},1300);}
+  }
+}
+function bump(el){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump");}
+function hud(){
+  const left=Math.max(0,Math.ceil((G.dur-G.t)/1000));
+  $("hTime").textContent=left;
+  const r=Math.max(0,1-G.t/G.dur);$("hBar").style.transform=`scaleX(${r})`;$("hBar").classList.toggle("low",left<=10);
+  for(const pl of G.players){
+    pl.$sc.textContent=pl.score;pl.$cb.textContent=pl.combo;
+    pl.$hpi.style.width=pl.hp+"%";pl.$hpn.textContent=pl.hp;pl.$hpb.setAttribute("aria-valuenow",pl.hp);
+    pl.$hp.classList.toggle("low",pl.hp<=30);pl.$hp.classList.toggle("mid",pl.hp>30&&pl.hp<=60);
+    const f=pl.fever>G.t;pl.el.classList.toggle("fever",f);pl.$fev.hidden=!f;
+    if(f)pl.$fevi.style.transform=`scaleX(${(pl.fever-G.t)/5000})`;
+  }
+}
+function tick(ts){
+  if(!G||!G.run)return;
+  const dt=Math.min(100,Math.max(0,ts-G.last));G.last=ts;
+  if(G.ending){}
+  else if(G.hold>0){G.hold-=dt;if(G.hold<=0)$("over").hidden=true;}
+  else{
+    G.t+=dt;G.roundT+=dt;
+    // 最後 10 秒衝刺：節拍變快、地鼠變多變密
+    if(!G.rush&&G.dur-G.t<=10000){
+      G.rush=true;$("vGame").classList.add("rush");sRush();G.beatT=0;
+      const f=document.createElement("div");f.className="rushflag";f.textContent="最後 10 秒！";$("over").parentNode.appendChild(f);setTimeout(()=>f.remove(),1550);
+    }
+    G.beatT-=dt;
+    if(G.beatT<=0){const a=G.rush?BEAT2:BEAT;beep(a[G.beatN++%a.length],.09,"triangle",G.rush?.05:.03);G.beatT=G.rush?230:520;}
+    for(const pl of G.players){
+      if(pl.dead)continue;
+      for(const h of pl.holes){
+        if(h.phase==="idle"||G.t<h.until)continue;
+        if(h.phase==="up"){
+          const should=h.kind!=="bomb"&&((h.p.fam===G.fam)!==G.rev);
+          if(should&&!G.rev){
+            // 該打的沒打到：賊笑，牌子翻出科別，停一下再溜走
+            pl.combo=0;pl.feverAt=0;pl.miss++;weaken(pl,h.p.n);
+            pl.log.push({p:h.p,target:G.fam,rev:false,kind:"miss",who:pl.i});
+            h.phase="tease";h.until=G.t+750;h.el.classList.add("smirk");
+            h.nm.textContent=h.p.fam;h.nm.className=h.p.fam.length>=4?"l4":"";h.sub.textContent=h.p.n+" 溜走了";
+            const q=document.createElement("span");q.className="heh";q.textContent="嘿嘿～";h.el.appendChild(q);setTimeout(()=>q.remove(),820);
+            pl.fb.className="fb miss";pl.fb.innerHTML="<span></span>";pl.fb.firstChild.textContent=`${h.p.n}溜走了！牠是${h.p.fam}`;
+            sHeh();
+          }else{
+            // 不該打的忍住沒打：這種作物的錯題加權解除
+            if(!should&&h.kind!=="bomb")pl.weak.delete(h.p.n);
+            sink(h);
+          }
+        }else if(h.phase==="hit"||h.phase==="tease")sink(h);
+        else{h.phase="idle";h.p=null;h.kind="";h.el.classList.remove(...CLS);}
+      }
+      pl.spawnT-=dt;
+      if(pl.spawnT<=0){spawn(pl);pl.spawnT=G.L.gap*G.GR.gap*(G.rush?.6:1)*(1-.25*G.t/G.dur)*(.75+Math.random()*.5);}
+    }
+    if(G.t>=G.dur){finish();return;}
+    if(G.roundT>=G.L.round&&G.dur-G.t>5000)nextRound();
+    hud();
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- 稱號 ---------- */
+function titles(pl){
+  const out=[],acc=pl.good+pl.bad?pl.good/(pl.good+pl.bad):0;
+  const top=Object.entries(pl.famGood).sort((a,b)=>b[1]-a[1])[0];
+  const wrongIn=f=>pl.log.some(x=>x.target===f);
+  if(pl.dead)out.push("體力透支的園丁");
+  if(acc===1&&pl.good>=15)out.push("百發百中神之鎚");
+  if(top&&top[1]>=6&&!wrongIn(top[0]))out.push(top[0]+"剋星");
+  else if(top&&top[1]>=4)out.push(top[0]+"獵人");
+  if(pl.maxCombo>=20)out.push("連擊狂人");
+  if(pl.fevers>=2)out.push("狂熱常客");
+  if(pl.golds>=3)out.push("黃金獵人");
+  if(pl.bombs>=2)out.push("拆彈失敗專家");
+  if(pl.miss>=4&&pl.miss>pl.bad)out.push("被地鼠笑最多次");
+  if(pl.bad>=5&&pl.bad>=pl.good)out.push("亂槌大師");
+  if(!pl.bad&&!pl.miss&&!pl.bombs&&pl.good>=5)out.push("零失誤");
+  if(!out.length)out.push(pl.good>=10?"穩健的園丁":"見習園丁");
+  return out;
+}
+function finish(){
+  G.run=false;$("over").hidden=true;sEnd();
+  const o=load();o.best=o.best||{};
+  const k=bestKey(),prev=o.best[k]||0,solo=G.players[0];
+  const isNew=!G.two&&!G.drill&&solo.score>prev;
+  if(isNew){o.best[k]=solo.score;save(o);}
+  const rg=RANGES.find(r=>r[0]===S.cat)[1];
+  const head=(G.drill?`錯題練習｜${rg}`:`${rg}｜${G.L.name}｜${G.GR.name}｜${S.dur} 秒`);
+  // 雙人勝負：有人出局時沒出局的贏；其餘比分數
+  const win=$("eWin");win.hidden=!G.two;
+  if(G.two){
+    const [a,b]=G.players;let w=null;
+    if(a.dead!==b.dead)w=a.dead?b:a;else if(a.score!==b.score)w=a.score>b.score?a:b;
+    win.textContent=w?`🏆 ${w.i+1}P 獲勝！`:"平手！";
+  }
+  const cards=$("eCards");cards.innerHTML="";cards.classList.toggle("two",G.two);
+  for(const pl of G.players){
+    const t=titles(pl),c=document.createElement("div");c.className="card res p"+(pl.i+1);
+    c.innerHTML=`${G.two?`<span class="tag">${pl.i+1}P</span>`:`<div class="hd1" style="font-weight:800"></div>`}
+      <div class="big"></div>
+      ${!G.two&&isNew?`<div class="new">刷新最高分</div>`:""}
+      <div class="bst" style="color:var(--muted);font-size:15px"></div>
+      <div class="ttl"><small>稱號</small></div><div class="chips"></div>
+      <div class="stats"><div><small>打對</small><b class="g"></b></div><div><small>正確率</small><b class="a"></b></div><div><small>最高連擊</small><b class="m"></b></div></div>`;
+    const q=s=>c.querySelector(s);
+    if(!G.two)q(".hd1").textContent=head+(pl.dead?`｜體力歸零，撐了 ${Math.floor(pl.deadAt/1000)} 秒`:"");
+    q(".big").textContent=pl.score;
+    q(".bst").textContent=G.two?(pl.dead?`體力歸零，撐了 ${Math.floor(pl.deadAt/1000)} 秒`:""):G.drill?"錯題練習不列入最高分":(isNew?(prev?`原本最高 ${prev} 分`:""):`最高分 ${prev} 分`);
+    q(".ttl").append(t[0]);
+    for(const x of t.slice(1,4)){const s=document.createElement("span");s.textContent=x;q(".chips").appendChild(s);}
+    q(".g").textContent=pl.good;q(".a").textContent=(pl.good+pl.bad?Math.round(pl.good/(pl.good+pl.bad)*100):0)+"%";q(".m").textContent=pl.maxCombo;
+    cards.appendChild(c);
+  }
+  if(G.two){const h=document.createElement("div");h.style.cssText="grid-column:1/-1;text-align:center;font-weight:800;order:-1";h.textContent=head;cards.appendChild(h);}
+  // 錯題整理：同一位玩家的同一種作物只列一次，打錯的排前面
+  const seen=new Map();
+  for(const pl of G.players)for(const x of pl.log){const key=x.who+x.p.n,cur=seen.get(key);if(!cur||(cur.kind==="miss"&&x.kind==="hit"))seen.set(key,x);}
+  const list=[...seen.values()].sort((a,b)=>(a.kind==="hit"?0:1)-(b.kind==="hit"?0:1)||a.who-b.who);
+  const ul=$("eMiss");ul.innerHTML="";
+  for(const x of list.slice(0,30)){
+    const li=document.createElement("li"),old=OLDNOTE[x.p.n]?`（${OLDNOTE[x.p.n]}）`:"";
+    const why=x.kind==="miss"?`找${x.target}的時候讓牠溜走了`:x.rev?`反向題不能打${x.target}，卻打了它`:`找${x.target}的時候打了它`;
+    li.innerHTML=`${G.two?`<span class="who ${x.who?"b":""}">${x.who+1}P</span>`:""}<b></b><span class="fam"></span><span class="why"></span>`;
+    li.querySelector("b").textContent=CAT[x.p.c][0]+" "+x.p.n;li.querySelector(".fam").textContent=x.p.fam+old;li.querySelector(".why").textContent=why;
+    ul.appendChild(li);
+  }
+  const kinds=new Set(list.map(x=>x.p.n)).size;
+  $("eMissTitle").textContent=list.length?`要再記一次的作物（${kinds} 種）`:"這一局沒有打錯，也沒有漏掉";
+  ul.hidden=!list.length;
+  G.drillFams=[...new Set(list.flatMap(x=>[x.p.fam,x.target]))];
+  $("drillBtn").hidden=G.drillFams.length<2;
+  view("vEnd");
+}
+$("goBtn").onclick=()=>start();
+$("againBtn").onclick=()=>start(G&&G.drill?G.pool:null);
+$("drillBtn").onclick=()=>start(G.drillFams);
+$("backBtn").onclick=()=>{drawSetup();view("vSetup");};
+$("quitBtn").onclick=()=>{if(G&&G.run&&!G.ending)finish();};
+
+function boot(d){if(d&&d.set)Object.assign(S,d.set);drawSetup();}
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
