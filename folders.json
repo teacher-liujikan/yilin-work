@@ -82,7 +82,8 @@
       "name": "上課工具",
       "open": true,
       "items": [
-        "tournament-bracket"
+        "tournament-bracket",
+        "taillight"
       ]
     }
   ]

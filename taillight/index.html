@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>尾燈猜車王</title>
+<meta name="claude:search" content="尾燈猜車王是一個看車尾燈猜車款的選擇題遊戲，共 60 台車。畫面顯示遮住車標的車尾照片，玩家從四個選項選出車款，答題後揭曉車標與尾燈特徵，畫面上有計時器記錄每題作答時間，最後顯示成績、平均答題速度與錯題回顧。也可以開班級搶答，學生用手機掃 QR code 加入，最先答對的人得分，最後顯示每個人的分數排行。深色車庫風格，也可稱為猜車遊戲、汽車尾燈測驗。">
+<style>
+:root{--bg:#0d0e11;--panel:#17191e;--line:#2a2d35;--ink:#f2f2f0;--dim:#9a9ca3;--red:#ff3b30;--amber:#ffb020;--ok:#2fbf71;--bad:#ff5a52}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.5}
+body{min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--amber)}
+main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+#start{min-height:78vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
+.lamp{width:min(420px,80vw);height:26px;border-radius:14px;background:linear-gradient(90deg,transparent,var(--red) 18%,#ff7a3d 50%,var(--red) 82%,transparent);box-shadow:0 0 40px 6px rgba(255,59,48,.55);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 70px 14px rgba(255,59,48,.8)}}
+h1{font-size:clamp(40px,8vw,84px);margin:0;letter-spacing:.06em;font-weight:900}
+.sub{color:var(--dim);font-size:clamp(16px,2.4vw,22px);margin:0}
+.pick{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.pick button{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 26px;font-size:20px;font-weight:700;min-width:120px}
+.pick button small{display:block;font-weight:400;color:var(--dim);font-size:14px}
+.pick button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,59,48,.25)}
+.go{background:var(--red);border:0;border-radius:16px;padding:16px 56px;font-size:24px;font-weight:900;color:#fff}
+.go:hover{filter:brightness(1.1)}
+.go.alt{background:var(--amber);color:#1a1300}
+.sub.small{font-size:15px;max-width:34em}
+</style>
+<section id="start">
+  <div class="lamp" aria-hidden="true"></div>
+  <h1>尾燈猜車王</h1>
+  <p class="sub">車標和車名都遮起來了，只看尾燈，你認得出是哪一台車嗎？</p>
+  <div class="pick" role="group" aria-label="選擇題數">
+    <button data-n="10" aria-pressed="true">10 題<small>暖身</small></button>
+    <button data-n="20" aria-pressed="false">20 題<small>挑戰</small></button>
+    <button data-n="40" aria-pressed="false">40 題<small>進階</small></button>
+    <button data-n="60" aria-pressed="false">60 題<small>全部車款</small></button>
+  </div>
+  <div class="pick">
+    <button class="go" id="goBtn">自己玩</button>
+    <button class="go alt" id="roomBtn">開班級搶答</button>
+  </div>
+  <p class="sub small" id="roomNote">班級搶答：同學用手機掃 QR code 加入，看大螢幕的照片，在手機上搶答。</p>
+</section>
+
+<style>
+#game{display:grid;gap:14px}
+.bar{display:flex;align-items:center;gap:14px;font-weight:700;font-size:18px}
+.bar .track{flex:1;height:10px;background:var(--panel);border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--amber));transition:width .3s}
+.bar .score b{color:var(--amber);font-size:22px}
+.bar .timer{font-variant-numeric:tabular-nums;min-width:5.2em;text-align:right;color:var(--amber)}
+.stage{display:grid;gap:14px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}
+@media (max-width:820px){.stage{grid-template-columns:1fr}}
+.photo{position:relative;aspect-ratio:4/3;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}
+.photo img.top{opacity:1}.photo.reveal img.top{opacity:0}
+.tag{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.65);padding:4px 12px;border-radius:20px;font-size:14px}
+.credit{position:absolute;right:8px;bottom:6px;font-size:11px;color:#ddd;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:8px}
+.side{display:grid;gap:10px}
+.q{font-size:clamp(20px,2.6vw,28px);font-weight:900;margin:4px 0}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:clamp(18px,2.2vw,22px);font-weight:700;min-height:64px}
+.opt:hover:not(:disabled){border-color:var(--amber)}
+.opt .k{flex:none;width:34px;height:34px;border-radius:50%;background:#000;border:1px solid var(--line);display:grid;place-items:center;font-size:16px;color:var(--dim)}
+.opt small{display:block;font-weight:400;color:var(--dim);font-size:14px}
+.opt.right{border-color:var(--ok);background:rgba(47,191,113,.16)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,90,82,.14)}
+.opt:disabled{cursor:default}.opt:disabled:not(.right):not(.wrong){opacity:.45}
+.fb{background:var(--panel);border-left:5px solid var(--amber);border-radius:10px;padding:12px 14px;font-size:17px}
+.fb b{font-size:20px}.fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--bad)}
+.rankbox{margin:0;padding:10px 14px 10px 36px;background:var(--panel);border-radius:10px;font-size:16px;columns:2;column-gap:20px}
+.rankbox b{color:var(--amber);float:right}
+.next{background:var(--amber);color:#1a1300;border:0;border-radius:14px;padding:14px;font-size:20px;font-weight:900}
+</style>
+<section id="game" class="hide">
+  <div class="bar">
+    <span id="pos">1 / 10</span>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <span class="score">答對 <b id="score">0</b></span>
+    <span class="timer" id="timer" aria-label="本題作答時間">⏱ 0.0 秒</span>
+  </div>
+  <div class="stage">
+    <div class="photo" id="photo">
+      <img id="imgA" alt="">
+      <img id="imgQ" class="top" alt="遮住車標的車尾照片">
+      <span class="tag" id="tag">車標已遮住</span>
+      <span class="credit" id="credit"></span>
+    </div>
+    <div class="side">
+      <p class="q">這是哪一台車？</p>
+      <div class="opts" id="opts"></div>
+      <div class="fb hide" id="fb" aria-live="polite"></div>
+      <ol class="rankbox hide" id="rankBox"></ol>
+      <button class="next hide" id="nextBtn">下一題 →</button>
+    </div>
+  </div>
+</section>
+
+<style>
+#end{text-align:center;display:grid;gap:16px;justify-items:center;padding-top:4vh}
+.big{font-size:clamp(64px,14vw,140px);font-weight:900;line-height:1;color:var(--amber)}
+.big small{font-size:.35em;color:var(--dim)}
+.rank{font-size:clamp(24px,4vw,40px);font-weight:900;margin:0}
+.stats{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:0;padding:0;list-style:none}
+.stats li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 18px;min-width:150px}
+.stats b{display:block;font-size:26px;color:var(--amber);font-variant-numeric:tabular-nums}
+.stats span{color:var(--dim);font-size:14px}
+.miss{width:100%;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));text-align:left}
+.miss figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.miss img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.miss figcaption{padding:8px 12px;font-weight:700}
+.miss figcaption small{display:block;font-weight:400;color:var(--bad)}
+details{width:100%;text-align:left;background:var(--panel);border-radius:12px;padding:10px 16px;color:var(--dim);font-size:13px}
+details summary{cursor:pointer;font-size:15px;color:var(--ink)}
+details ol{columns:2;column-gap:28px;padding-left:22px}
+@media (max-width:700px){details ol{columns:1}}
+</style>
+<section id="end" class="hide">
+  <div class="lamp" aria-hidden="true"></div>
+  <div class="big"><span id="endScore">0</span><small> / <span id="endTotal">10</span></small></div>
+  <p class="rank" id="rank"></p>
+  <ul class="stats" id="stats"></ul>
+  <button class="go" id="againBtn">再玩一次</button>
+  <h2 id="missTitle" class="hide">答錯的車再看一眼</h2>
+  <div class="miss" id="miss"></div>
+  <details>
+    <summary>照片來源與授權</summary>
+    <p>照片取自 Wikimedia Commons，已裁切，並將車標、車名字樣與車牌模糊處理。各張照片的作者與授權如下：</p>
+    <ol id="credits"></ol>
+  </details>
+</section>
+
+
+<style>
+#lobby{display:grid;gap:18px;grid-template-columns:auto 1fr;align-items:start;padding-top:2vh}
+@media (max-width:820px){#lobby{grid-template-columns:1fr;justify-items:center}}
+.qrbox{background:#fff;padding:14px;border-radius:16px;width:min(340px,80vw);aspect-ratio:1;display:grid;place-items:center;color:#000}
+.qrbox img,.qrbox canvas{width:100%!important;height:auto!important}
+.code{font-size:56px;font-weight:900;letter-spacing:.18em;color:var(--amber);line-height:1}
+.url{font-size:13px;color:var(--dim);word-break:break-all;user-select:all}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:4px 14px;font-weight:700}
+.stat{font-weight:700;color:var(--ok)}.stat.bad{color:var(--bad)}
+.linkbtn{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 16px;color:var(--dim)}
+</style>
+<section id="lobby" class="hide">
+  <div class="qrbox" id="qr"></div>
+  <div style="display:grid;gap:12px">
+    <h2 style="margin:0">掃 QR code 加入搶答</h2>
+    <div class="code" id="roomCode"></div>
+    <div class="url" id="roomUrl"></div>
+    <div class="stat" id="roomStat"></div>
+    <div class="chips" id="roomPlayers"></div>
+    <p class="sub small" style="margin:0">規則：最先答對的人得 1 分，這一題就結束。答錯的人這一題不能再答，其他人可以繼續搶。</p>
+    <div class="pick" style="justify-content:flex-start">
+      <button class="go" id="buzzGo">開始搶答</button>
+      <button class="linkbtn" id="buzzEnd">結束連線</button>
+    </div>
+  </div>
+</section>
+
+<style>
+#bend{text-align:center;display:grid;gap:16px;justify-items:center;padding-top:3vh}
+.podium{width:min(640px,100%);display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.podium li{display:grid;grid-template-columns:3em 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 18px;font-size:22px;font-weight:700;text-align:left}
+.podium li.first{border-color:var(--amber);box-shadow:0 0 24px rgba(255,176,32,.35)}
+.podium .pos{color:var(--amber)}.podium .pts{font-variant-numeric:tabular-nums}
+</style>
+<section id="bend" class="hide">
+  <div class="lamp" aria-hidden="true"></div>
+  <h1 style="font-size:clamp(32px,6vw,60px)">搶答排行榜</h1>
+  <ol class="podium" id="podium"></ol>
+  <div class="pick"><button class="go" id="buzzAgain">再來一場</button><button class="linkbtn" id="buzzEnd2">結束連線</button></div>
+</section>
+
+<style>
+#stu{min-height:80vh;display:flex;flex-direction:column;gap:14px;align-items:stretch;justify-content:center;text-align:center;max-width:560px;margin:0 auto}
+#stu h2{font-size:32px;margin:0}
+#stu p{margin:0;color:var(--dim);font-size:18px}
+#stu input{font:inherit;font-size:24px;padding:14px;border-radius:14px;border:2px solid var(--line);background:#fff;color:#000;text-align:center}
+#stu .opt{min-height:76px;font-size:22px;justify-content:center;text-align:center}
+#stu .me{display:flex;justify-content:space-between;font-weight:700;font-size:18px}
+#stu .me b{color:var(--amber)}
+#stu .banner{border-radius:14px;padding:16px;font-size:22px;font-weight:900}
+#stu .banner.ok{background:rgba(47,191,113,.2);border:2px solid var(--ok)}
+#stu .banner.no{background:rgba(255,90,82,.16);border:2px solid var(--bad)}
+#stu .banner.info{background:var(--panel);border:2px solid var(--line)}
+</style>
+<section id="stu" class="hide"></section>
+
+</main>
+
+<style>
+footer{text-align:center;color:var(--dim);font-size:13px;padding:14px}
+</style>
+<footer><div id="yl-sign">園藝與休閒學程　蔡易霖</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const CARS=[{"id": "mazda3", "b": "Mazda", "m": "Mazda3", "t": "hatch", "h": "兩顆並排的圓形燈環", "f": "2019 Mazda3 SE-L 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "civic", "b": "Honda", "m": "Civic", "t": "sedan", "h": "扁長的橫向尾燈，一路延伸到行李廂蓋", "f": "2022 Honda Civic Touring, rear 6.28.22.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "corollacross", "b": "Toyota", "m": "Corolla Cross", "t": "suv", "h": "細長的橫向尾燈，延伸到尾門上", "f": "Toyota Corolla Cross Hybrid Z rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "rav4", "b": "Toyota", "m": "RAV4", "t": "suv", "h": "稜角分明的橫向尾燈，上緣由銀色飾條相連", "f": "2024 Toyota RAV4 Cruiser Hybrid rear.jpg", "a": "LuvsMG481", "l": "CC BY-SA 4.0"}, {"id": "altis", "b": "Toyota", "m": "Corolla Altis", "t": "sedan", "h": "細長尾燈，中間以鍍鉻飾條相連", "f": "2019 Toyota Corolla Altis (rear).jpg", "a": "User3204", "l": "CC BY-SA 4.0"}, {"id": "camry", "b": "Toyota", "m": "Camry", "t": "sedan", "h": "尾燈外側多了一道向下延伸的黑色飾條", "f": "2020 Toyota Camry XSE rear.jpg", "a": "Throwawayacc222", "l": "CC0"}, {"id": "gr86", "b": "Toyota", "m": "GR86", "t": "sport", "h": "尾燈與鴨尾造型的行李廂蓋連成一線", "f": "Toyota GR86 SZ rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "alphard", "b": "Toyota", "m": "Alphard", "t": "mpv", "h": "尾燈往中央延伸，像一對展開的翅膀", "f": "Toyota ALPHARD Z (3BA-AGH40W-PFXLK) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "crv", "b": "Honda", "m": "CR-V", "t": "suv", "h": "招牌的直立式 L 形尾燈", "f": "2023 Honda CR-V EXL, rear 3.23.23.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "fit", "b": "Honda", "m": "Fit", "t": "hatch", "h": "橫向延伸到尾門的 LED 尾燈", "f": "Honda FIT HOME 2WD (6BA-GR1) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "kicks", "b": "Nissan", "m": "Kicks", "t": "suv", "h": "迴力鏢造型的尾燈", "f": "2020 Nissan Kicks e-Power VL (Rear).jpg", "a": "Chanokchon", "l": "CC BY-SA 4.0"}, {"id": "sentra", "b": "Nissan", "m": "Sentra", "t": "sedan", "h": "迴力鏢造型的扁長尾燈", "f": "2020 Nissan Sentra SV, rear 10.22.20.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "gtr", "b": "Nissan", "m": "GT-R", "t": "sport", "h": "四顆圓形尾燈，是 GT-R 的經典標誌", "f": "Nissan GT-R (4BA-R35) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "forester", "b": "Subaru", "m": "Forester", "t": "suv", "h": "ㄈ字形（C 形）尾燈", "f": "Subaru FORESTER Premium (5BA-SK9) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "wrx", "b": "Subaru", "m": "WRX", "t": "sedan", "h": "ㄈ字形的紅色燈條", "f": "2022 Subaru WRX rear.jpg", "a": "DestinationFearFan", "l": "CC BY-SA 4.0"}, {"id": "nx", "b": "Lexus", "m": "NX", "t": "suv", "h": "貫穿式燈條，兩端呈 L 形", "f": "2022 Lexus NX 350, rear 3.7.22.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "is", "b": "Lexus", "m": "IS", "t": "sedan", "h": "貫穿式燈條，兩端向下折成 L 形", "f": "2021 Lexus IS 350 Rear.jpg", "a": "IARentz", "l": "CC BY-SA 4.0"}, {"id": "rx", "b": "Lexus", "m": "RX", "t": "suv", "h": "一條貫穿車尾的橫向燈條", "f": "2023 Lexus RX 350 (rear).jpg", "a": "Carlito714", "l": "CC BY-SA 4.0"}, {"id": "cx5", "b": "Mazda", "m": "CX-5", "t": "suv", "h": "細長橫向尾燈，裡面藏著圓形燈環", "f": "2017 Mazda CX-5 CDTi 2.2 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "mx5", "b": "Mazda", "m": "MX-5", "t": "sport", "h": "圓形尾燈搭配向內延伸的燈條", "f": "2016 Mazda MX-5 Sport NAV 1.5 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "swift", "b": "Suzuki", "m": "Swift", "t": "hatch", "h": "位置偏高的直立式尾燈", "f": "2017 Suzuki Swift SZ-L 1.2 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "jimny", "b": "Suzuki", "m": "Jimny", "t": "suv", "h": "尾燈裝在後保險桿上，車尾還背著備胎", "f": "2019 Suzuki Jimny SZ5 4X4 Automatic 1.5 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "focus", "b": "Ford", "m": "Focus", "t": "hatch", "h": "橫向尾燈延伸到尾門上", "f": "2018 Ford Focus ST-Line Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "mustang", "b": "Ford", "m": "Mustang", "t": "sport", "h": "左右各三條直立燈條，是野馬的經典標誌", "f": "2018 Ford Mustang GT 5.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "model3", "b": "Tesla", "m": "Model 3", "t": "sedan", "h": "C 形燈條，新款把整組尾燈做在行李廂蓋上", "f": "Tesla Model 3 RWD Facelift Midnight Silver Metallic - rear.jpg", "a": "Ethan Llamas", "l": "CC BY-SA 4.0"}, {"id": "modely", "b": "Tesla", "m": "Model Y", "t": "suv", "h": "新款的貫穿式間接照明燈條", "f": "Tesla Model Y 2025 RWD Quicksilver - rear.jpg", "a": "Ethan Llamas", "l": "CC BY-SA 4.0"}, {"id": "bmw3", "b": "BMW", "m": "3 系列", "t": "sedan", "h": "立體的 L 形尾燈", "f": "2019 BMW 320d xDrive M Sport 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "cclass", "b": "Mercedes-Benz", "m": "C-Class", "t": "sedan", "h": "三角形尾燈，延伸到行李廂蓋", "f": "Mercedes-Benz C 200 AVANTGARDE (W206) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "aclass", "b": "Mercedes-Benz", "m": "A-Class", "t": "hatch", "h": "橫向扁長的尾燈", "f": "Mercedes-Benz A 180 Style (W177) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "q8", "b": "Audi", "m": "Q8", "t": "suv", "h": "貫穿式燈條連接左右尾燈", "f": "2018 Audi Q8 S Line 50 TDi Quattro 3.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "golf", "b": "Volkswagen", "m": "Golf", "t": "hatch", "h": "橫向的 L 形 LED 尾燈", "f": "2020 Volkswagen Golf Style 1.5 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "p911", "b": "Porsche", "m": "911", "t": "sport", "h": "貫穿整個車尾的細長燈條", "f": "Porsche 911 992 GT3 Rear.jpg", "a": "MrWalkr", "l": "CC BY-SA 4.0"}, {"id": "taycan", "b": "Porsche", "m": "Taycan", "t": "sport", "h": "貫穿式燈條，中央嵌著立體字樣", "f": "2020 Porsche Taycan 4S 79kWh Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "xc60", "b": "Volvo", "m": "XC60", "t": "suv", "h": "沿著車尾兩側往上延伸的直立 L 形尾燈", "f": "2018 Volvo XC60 R-Design D5 P-Pulse 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "mini", "b": "MINI", "m": "Cooper", "t": "hatch", "h": "圓角方形的直立尾燈，外圈鍍鉻", "f": "2018 Mini Cooper S Seven 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "tucson", "b": "Hyundai", "m": "Tucson", "t": "suv", "h": "貫穿式燈條加上兩側尖牙狀的燈組", "f": "2021 Hyundai Tucson Ultimate T-GDi MHEV 1.6 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "ioniq5", "b": "Hyundai", "m": "IONIQ 5", "t": "suv", "h": "像素方塊組成的尾燈", "f": "2021 Hyundai Ioniq 5 Premium EV - 54kWh (170PS) Electric - Silver - 02-2025, Rear.jpg", "a": "Harvey Bold", "l": "CC0"}, {"id": "ev6", "b": "Kia", "m": "EV6", "t": "suv", "h": "橫貫車尾並向兩側下彎的弧形燈條", "f": "2022 Kia EV6 rear.jpg", "a": "DestinationFearFan", "l": "CC BY-SA 4.0"}, {"id": "p3008", "b": "Peugeot", "m": "3008", "t": "suv", "h": "三道斜斜的「獅爪」尾燈", "f": "Peugeot 3008 GT Line DEBUT EDITION (ABA-P845G01) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "macan", "b": "Porsche", "m": "Macan", "t": "suv", "h": "貫穿式燈條（小改款後的樣式）", "f": "2020 Porsche Macan GTS grey rear.jpg", "a": "Throwawayacc222", "l": "CC0"}, {"id": "kuga", "b": "Ford", "m": "Kuga", "t": "suv", "h": "橫向尾燈延伸到尾門，下緣向內收", "f": "2020 Ford Kuga ST-Line Plug-In Hybrid Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "x5", "b": "BMW", "m": "X5", "t": "suv", "h": "立體的橫向 L 形尾燈", "f": "2019 BMW X5 M50d 3.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "a4", "b": "Audi", "m": "A4", "t": "sedan", "h": "扁長的橫向尾燈，內有細密的 LED 燈條", "f": "2018 Audi A4 2.0T quattro rear 4.15.18.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "tiguan", "b": "Volkswagen", "m": "Tiguan", "t": "suv", "h": "橫向尾燈，裡面是 L 形的 LED 光條", "f": "2021 Volkswagen Tiguan R 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "v60", "b": "Volvo", "m": "V60", "t": "hatch", "h": "沿著尾窗兩側往上延伸的 L 形尾燈", "f": "2018 Volvo V60 Momentum PRO D4 Automatic 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "wrangler", "b": "Jeep", "m": "Wrangler", "t": "suv", "h": "方形尾燈凸出在車身兩側，車尾背著備胎", "f": "2018 Jeep Wrangler (JL) rear 4.22.18.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "outlander", "b": "Mitsubishi", "m": "Outlander", "t": "suv", "h": "T 字形的扁長橫向尾燈", "f": "2022 Mitsubishi Outlander ES 2WD 7seater rear.jpg", "a": "LuvsMG481", "l": "CC BY-SA 4.0"}, {"id": "defender", "b": "Land Rover", "m": "Defender", "t": "suv", "h": "方塊造型的直立尾燈，車尾背著備胎", "f": "Land Rover DEFENDER 110 SE EXPLORER PACK (L663) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "yariscross", "b": "Toyota", "m": "Yaris Cross", "t": "suv", "h": "貫穿式燈條，兩側尾燈向外上揚", "f": "2020-2024 Toyota Yaris Cross Hybrid Z rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "sienta", "b": "Toyota", "m": "Sienta", "t": "mpv", "h": "直立的ㄈ字形（C 形）紅色燈條", "f": "2022 Toyota Sienta Hybrid Z rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "prius", "b": "Toyota", "m": "Prius", "t": "hatch", "h": "貫穿式燈條，兩端向下折", "f": "2023 Toyota Prius Z PHEV rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "xtrail", "b": "Nissan", "m": "X-Trail", "t": "suv", "h": "迴力鏢造型的橫向尾燈", "f": "Nissan X-Trail T33 G e-4ORCE rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "ux", "b": "Lexus", "m": "UX", "t": "suv", "h": "貫穿式燈條，兩端像尾翼一樣立起來", "f": "2020 Lexus UX 250h F Sport CVT 4X2 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "cx30", "b": "Mazda", "m": "CX-30", "t": "suv", "h": "細長尾燈裡藏著圓形燈環", "f": "2019 Mazda CX-30 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "sportage", "b": "Kia", "m": "Sportage", "t": "suv", "h": "貫穿式細燈條連接兩側迴力鏢形尾燈", "f": "2022 KIA Sportage GT-Line - 1598cc 1.6 (148PS) Petrol - Orange Fusion - 02-2025, Rear.jpg", "a": "Harvey Bold", "l": "CC0"}, {"id": "kona", "b": "Hyundai", "m": "Kona", "t": "suv", "h": "上層細長尾燈、下層方向燈分開的分離式設計", "f": "2023 Hyundai Kona N-Line rear.jpg", "a": "LuvsMG481", "l": "CC BY-SA 4.0"}, {"id": "supra", "b": "Toyota", "m": "GR Supra", "t": "sport", "h": "細長上揚的尾燈，配上鴨尾造型的車尾", "f": "Toyota GR Supra SZ (3BA-DB82-ZSRW) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "cayenne", "b": "Porsche", "m": "Cayenne", "t": "suv", "h": "貫穿式燈條，中央嵌著立體字樣", "f": "2018 Porsche Cayenne S Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "bmw5", "b": "BMW", "m": "5 系列", "t": "sedan", "h": "立體的 L 形尾燈", "f": "2018 BMW 5-Series 520d M Sport (Rear).jpg", "a": "Chanokchon", "l": "CC BY-SA 4.0"}, {"id": "glc", "b": "Mercedes-Benz", "m": "GLC", "t": "suv", "h": "橫向尾燈，延伸到尾門上", "f": "2018 Mercedes-Benz GLC 250d 4MATIC AMG Line Premium Automatic 2.1 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}];
+const $=id=>document.getElementById(id);
+const byId=Object.fromEntries(CARS.map(c=>[c.id,c]));
+const name=c=>c.b+' '+c.m;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={n:10,order:[],opts:[],i:0,score:0,log:[],times:[],phase:'start'};
+let t0=0,tick=null;
+const fmt=t=>(Math.round(t*10)/10).toFixed(1)+' 秒';
+function stopClock(){if(tick){clearInterval(tick);tick=null}}
+function startClock(){stopClock();t0=performance.now();tick=setInterval(()=>{$('timer').textContent='⏱ '+fmt((performance.now()-t0)/1000)},100)}
+
+function makeOptions(c){
+  const others=CARS.filter(x=>x.id!==c.id);
+  const same=shuffle(others.filter(x=>x.t===c.t));
+  const brand=shuffle(others.filter(x=>x.b===c.b));
+  const picks=[];
+  const add=x=>{if(x&&!picks.includes(x)&&picks.length<3)picks.push(x)};
+  add(same[0]);add(same[1]);add(brand[0]);
+  shuffle(others).forEach(add);
+  return shuffle([c,...picks]).map(x=>x.id);
+}
+function start(n){
+  const order=shuffle(CARS).slice(0,n).map(c=>c.id);
+  S={n,order,opts:order.map(id=>makeOptions(byId[id])),i:0,score:0,log:[],times:[],phase:'game'};
+  render();
+}
+function show(id){['start','game','end','lobby','bend','stu'].forEach(x=>$(x).classList.toggle('hide',x!==id));window.scrollTo(0,0)}
+function render(){
+  $('rankBox').classList.add('hide');
+  stopClock();
+  if(S.phase==='start'){show('start');return}
+  if(S.phase==='end'){renderEnd();return}
+  show('game');
+  const c=byId[S.order[S.i]],picked=S.log[S.i];
+  $('pos').textContent=(S.i+1)+' / '+S.n;
+  $('fill').style.width=(S.i/S.n*100)+'%';
+  $('score').textContent=S.score;
+  const photo=$('photo');
+  photo.classList.remove('reveal');
+  const iq=$('imgQ');t0=0;
+  iq.onload=iq.onerror=picked?null:startClock;
+  $('timer').textContent='⏱ '+fmt(picked?S.times[S.i]||0:0);
+  iq.src='img/'+c.id+'_q.jpg';
+  $('imgA').removeAttribute('src');
+  $('tag').textContent='車標已遮住';
+  $('credit').textContent='照片：'+c.a+'｜'+c.l;
+  const box=$('opts');box.textContent='';
+  S.opts[S.i].forEach((id,k)=>{
+    const o=byId[id],b=document.createElement('button');
+    b.className='opt';b.dataset.id=id;
+    const key=document.createElement('span');key.className='k';key.textContent=k+1;
+    const t=document.createElement('span');t.textContent=name(o);
+    b.append(key,t);b.onclick=()=>answer(id);box.append(b);
+  });
+  $('fb').classList.add('hide');$('nextBtn').classList.add('hide');
+  if(picked)reveal(picked,false);
+  const nx=S.order[S.i+1];if(nx){new Image().src='img/'+nx+'_q.jpg'}
+}
+function answer(id){
+  if(S.log[S.i])return;
+  S.times[S.i]=t0?(performance.now()-t0)/1000:0;stopClock();
+  S.log[S.i]=id;
+  if(id===S.order[S.i])S.score++;
+  reveal(id,true);
+}
+function reveal(id,focus){
+  const c=byId[S.order[S.i]],ok=id===c.id;
+  document.querySelectorAll('.opt').forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.id===c.id)b.classList.add('right');
+    else if(b.dataset.id===id)b.classList.add('wrong');
+  });
+  $('imgA').src='img/'+c.id+'_a.jpg';
+  $('photo').classList.add('reveal');
+  $('tag').textContent=name(c);
+  $('score').textContent=S.score;
+  $('fill').style.width=((S.i+1)/S.n*100)+'%';
+  const fb=$('fb');fb.className='fb '+(ok?'ok':'no');fb.textContent='';
+  const b=document.createElement('b');b.textContent=(ok?'答對了！':'可惜，答案是 ')+(ok?'':name(c));
+  const p=document.createElement('div');p.textContent='尾燈特徵：'+c.h+'。';
+  const tm=document.createElement('div');tm.textContent='作答時間：'+fmt(S.times[S.i]||0);
+  $('timer').textContent='⏱ '+fmt(S.times[S.i]||0);
+  fb.append(b,p,tm);
+  const nb=$('nextBtn');nb.classList.remove('hide');
+  nb.textContent=S.i+1<S.n?'下一題 →':'看成績';
+  if(focus)nb.focus();
+}
+function next(){
+  if(!S.log[S.i])return;
+  if(S.i+1<S.n){S.i++;render()}else{S.phase='end';render()}
+}
+function renderEnd(){
+  show('end');
+  $('endScore').textContent=S.score;$('endTotal').textContent=S.n;
+  const r=S.score/S.n;
+  $('rank').textContent=r===1?'尾燈之神！全部答對':r>=.8?'老司機等級，路上的車你都認得':r>=.6?'不錯喔，再練一下就是車迷了':r>=.4?'及格邊緣，多看看路上的車尾吧':'新手上路，下次等紅燈時多觀察前車';
+  const ts=S.order.map((id,i)=>({id,t:S.times[i]||0,ok:S.log[i]===id}));
+  const total=ts.reduce((a,x)=>a+x.t,0),okT=ts.filter(x=>x.ok).sort((a,b)=>a.t-b.t);
+  const st=$('stats');st.textContent='';
+  const stat=(v,l)=>{const li=document.createElement('li'),b=document.createElement('b'),sp=document.createElement('span');b.textContent=v;sp.textContent=l;li.append(b,sp);st.append(li)};
+  stat(fmt(total/S.n),'平均每題');
+  stat(Math.floor(total/60)+' 分 '+Math.round(total%60)+' 秒','總作答時間');
+  if(okT.length){stat(fmt(okT[0].t),'最快答對：'+name(byId[okT[0].id]));stat(fmt(okT[okT.length-1].t),'想最久才答對：'+name(byId[okT[okT.length-1].id]))}
+  const miss=$('miss');miss.textContent='';
+  const wrong=S.order.map((id,i)=>[id,S.log[i]]).filter(([id,p])=>id!==p);
+  $('missTitle').classList.toggle('hide',!wrong.length);
+  wrong.forEach(([id,p])=>{
+    const c=byId[id],f=document.createElement('figure'),im=document.createElement('img'),cap=document.createElement('figcaption'),s=document.createElement('small');
+    im.src='img/'+id+'_a.jpg';im.alt=name(c);im.loading='lazy';
+    cap.textContent=name(c);s.textContent='你選了：'+name(byId[p])+'（'+fmt(S.times[S.order.indexOf(id)]||0)+'）';cap.append(s);
+    f.append(im,cap);miss.append(f);
+  });
+}
+(function credits(){
+  const ol=$('credits');
+  CARS.forEach(c=>{
+    const li=document.createElement('li'),a=document.createElement('a');
+    a.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(c.f.replace(/ /g,'_'));
+    a.textContent=name(c);a.rel='noopener';
+    li.append(a,document.createTextNode('　'+c.a+'｜'+c.l));ol.append(li);
+  });
+})();
+
+document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.pick button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  S.n=+b.dataset.n;
+});
+$('goBtn').onclick=()=>start(S.n);
+$('nextBtn').onclick=()=>B&&B.phase!=='lobby'?buzzNext():next();
+$('againBtn').onclick=()=>{S={n:S.n,order:[],opts:[],i:0,score:0,log:[],times:[],phase:'start'};render()};
+addEventListener('keydown',e=>{
+  if(B&&(B.phase==='q'||B.phase==='reveal')){if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();$('nextBtn').click()}return}
+  if(S.phase!=='game')return;
+  if(e.key>='1'&&e.key<='4'){const b=document.querySelectorAll('.opt')[+e.key-1];if(b&&!b.disabled)b.click()}
+  else if((e.key==='Enter'||e.key===' '||e.key==='ArrowRight')&&S.log[S.i]){e.preventDefault();next()}
+});
+
+
+/* ================= 班級搶答（老師端） ================= */
+const API='wss://yizi-room.tina12345920.workers.dev';
+const PUBLIC='https://teacher-liujikan.github.io/yilin-work/taillight/';
+const ONLINE_OK=/^https:\/\/teacher-liujikan\.github\.io$/.test(location.origin)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(location.origin);
+const JOIN=(new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+const rnd=(n,abc)=>Array.from({length:n},()=>abc[Math.random()*abc.length|0]).join('');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let B=null,hws=null,hRetry=0,hErr=false,qrFor='';
+const saveB=()=>store.set('tl-buzz',B);
+const ranked=()=>Object.entries(B.players).map(([pid,p])=>({pid,name:p.name,score:p.score})).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,'zh-Hant'));
+function pubState(){
+  const st={phase:B.phase,i:B.i,n:B.n,scores:Object.fromEntries(Object.entries(B.players).map(([k,p])=>[k,p.score]))};
+  if(B.phase==='q'||B.phase==='reveal'){st.qid=B.qid;st.opts=B.opts[B.i].map(id=>name(byId[id]));st.wrong=B.wrong}
+  if(B.phase==='reveal'){st.ans=B.opts[B.i].indexOf(B.order[B.i]);st.winner=B.winner?{pid:B.winner,name:B.players[B.winner].name}:null}
+  if(B.phase==='end')st.rank=ranked().map(r=>[r.pid,r.name,r.score]);
+  return st;
+}
+function push(){saveB();if(hws&&hws.readyState===1)try{hws.send(JSON.stringify({t:'state',state:pubState(),save:true}))}catch(e){}}
+function hostConnect(){
+  if(!B||hws)return;
+  try{hws=new WebSocket(`${API}/room/${B.code}?role=host&key=${B.key}`)}catch(e){hws=null;hErr=true;drawLobby();return}
+  const me=hws;
+  me.onopen=()=>{hErr=false;hRetry=0;push();drawLobby()};
+  me.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return} if(m.t==='ans')onAns(m.qid,m.data)};
+  me.onclose=()=>{if(hws===me)hws=null;drawLobby();if(!B)return;hRetry++;if(hRetry>=3){hErr=true;drawLobby()}if(hRetry<12)setTimeout(hostConnect,Math.min(6000,1000*hRetry))};
+  me.onerror=()=>{};
+}
+function onAns(qid,d){
+  if(!B||!d||typeof d.pid!=='string'||d.pid.length>24)return;
+  if(qid==='join'){
+    const nm=String(d.name||'').replace(/[<>&"']/g,'').trim().slice(0,10)||'同學';
+    if(!B.players[d.pid]){if(Object.keys(B.players).length>=39)return;B.players[d.pid]={name:nm,score:0}}else B.players[d.pid].name=nm;
+    push();drawLobby();if(B.phase==='q'||B.phase==='reveal')hostDraw();return;
+  }
+  if(B.phase!=='q'||qid!==B.qid||!B.players[d.pid]||B.wrong.includes(d.pid)||B.winner)return;
+  const correct=B.opts[B.i][d.c|0]===B.order[B.i];
+  if(correct){B.winner=d.pid;B.players[d.pid].score++;B.winT=t0?(performance.now()-t0)/1000:0;B.phase='reveal';stopClock()}
+  else{B.wrong.push(d.pid);if(B.wrong.length>=Object.keys(B.players).length){B.phase='reveal';B.winT=0;stopClock()}}
+  push();hostDraw();
+}
+function drawLobby(){
+  if(!B||B.phase!=='lobby')return;
+  show('lobby');
+  const url=(ONLINE_OK&&!/github/.test(location.origin)?location.origin+location.pathname:PUBLIC)+'?room='+B.code;
+  if(qrFor!==url){qrFor=url;$('qr').textContent='';try{new QRCode($('qr'),{text:url,width:512,height:512,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qr').textContent='QR code 載入失敗，請同學輸入旁邊的網址'}}
+  $('roomCode').textContent=B.code;$('roomUrl').textContent=url;
+  const ok=hws&&hws.readyState===1,np=Object.keys(B.players).length;
+  $('roomStat').className='stat'+(ok?'':' bad');
+  $('roomStat').textContent=ok?`已連線，${np} 人加入（最多 39 人）`:(hErr?'連不上連線伺服器，請確認網路後重新整理。':'連線中…');
+  const box=$('roomPlayers');box.textContent='';
+  Object.values(B.players).forEach(p=>{const s=document.createElement('span');s.textContent=p.name;box.append(s)});
+  $('buzzGo').disabled=!ok||!np;$('buzzGo').style.opacity=(!ok||!np)?.4:1;
+}
+function openRoom(){
+  if(!ONLINE_OK){$('roomNote').textContent='這個預覽頁不能開班級搶答，請用這個網址打開：'+PUBLIC;return}
+  if(!B){B={code:rnd(5,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'),key:rnd(20,'abcdefghijklmnopqrstuvwxyz0123456789'),players:{},phase:'lobby',n:S.n}}
+  B.n=S.n;B.phase='lobby';hRetry=0;hErr=false;saveB();hostConnect();drawLobby();push();
+}
+function buzzStart(){
+  const n=Math.min(B.n,CARS.length);
+  B.order=shuffle(CARS).slice(0,n).map(c=>c.id);B.opts=B.order.map(id=>makeOptions(byId[id]));B.n=n;B.i=-1;
+  Object.values(B.players).forEach(p=>p.score=0);buzzQ();
+}
+function buzzQ(){B.i++;B.qid='q'+B.i+'-'+rnd(6,'abcdefghijklmnopqrstuvwxyz');B.wrong=[];B.winner=null;B.winT=0;B.phase='q';push();hostDraw(true)}
+function buzzNext(){
+  if(B.phase==='q'){B.phase='reveal';B.winT=0;stopClock();push();hostDraw();return}
+  if(B.i+1<B.n)buzzQ();else{B.phase='end';push();drawEnd()}
+}
+function hostDraw(fresh){
+  show('game');
+  const c=byId[B.order[B.i]],rev=B.phase==='reveal';
+  $('pos').textContent=(B.i+1)+' / '+B.n;$('fill').style.width=((B.i+(rev?1:0))/B.n*100)+'%';
+  $('score').parentNode.firstChild.textContent='參加 ';$('score').textContent=Object.keys(B.players).length;
+  if(fresh){const iq=$('imgQ');t0=0;iq.onload=iq.onerror=startClock;$('timer').textContent='⏱ 0.0 秒';iq.src='img/'+c.id+'_q.jpg';$('imgA').removeAttribute('src');$('photo').classList.remove('reveal')}
+  else if($('imgQ').getAttribute('src')!=='img/'+c.id+'_q.jpg'){$('imgQ').src='img/'+c.id+'_q.jpg'}
+  $('tag').textContent=rev?name(c):'車標已遮住';$('credit').textContent='照片：'+c.a+'｜'+c.l;
+  document.querySelector('.q').textContent=rev?'答案揭曉':'這是哪一台車？手機搶答！';
+  const box=$('opts');box.textContent='';
+  B.opts[B.i].forEach((id,k)=>{const b=document.createElement('div');b.className='opt'+(rev&&id===c.id?' right':'');const key=document.createElement('span');key.className='k';key.textContent='ABCD'[k];const t=document.createElement('span');t.textContent=name(byId[id]);b.append(key,t);box.append(b)});
+  const fb=$('fb');fb.textContent='';fb.className='fb'+(rev?(B.winner?' ok':' no'):'');
+  const wr=B.wrong.map(p=>B.players[p]?B.players[p].name:'').filter(Boolean);
+  if(rev){
+    $('imgA').src='img/'+c.id+'_a.jpg';$('photo').classList.add('reveal');
+    const b=document.createElement('b');b.textContent=B.winner?`🎉 ${B.players[B.winner].name} 搶答成功！+1 分${B.winT?'（'+fmt(B.winT)+'）':''}`:'這題沒有人答對';
+    const p=document.createElement('div');p.textContent='尾燈特徵：'+c.h+'。';fb.append(b,p);
+    if(B.winT)$('timer').textContent='⏱ '+fmt(B.winT);
+  }else{const b=document.createElement('div');b.textContent=wr.length?'答錯（這題不能再答）：'+wr.join('、'):'等待搶答中…';fb.append(b)}
+  const rb=$('rankBox');rb.classList.remove('hide');rb.textContent='';
+  ranked().slice(0,10).forEach(r=>{const li=document.createElement('li'),s=document.createElement('b');li.textContent=r.name+' ';s.textContent=r.score;li.append(s);rb.append(li)});
+  const nb=$('nextBtn');nb.classList.remove('hide');nb.textContent=rev?(B.i+1<B.n?'下一題 →':'看排行榜'):'沒人答對，公布答案';
+}
+function drawEnd(){
+  show('bend');stopClock();
+  const ol=$('podium');ol.textContent='';const list=ranked();let pos=0,last=null;
+  list.forEach((r,k)=>{if(r.score!==last){pos=k+1;last=r.score}
+    const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span'),c=document.createElement('span');
+    if(pos===1&&r.score>0)li.className='first';a.className='pos';a.textContent='第 '+pos+' 名';b.textContent=r.name;c.className='pts';c.textContent=r.score+' 分';li.append(a,b,c);ol.append(li)});
+}
+function closeRoom(){B=null;store.set('tl-buzz',null);if(hws){const o=hws;hws=null;try{o.close()}catch(e){}}qrFor='';S.phase='start';render()}
+$('roomBtn').onclick=openRoom;$('buzzGo').onclick=()=>{if(B&&Object.keys(B.players).length)buzzStart()};
+$('buzzEnd').onclick=$('buzzEnd2').onclick=closeRoom;
+$('buzzAgain').onclick=()=>{B.phase='lobby';push();drawLobby()};
+if(!ONLINE_OK)$('roomNote').textContent='班級搶答要用 GitHub 網址開啟才能連線（這個預覽頁只能自己玩）。';
+
+/* ================= 班級搶答（學生手機） ================= */
+function studentApp(){
+  show('stu');document.querySelector('footer').classList.add('hide');
+  const root=$('stu');
+  let pid=store.get('tl-pid',null);if(!pid){pid=rnd(12,'abcdefghijklmnopqrstuvwxyz0123456789');store.set('tl-pid',pid)}
+  let nm=store.get('tl-name',''),st=null,ws=null,opened=false,retry=0,dead=false,sent={},lastJoin=0;
+  const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+  const send=o=>{if(ws&&ws.readyState===1)try{ws.send(JSON.stringify(o))}catch(e){}};
+  const join=()=>{if(nm&&Date.now()-lastJoin>1500){lastJoin=Date.now();send({t:'ans',qid:'join',data:{pid,name:nm}})}};
+  function connect(){
+    try{ws=new WebSocket(`${API}/room/${JOIN}?role=team&team=${1+(Math.random()*8|0)}`)}catch(e){dead=true;draw();return}
+    const me=ws;
+    me.onopen=()=>{opened=true;retry=0;lastJoin=0;join();draw()};
+    me.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.t!=='state')return;st=m.state;if(st&&nm&&st.scores&&st.scores[pid]===undefined)join();draw()};
+    me.onclose=()=>{if(ws!==me)return;ws=null;retry++;if(!opened&&retry>=3){dead=true;draw();return}draw();setTimeout(connect,Math.min(6000,1000*retry))};
+    me.onerror=()=>{};
+  }
+  function draw(){
+    root.textContent='';
+    if(dead){root.append(el('h2','','連不上房間'),el('p','','請再掃一次老師螢幕上的 QR code，或請老師重新開房間。'));return}
+    if(!nm){
+      const f=el('form'),i=el('input');i.id='stuName';i.maxLength=10;i.placeholder='座號或暱稱';i.autocomplete='off';
+      const b=el('button','go','加入搶答');b.type='submit';
+      f.style.cssText='display:grid;gap:14px';f.append(i,b);
+      f.onsubmit=e=>{e.preventDefault();const v=i.value.trim().slice(0,10);if(!v)return;nm=v;store.set('tl-name',nm);lastJoin=0;join();draw()};
+      root.append(el('h2','','尾燈猜車王'),el('p','','輸入座號或暱稱（最多 10 個字）'),f);return;
+    }
+    const sc=st&&st.scores?st.scores[pid]:undefined;
+    const me=el('div','me');me.append(el('span','',nm),el('b','',(sc||0)+' 分'));root.append(me);
+    if(!ws||!st){root.append(el('h2','','連線中…'));return}
+    if(st.phase==='lobby'){root.append(el('h2','',sc===undefined?'加入中…':'已加入！'),el('p','','請看大螢幕，等老師開始'));return}
+    if(st.phase==='end'){
+      const r=st.rank||[];let pos=0,last=null,mine=0;r.forEach((x,k)=>{if(x[2]!==last){pos=k+1;last=x[2]}if(x[0]===pid)mine=pos});
+      root.append(el('h2','',mine?`你是第 ${mine} 名`:'比賽結束'),el('div','banner info',`總共答對 ${sc||0} 題`),el('p','','排行榜請看大螢幕'));return;
+    }
+    root.append(el('p','',`第 ${st.i+1} / ${st.n} 題・看大螢幕的照片`));
+    const iWrong=(st.wrong||[]).includes(pid)||sent[st.qid]!==undefined&&st.phase==='q'&&false;
+    if(st.phase==='reveal'){
+      const win=st.winner&&st.winner.pid===pid;
+      root.append(el('div','banner '+(win?'ok':st.winner?'info':'no'),win?'🎉 你搶到了！+1 分':st.winner?`${st.winner.name} 搶答成功`:'這題沒有人答對'));
+    }else if(iWrong)root.append(el('div','banner no','答錯了！這一題不能再答'));
+    const box=el('div','opts');
+    (st.opts||[]).forEach((t,k)=>{
+      const b=el('button','opt',t);
+      if(st.phase==='reveal'){b.disabled=true;if(k===st.ans)b.classList.add('right');else if(sent[st.qid]===k)b.classList.add('wrong')}
+      else if(iWrong||sent[st.qid]!==undefined){b.disabled=true;if(sent[st.qid]===k)b.classList.add('wrong')}
+      else b.onclick=()=>{sent[st.qid]=k;send({t:'ans',qid:st.qid,data:{pid,c:k}});draw()};
+      box.append(b)});
+    root.append(box);
+    if(st.phase==='q'&&sent[st.qid]!==undefined&&!iWrong)root.append(el('p','','已送出…'));
+  }
+  connect();draw();
+}
+
+const hot=window.claude&&window.claude.hot;
+function boot(d){
+  if(JOIN){studentApp();return}
+  const sb=ONLINE_OK?store.get('tl-buzz',null):null;
+  if(sb&&sb.code&&sb.players){B=sb;S.n=B.n||10;hostConnect();if(B.phase==='lobby')drawLobby();else if(B.phase==='end')drawEnd();else hostDraw(true);return}
+  if(d&&d.order&&d.order.every(id=>byId[id])&&d.phase){S=d;if(!S.times)S.times=[]}render()}
+if(hot&&hot.snapshot)hot.snapshot(()=>S);
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+</script>
+</body>
+</html>

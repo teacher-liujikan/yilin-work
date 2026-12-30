@@ -18,6 +18,7 @@
 | `hort-monopoly-a/` | 園藝科大富翁（插圖升級版A）（Q 版台灣農村素材，img/ 內為切好的素材） |
 | `hort-monopoly-3d/` | 園藝科大富翁 3D（three.js 低彩度棋盤；class.js 班級連線，後台用 yizi-room；index.html 由 A 版加工而來） |
 | `tournament-bracket/` | 分組競賽 晉級樹狀圖（淘汰賽賽程、奇數組輪空、晉級與奪冠動畫） |
+| `taillight/` | 尾燈猜車王（看尾燈猜車款 60 台；單人計時、班級掃碼搶答；連線用 Cloudflare yizi-room） |
 | `agri-quest/` | 農業概論 第一次聯合模擬考 闖關測驗（50 題・5 關） |
 | `agri-review/` | 農業概論 第一次聯合模擬考 學生自我檢討 |
 | `agri-ch3/` | 農業概論 第三章 作物生產 總複習（教學＋QR 小測驗） |
