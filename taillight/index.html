@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>尾燈猜車王</title>
-<meta name="claude:search" content="尾燈猜車王是一個看車尾燈猜車款的選擇題遊戲，共 70 台車。畫面顯示遮住車標的車尾照片，玩家從四個選項選出車款，答題後揭曉車標與尾燈特徵，畫面上有計時器記錄每題作答時間，最後顯示成績、平均答題速度與錯題回顧。也可以開班級搶答，學生用手機掃 QR code 加入，最先答對的人得分，最後顯示每個人的分數排行。深色車庫風格，也可稱為猜車遊戲、汽車尾燈測驗。">
+<meta name="claude:search" content="尾燈猜車王是一個看車尾燈猜車款的選擇題遊戲，共 80 台車。畫面顯示遮住車標的車尾照片，玩家從四個選項選出車款，答題後揭曉車標，連續答對有連擊加分，畫面上有計時器記錄每題作答時間，最後顯示成績、平均答題速度與錯題回顧。也可以開班級搶答，學生用手機掃 QR code 加入，最先答對的人得分，最後顯示每個人的分數排行。深色車庫風格，也可稱為猜車遊戲、汽車尾燈測驗。">
 <style>
 :root{--bg:#0d0e11;--panel:#17191e;--line:#2a2d35;--ink:#f2f2f0;--dim:#9a9ca3;--red:#ff3b30;--amber:#ffb020;--ok:#2fbf71;--bad:#ff5a52}
 *{box-sizing:border-box}
@@ -43,12 +43,13 @@ h1{font-size:clamp(40px,8vw,84px);margin:0;letter-spacing:.06em;font-weight:900}
     <button data-n="10" aria-pressed="true">10 題<small>暖身</small></button>
     <button data-n="20" aria-pressed="false">20 題<small>挑戰</small></button>
     <button data-n="40" aria-pressed="false">40 題<small>進階</small></button>
-    <button data-n="70" aria-pressed="false">70 題<small>全部車款</small></button>
+    <button data-n="80" aria-pressed="false">80 題<small>全部車款</small></button>
   </div>
   <div class="pick">
     <button class="go" id="goBtn">自己玩</button>
     <button class="go alt" id="roomBtn">開班級搶答</button>
   </div>
+  <p class="sub small">連續答對有連擊加分：連擊第 2 題 +2 分、第 3 題 +3 分…最多 +5 分。</p>
   <p class="sub small" id="roomNote">班級搶答：同學用手機掃 QR code 加入，看大螢幕的照片，在手機上搶答。</p>
 </section>
 
@@ -86,8 +87,9 @@ h1{font-size:clamp(40px,8vw,84px);margin:0;letter-spacing:.06em;font-weight:900}
   <div class="bar">
     <span id="pos">1 / 10</span>
     <div class="track"><div class="fill" id="fill"></div></div>
-    <span class="score">答對 <b id="score">0</b></span>
+    <span class="score"><span id="scoreLab">積分</span> <b id="score">0</b></span>
     <span class="timer" id="timer" aria-label="本題作答時間">⏱ 0.0 秒</span>
+    <button class="linkbtn" id="quitBtn">結束遊戲</button>
   </div>
   <div class="stage">
     <div class="photo" id="photo">
@@ -151,8 +153,16 @@ details ol{columns:2;column-gap:28px;padding-left:22px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips span{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:4px 14px;font-weight:700}
 .stat{font-weight:700;color:var(--ok)}.stat.bad{color:var(--bad)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:grid;place-items:center;padding:16px}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;gap:16px;text-align:center;max-width:440px}
+.next{cursor:pointer;animation:blink 1.4s ease-in-out infinite}@keyframes blink{50%{opacity:.55}}
 .linkbtn{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 16px;color:var(--dim)}
 </style>
+<div id="modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="modalT">
+  <div class="mcard"><h2 id="modalT" style="margin:0">確定要結束遊戲嗎？</h2>
+  <p class="sub small" style="margin:0">結束後會直接結算目前的分數。</p>
+  <div class="pick"><button class="go" id="quitYes">確定結束</button><button class="go alt" id="quitNo">繼續遊戲</button></div></div>
+</div>
 <section id="lobby" class="hide">
   <div class="qrbox" id="qr"></div>
   <div style="display:grid;gap:12px">
@@ -161,7 +171,7 @@ details ol{columns:2;column-gap:28px;padding-left:22px}
     <div class="url" id="roomUrl"></div>
     <div class="stat" id="roomStat"></div>
     <div class="chips" id="roomPlayers"></div>
-    <p class="sub small" style="margin:0">規則：最先答對的人得 1 分，這一題就結束，4 秒後自動進入下一題。答錯的人這一題不能再答，其他人可以繼續搶。</p>
+    <p class="sub small" style="margin:0">規則：最先答對的人得分，這一題就結束。同一個人連續搶到有連擊加分（第 2 題 +2、第 3 題起 +3）。答錯的人這一題不能再答，其他人可以繼續搶。</p>
     <div class="pick" style="justify-content:flex-start">
       <button class="go" id="buzzGo">開始搶答</button>
       <button class="linkbtn" id="buzzEnd">結束連線</button>
@@ -207,13 +217,15 @@ footer{text-align:center;color:var(--dim);font-size:13px;padding:14px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const CARS=[{"id": "mazda3", "b": "Mazda", "m": "Mazda3", "t": "hatch", "h": "兩顆並排的圓形燈環", "f": "2019 Mazda3 SE-L 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "civic", "b": "Honda", "m": "Civic", "t": "sedan", "h": "扁長的橫向尾燈，一路延伸到行李廂蓋", "f": "2022 Honda Civic Touring, rear 6.28.22.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "corollacross", "b": "Toyota", "m": "Corolla Cross", "t": "suv", "h": "細長的橫向尾燈，延伸到尾門上", "f": "Toyota Corolla Cross Hybrid Z rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "rav4", "b": "Toyota", "m": "RAV4", "t": "suv", "h": "稜角分明的橫向尾燈，上緣由銀色飾條相連", "f": "2024 Toyota RAV4 Cruiser Hybrid rear.jpg", "a": "LuvsMG481", "l": "CC BY-SA 4.0"}, {"id": "altis", "b": "Toyota", "m": "Corolla Altis", "t": "sedan", "h": "細長尾燈，中間以鍍鉻飾條相連", "f": "2019 Toyota Corolla Altis (rear).jpg", "a": "User3204", "l": "CC BY-SA 4.0"}, {"id": "camry", "b": "Toyota", "m": "Camry", "t": "sedan", "h": "尾燈外側多了一道向下延伸的黑色飾條", "f": "2020 Toyota Camry XSE rear.jpg", "a": "Throwawayacc222", "l": "CC0"}, {"id": "gr86", "b": "Toyota", "m": "GR86", "t": "sport", "h": "尾燈與鴨尾造型的行李廂蓋連成一線", "f": "Toyota GR86 SZ rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "alphard", "b": "Toyota", "m": "Alphard", "t": "mpv", "h": "尾燈往中央延伸，像一對展開的翅膀", "f": "Toyota ALPHARD Z (3BA-AGH40W-PFXLK) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "crv", "b": "Honda", "m": "CR-V", "t": "suv", "h": "招牌的直立式 L 形尾燈", "f": "2023 Honda CR-V EXL, rear 3.23.23.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "fit", "b": "Honda", "m": "Fit", "t": "hatch", "h": "橫向延伸到尾門的 LED 尾燈", "f": "Honda FIT HOME 2WD (6BA-GR1) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "kicks", "b": "Nissan", "m": "Kicks", "t": "suv", "h": "迴力鏢造型的尾燈", "f": "2020 Nissan Kicks e-Power VL (Rear).jpg", "a": "Chanokchon", "l": "CC BY-SA 4.0"}, {"id": "sentra", "b": "Nissan", "m": "Sentra", "t": "sedan", "h": "迴力鏢造型的扁長尾燈", "f": "2020 Nissan Sentra SV, rear 10.22.20.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "gtr", "b": "Nissan", "m": "GT-R", "t": "sport", "h": "四顆圓形尾燈，是 GT-R 的經典標誌", "f": "Nissan GT-R (4BA-R35) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "forester", "b": "Subaru", "m": "Forester", "t": "suv", "h": "ㄈ字形（C 形）尾燈", "f": "Subaru FORESTER Premium (5BA-SK9) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "wrx", "b": "Subaru", "m": "WRX", "t": "sedan", "h": "ㄈ字形的紅色燈條", "f": "2022 Subaru WRX rear.jpg", "a": "DestinationFearFan", "l": "CC BY-SA 4.0"}, {"id": "nx", "b": "Lexus", "m": "NX", "t": "suv", "h": "貫穿式燈條，兩端呈 L 形", "f": "2022 Lexus NX 350, rear 3.7.22.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "is", "b": "Lexus", "m": "IS", "t": "sedan", "h": "貫穿式燈條，兩端向下折成 L 形", "f": "2021 Lexus IS 350 Rear.jpg", "a": "IARentz", "l": "CC BY-SA 4.0"}, {"id": "rx", "b": "Lexus", "m": "RX", "t": "suv", "h": "一條貫穿車尾的橫向燈條", "f": "2023 Lexus RX 350 (rear).jpg", "a": "Carlito714", "l": "CC BY-SA 4.0"}, {"id": "cx5", "b": "Mazda", "m": "CX-5", "t": "suv", "h": "細長橫向尾燈，裡面藏著圓形燈環", "f": "2017 Mazda CX-5 CDTi 2.2 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "mx5", "b": "Mazda", "m": "MX-5", "t": "sport", "h": "圓形尾燈搭配向內延伸的燈條", "f": "2016 Mazda MX-5 Sport NAV 1.5 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "swift", "b": "Suzuki", "m": "Swift", "t": "hatch", "h": "位置偏高的直立式尾燈", "f": "2017 Suzuki Swift SZ-L 1.2 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "jimny", "b": "Suzuki", "m": "Jimny", "t": "suv", "h": "尾燈裝在後保險桿上，車尾還背著備胎", "f": "2019 Suzuki Jimny SZ5 4X4 Automatic 1.5 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "focus", "b": "Ford", "m": "Focus", "t": "hatch", "h": "橫向尾燈延伸到尾門上", "f": "2018 Ford Focus ST-Line Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "mustang", "b": "Ford", "m": "Mustang", "t": "sport", "h": "左右各三條直立燈條，是野馬的經典標誌", "f": "2018 Ford Mustang GT 5.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "model3", "b": "Tesla", "m": "Model 3", "t": "sedan", "h": "C 形燈條，新款把整組尾燈做在行李廂蓋上", "f": "Tesla Model 3 RWD Facelift Midnight Silver Metallic - rear.jpg", "a": "Ethan Llamas", "l": "CC BY-SA 4.0"}, {"id": "modely", "b": "Tesla", "m": "Model Y", "t": "suv", "h": "新款的貫穿式間接照明燈條", "f": "Tesla Model Y 2025 RWD Quicksilver - rear.jpg", "a": "Ethan Llamas", "l": "CC BY-SA 4.0"}, {"id": "bmw3", "b": "BMW", "m": "3 系列", "t": "sedan", "h": "立體的 L 形尾燈", "f": "2019 BMW 320d xDrive M Sport 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "cclass", "b": "Mercedes-Benz", "m": "C-Class", "t": "sedan", "h": "三角形尾燈，延伸到行李廂蓋", "f": "Mercedes-Benz C 200 AVANTGARDE (W206) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "aclass", "b": "Mercedes-Benz", "m": "A-Class", "t": "hatch", "h": "橫向扁長的尾燈", "f": "Mercedes-Benz A 180 Style (W177) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "q8", "b": "Audi", "m": "Q8", "t": "suv", "h": "貫穿式燈條連接左右尾燈", "f": "2018 Audi Q8 S Line 50 TDi Quattro 3.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "golf", "b": "Volkswagen", "m": "Golf", "t": "hatch", "h": "橫向的 L 形 LED 尾燈", "f": "2020 Volkswagen Golf Style 1.5 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "p911", "b": "Porsche", "m": "911", "t": "sport", "h": "貫穿整個車尾的細長燈條", "f": "Porsche 911 992 GT3 Rear.jpg", "a": "MrWalkr", "l": "CC BY-SA 4.0"}, {"id": "taycan", "b": "Porsche", "m": "Taycan", "t": "sport", "h": "貫穿式燈條，中央嵌著立體字樣", "f": "2020 Porsche Taycan 4S 79kWh Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "xc60", "b": "Volvo", "m": "XC60", "t": "suv", "h": "沿著車尾兩側往上延伸的直立 L 形尾燈", "f": "2018 Volvo XC60 R-Design D5 P-Pulse 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "mini", "b": "MINI", "m": "Cooper", "t": "hatch", "h": "圓角方形的直立尾燈，外圈鍍鉻", "f": "2018 Mini Cooper S Seven 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "tucson", "b": "Hyundai", "m": "Tucson", "t": "suv", "h": "貫穿式燈條加上兩側尖牙狀的燈組", "f": "2021 Hyundai Tucson Ultimate T-GDi MHEV 1.6 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "ioniq5", "b": "Hyundai", "m": "IONIQ 5", "t": "suv", "h": "像素方塊組成的尾燈", "f": "2021 Hyundai Ioniq 5 Premium EV - 54kWh (170PS) Electric - Silver - 02-2025, Rear.jpg", "a": "Harvey Bold", "l": "CC0"}, {"id": "ev6", "b": "Kia", "m": "EV6", "t": "suv", "h": "橫貫車尾並向兩側下彎的弧形燈條", "f": "2022 Kia EV6 rear.jpg", "a": "DestinationFearFan", "l": "CC BY-SA 4.0"}, {"id": "p3008", "b": "Peugeot", "m": "3008", "t": "suv", "h": "三道斜斜的「獅爪」尾燈", "f": "Peugeot 3008 GT Line DEBUT EDITION (ABA-P845G01) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "macan", "b": "Porsche", "m": "Macan", "t": "suv", "h": "貫穿式燈條（小改款後的樣式）", "f": "2020 Porsche Macan GTS grey rear.jpg", "a": "Throwawayacc222", "l": "CC0"}, {"id": "kuga", "b": "Ford", "m": "Kuga", "t": "suv", "h": "橫向尾燈延伸到尾門，下緣向內收", "f": "2020 Ford Kuga ST-Line Plug-In Hybrid Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "x5", "b": "BMW", "m": "X5", "t": "suv", "h": "立體的橫向 L 形尾燈", "f": "2019 BMW X5 M50d 3.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "a4", "b": "Audi", "m": "A4", "t": "sedan", "h": "扁長的橫向尾燈，內有細密的 LED 燈條", "f": "2018 Audi A4 2.0T quattro rear 4.15.18.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "tiguan", "b": "Volkswagen", "m": "Tiguan", "t": "suv", "h": "橫向尾燈，裡面是 L 形的 LED 光條", "f": "2021 Volkswagen Tiguan R 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "v60", "b": "Volvo", "m": "V60", "t": "hatch", "h": "沿著尾窗兩側往上延伸的 L 形尾燈", "f": "2018 Volvo V60 Momentum PRO D4 Automatic 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "wrangler", "b": "Jeep", "m": "Wrangler", "t": "suv", "h": "方形尾燈凸出在車身兩側，車尾背著備胎", "f": "2018 Jeep Wrangler (JL) rear 4.22.18.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "outlander", "b": "Mitsubishi", "m": "Outlander", "t": "suv", "h": "T 字形的扁長橫向尾燈", "f": "2022 Mitsubishi Outlander ES 2WD 7seater rear.jpg", "a": "LuvsMG481", "l": "CC BY-SA 4.0"}, {"id": "defender", "b": "Land Rover", "m": "Defender", "t": "suv", "h": "方塊造型的直立尾燈，車尾背著備胎", "f": "Land Rover DEFENDER 110 SE EXPLORER PACK (L663) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "yariscross", "b": "Toyota", "m": "Yaris Cross", "t": "suv", "h": "貫穿式燈條，兩側尾燈向外上揚", "f": "2020-2024 Toyota Yaris Cross Hybrid Z rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "sienta", "b": "Toyota", "m": "Sienta", "t": "mpv", "h": "直立的ㄈ字形（C 形）紅色燈條", "f": "2022 Toyota Sienta Hybrid Z rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "prius", "b": "Toyota", "m": "Prius", "t": "hatch", "h": "貫穿式燈條，兩端向下折", "f": "2023 Toyota Prius Z PHEV rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "xtrail", "b": "Nissan", "m": "X-Trail", "t": "suv", "h": "迴力鏢造型的橫向尾燈", "f": "Nissan X-Trail T33 G e-4ORCE rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "ux", "b": "Lexus", "m": "UX", "t": "suv", "h": "貫穿式燈條，兩端像尾翼一樣立起來", "f": "2020 Lexus UX 250h F Sport CVT 4X2 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "cx30", "b": "Mazda", "m": "CX-30", "t": "suv", "h": "細長尾燈裡藏著圓形燈環", "f": "2019 Mazda CX-30 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "sportage", "b": "Kia", "m": "Sportage", "t": "suv", "h": "貫穿式細燈條連接兩側迴力鏢形尾燈", "f": "2022 KIA Sportage GT-Line - 1598cc 1.6 (148PS) Petrol - Orange Fusion - 02-2025, Rear.jpg", "a": "Harvey Bold", "l": "CC0"}, {"id": "kona", "b": "Hyundai", "m": "Kona", "t": "suv", "h": "上層細長尾燈、下層方向燈分開的分離式設計", "f": "2023 Hyundai Kona N-Line rear.jpg", "a": "LuvsMG481", "l": "CC BY-SA 4.0"}, {"id": "supra", "b": "Toyota", "m": "GR Supra", "t": "sport", "h": "細長上揚的尾燈，配上鴨尾造型的車尾", "f": "Toyota GR Supra SZ (3BA-DB82-ZSRW) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "cayenne", "b": "Porsche", "m": "Cayenne", "t": "suv", "h": "貫穿式燈條，中央嵌著立體字樣", "f": "2018 Porsche Cayenne S Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "bmw5", "b": "BMW", "m": "5 系列", "t": "sedan", "h": "立體的 L 形尾燈", "f": "2018 BMW 5-Series 520d M Sport (Rear).jpg", "a": "Chanokchon", "l": "CC BY-SA 4.0"}, {"id": "glc", "b": "Mercedes-Benz", "m": "GLC", "t": "suv", "h": "橫向尾燈，延伸到尾門上", "f": "2018 Mercedes-Benz GLC 250d 4MATIC AMG Line Premium Automatic 2.1 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "outback", "b": "Subaru", "m": "Outback", "t": "suv", "h": "ㄈ字形（C 形）尾燈，延伸到尾門上", "f": "2020 Subaru Outback Premium AWD, rear 2.29.20.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "evoque", "b": "Land Rover", "m": "Range Rover Evoque", "t": "suv", "h": "又扁又細的橫向尾燈，中間以黑色飾板相連", "f": "2019 Land Rover Range Rover Evoque D180 SE Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "leaf", "b": "Nissan", "m": "Leaf", "t": "hatch", "h": "迴力鏢造型尾燈，搭配黑色尾門飾板", "f": "2018 Nissan Leaf Tekna Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "yaris", "b": "Toyota", "m": "Yaris", "t": "hatch", "h": "尾燈與黑色飾板連成一體，向兩側凸出", "f": "2020-2024 Toyota Yaris Z rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "polo", "b": "Volkswagen", "m": "Polo", "t": "hatch", "h": "方正的尾燈，裡面是橫條紋路", "f": "2018 Volkswagen Polo SE 1.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "a6", "b": "Audi", "m": "A6", "t": "sedan", "h": "橫向尾燈，中間以鍍鉻飾條相連", "f": "2018 Audi A6 TDi Quattro Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "es", "b": "Lexus", "m": "ES", "t": "sedan", "h": "L 形尾燈，上緣有鍍鉻飾條貫穿", "f": "2021 Lexus ES300h Premium (Rear).jpg", "a": "Chanokchon", "l": "CC BY-SA 4.0"}, {"id": "a3", "b": "Audi", "m": "A3", "t": "sedan", "h": "楔形的橫向尾燈，尾端向上收尖", "f": "2020 Audi A3 S Line 35 TFSi Saloon 1.5 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "xc40", "b": "Volvo", "m": "XC40", "t": "suv", "h": "沿著尾窗往上延伸的直立 L 形尾燈", "f": "2018 Volvo XC40 Momentum PRO D3 AWD 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "kodiaq", "b": "Skoda", "m": "Kodiaq", "t": "suv", "h": "水晶切割風格的 C 形尾燈", "f": "2018 Skoda Kodiaq Scout TDi SCR 4X4 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}];
+const CARS=[{"id": "mazda3", "b": "Mazda", "m": "Mazda3", "t": "hatch", "f": "2019 Mazda3 SE-L 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "civic", "b": "Honda", "m": "Civic", "t": "sedan", "f": "2022 Honda Civic Touring, rear 6.28.22.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "corollacross", "b": "Toyota", "m": "Corolla Cross", "t": "suv", "f": "Toyota Corolla Cross Hybrid Z rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "rav4", "b": "Toyota", "m": "RAV4", "t": "suv", "f": "2024 Toyota RAV4 Cruiser Hybrid rear.jpg", "a": "LuvsMG481", "l": "CC BY-SA 4.0"}, {"id": "altis", "b": "Toyota", "m": "Corolla Altis", "t": "sedan", "f": "2019 Toyota Corolla Altis (rear).jpg", "a": "User3204", "l": "CC BY-SA 4.0"}, {"id": "camry", "b": "Toyota", "m": "Camry", "t": "sedan", "f": "2020 Toyota Camry XSE rear.jpg", "a": "Throwawayacc222", "l": "CC0"}, {"id": "gr86", "b": "Toyota", "m": "GR86", "t": "sport", "f": "Toyota GR86 SZ rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "alphard", "b": "Toyota", "m": "Alphard", "t": "mpv", "f": "Toyota ALPHARD Z (3BA-AGH40W-PFXLK) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "crv", "b": "Honda", "m": "CR-V", "t": "suv", "f": "2023 Honda CR-V EXL, rear 3.23.23.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "fit", "b": "Honda", "m": "Fit", "t": "hatch", "f": "Honda FIT HOME 2WD (6BA-GR1) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "kicks", "b": "Nissan", "m": "Kicks", "t": "suv", "f": "2020 Nissan Kicks e-Power VL (Rear).jpg", "a": "Chanokchon", "l": "CC BY-SA 4.0"}, {"id": "sentra", "b": "Nissan", "m": "Sentra", "t": "sedan", "f": "2020 Nissan Sentra SV, rear 10.22.20.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "gtr", "b": "Nissan", "m": "GT-R", "t": "sport", "f": "Nissan GT-R (4BA-R35) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "forester", "b": "Subaru", "m": "Forester", "t": "suv", "f": "Subaru FORESTER Premium (5BA-SK9) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "wrx", "b": "Subaru", "m": "WRX", "t": "sedan", "f": "2022 Subaru WRX rear.jpg", "a": "DestinationFearFan", "l": "CC BY-SA 4.0"}, {"id": "nx", "b": "Lexus", "m": "NX", "t": "suv", "f": "2022 Lexus NX 350, rear 3.7.22.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "is", "b": "Lexus", "m": "IS", "t": "sedan", "f": "2021 Lexus IS 350 Rear.jpg", "a": "IARentz", "l": "CC BY-SA 4.0"}, {"id": "rx", "b": "Lexus", "m": "RX", "t": "suv", "f": "2023 Lexus RX 350 (rear).jpg", "a": "Carlito714", "l": "CC BY-SA 4.0"}, {"id": "cx5", "b": "Mazda", "m": "CX-5", "t": "suv", "f": "2017 Mazda CX-5 CDTi 2.2 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "mx5", "b": "Mazda", "m": "MX-5", "t": "sport", "f": "2016 Mazda MX-5 Sport NAV 1.5 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "swift", "b": "Suzuki", "m": "Swift", "t": "hatch", "f": "2017 Suzuki Swift SZ-L 1.2 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "jimny", "b": "Suzuki", "m": "Jimny", "t": "suv", "f": "2019 Suzuki Jimny SZ5 4X4 Automatic 1.5 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "focus", "b": "Ford", "m": "Focus", "t": "hatch", "f": "2018 Ford Focus ST-Line Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "mustang", "b": "Ford", "m": "Mustang", "t": "sport", "f": "2018 Ford Mustang GT 5.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "model3", "b": "Tesla", "m": "Model 3", "t": "sedan", "f": "Tesla Model 3 RWD Facelift Midnight Silver Metallic - rear.jpg", "a": "Ethan Llamas", "l": "CC BY-SA 4.0"}, {"id": "modely", "b": "Tesla", "m": "Model Y", "t": "suv", "f": "Tesla Model Y 2025 RWD Quicksilver - rear.jpg", "a": "Ethan Llamas", "l": "CC BY-SA 4.0"}, {"id": "bmw3", "b": "BMW", "m": "3 系列", "t": "sedan", "f": "2019 BMW 320d xDrive M Sport 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "cclass", "b": "Mercedes-Benz", "m": "C-Class", "t": "sedan", "f": "Mercedes-Benz C 200 AVANTGARDE (W206) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "aclass", "b": "Mercedes-Benz", "m": "A-Class", "t": "hatch", "f": "Mercedes-Benz A 180 Style (W177) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "q8", "b": "Audi", "m": "Q8", "t": "suv", "f": "2018 Audi Q8 S Line 50 TDi Quattro 3.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "golf", "b": "Volkswagen", "m": "Golf", "t": "hatch", "f": "2020 Volkswagen Golf Style 1.5 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "p911", "b": "Porsche", "m": "911", "t": "sport", "f": "Porsche 911 992 GT3 Rear.jpg", "a": "MrWalkr", "l": "CC BY-SA 4.0"}, {"id": "taycan", "b": "Porsche", "m": "Taycan", "t": "sport", "f": "2020 Porsche Taycan 4S 79kWh Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "xc60", "b": "Volvo", "m": "XC60", "t": "suv", "f": "2018 Volvo XC60 R-Design D5 P-Pulse 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "mini", "b": "MINI", "m": "Cooper", "t": "hatch", "f": "2018 Mini Cooper S Seven 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "tucson", "b": "Hyundai", "m": "Tucson", "t": "suv", "f": "2021 Hyundai Tucson Ultimate T-GDi MHEV 1.6 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "ioniq5", "b": "Hyundai", "m": "IONIQ 5", "t": "suv", "f": "2021 Hyundai Ioniq 5 Premium EV - 54kWh (170PS) Electric - Silver - 02-2025, Rear.jpg", "a": "Harvey Bold", "l": "CC0"}, {"id": "ev6", "b": "Kia", "m": "EV6", "t": "suv", "f": "2022 Kia EV6 rear.jpg", "a": "DestinationFearFan", "l": "CC BY-SA 4.0"}, {"id": "p3008", "b": "Peugeot", "m": "3008", "t": "suv", "f": "Peugeot 3008 GT Line DEBUT EDITION (ABA-P845G01) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "macan", "b": "Porsche", "m": "Macan", "t": "suv", "f": "2020 Porsche Macan GTS grey rear.jpg", "a": "Throwawayacc222", "l": "CC0"}, {"id": "kuga", "b": "Ford", "m": "Kuga", "t": "suv", "f": "2020 Ford Kuga ST-Line Plug-In Hybrid Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "x5", "b": "BMW", "m": "X5", "t": "suv", "f": "2019 BMW X5 M50d 3.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "a4", "b": "Audi", "m": "A4", "t": "sedan", "f": "2018 Audi A4 2.0T quattro rear 4.15.18.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "tiguan", "b": "Volkswagen", "m": "Tiguan", "t": "suv", "f": "2021 Volkswagen Tiguan R 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "v60", "b": "Volvo", "m": "V60", "t": "hatch", "f": "2018 Volvo V60 Momentum PRO D4 Automatic 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "wrangler", "b": "Jeep", "m": "Wrangler", "t": "suv", "f": "2018 Jeep Wrangler (JL) rear 4.22.18.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "outlander", "b": "Mitsubishi", "m": "Outlander", "t": "suv", "f": "2022 Mitsubishi Outlander ES 2WD 7seater rear.jpg", "a": "LuvsMG481", "l": "CC BY-SA 4.0"}, {"id": "defender", "b": "Land Rover", "m": "Defender", "t": "suv", "f": "Land Rover DEFENDER 110 SE EXPLORER PACK (L663) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "yariscross", "b": "Toyota", "m": "Yaris Cross", "t": "suv", "f": "2020-2024 Toyota Yaris Cross Hybrid Z rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "sienta", "b": "Toyota", "m": "Sienta", "t": "mpv", "f": "2022 Toyota Sienta Hybrid Z rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "prius", "b": "Toyota", "m": "Prius", "t": "hatch", "f": "2023 Toyota Prius Z PHEV rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "xtrail", "b": "Nissan", "m": "X-Trail", "t": "suv", "f": "Nissan X-Trail T33 G e-4ORCE rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "ux", "b": "Lexus", "m": "UX", "t": "suv", "f": "2020 Lexus UX 250h F Sport CVT 4X2 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "cx30", "b": "Mazda", "m": "CX-30", "t": "suv", "f": "2019 Mazda CX-30 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "sportage", "b": "Kia", "m": "Sportage", "t": "suv", "f": "2022 KIA Sportage GT-Line - 1598cc 1.6 (148PS) Petrol - Orange Fusion - 02-2025, Rear.jpg", "a": "Harvey Bold", "l": "CC0"}, {"id": "kona", "b": "Hyundai", "m": "Kona", "t": "suv", "f": "2023 Hyundai Kona N-Line rear.jpg", "a": "LuvsMG481", "l": "CC BY-SA 4.0"}, {"id": "supra", "b": "Toyota", "m": "GR Supra", "t": "sport", "f": "Toyota GR Supra SZ (3BA-DB82-ZSRW) rear.jpg", "a": "Tokumeigakarinoaoshima", "l": "CC BY-SA 4.0"}, {"id": "cayenne", "b": "Porsche", "m": "Cayenne", "t": "suv", "f": "2018 Porsche Cayenne S Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "bmw5", "b": "BMW", "m": "5 系列", "t": "sedan", "f": "2018 BMW 5-Series 520d M Sport (Rear).jpg", "a": "Chanokchon", "l": "CC BY-SA 4.0"}, {"id": "glc", "b": "Mercedes-Benz", "m": "GLC", "t": "suv", "f": "2018 Mercedes-Benz GLC 250d 4MATIC AMG Line Premium Automatic 2.1 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "outback", "b": "Subaru", "m": "Outback", "t": "suv", "f": "2020 Subaru Outback Premium AWD, rear 2.29.20.jpg", "a": "Kevauto", "l": "CC BY-SA 4.0"}, {"id": "evoque", "b": "Land Rover", "m": "Range Rover Evoque", "t": "suv", "f": "2019 Land Rover Range Rover Evoque D180 SE Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "leaf", "b": "Nissan", "m": "Leaf", "t": "hatch", "f": "2018 Nissan Leaf Tekna Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "yaris", "b": "Toyota", "m": "Yaris", "t": "hatch", "f": "2020-2024 Toyota Yaris Z rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "polo", "b": "Volkswagen", "m": "Polo", "t": "hatch", "f": "2018 Volkswagen Polo SE 1.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "a6", "b": "Audi", "m": "A6", "t": "sedan", "f": "2018 Audi A6 TDi Quattro Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "es", "b": "Lexus", "m": "ES", "t": "sedan", "f": "2021 Lexus ES300h Premium (Rear).jpg", "a": "Chanokchon", "l": "CC BY-SA 4.0"}, {"id": "a3", "b": "Audi", "m": "A3", "t": "sedan", "f": "2020 Audi A3 S Line 35 TFSi Saloon 1.5 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "xc40", "b": "Volvo", "m": "XC40", "t": "suv", "f": "2018 Volvo XC40 Momentum PRO D3 AWD 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "kodiaq", "b": "Skoda", "m": "Kodiaq", "t": "suv", "f": "2018 Skoda Kodiaq Scout TDi SCR 4X4 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "chr", "b": "Toyota", "m": "C-HR", "t": "suv", "f": "2017 Toyota C-HR Icon HEV CVT 1.8 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "x3", "b": "BMW", "m": "X3", "t": "suv", "f": "2018 BMW X3 xDrive20d M Sport Automatic 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "q5", "b": "Audi", "m": "Q5", "t": "suv", "f": "2017 Audi Q5 S Line TFSi Quattro 2.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "troc", "b": "Volkswagen", "m": "T-Roc", "t": "suv", "f": "2018 Volkswagen T-Roc Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "p208", "b": "Peugeot", "m": "208", "t": "hatch", "f": "2020 Peugeot 208 GT Line Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "juke", "b": "Nissan", "m": "Juke", "t": "suv", "f": "2020 Nissan Juke N-Connecta DiG-T S-A 1.0 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}, {"id": "cx60", "b": "Mazda", "m": "CX-60", "t": "suv", "f": "Mazda CX-60 25S rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "accord", "b": "Honda", "m": "Accord", "t": "sedan", "f": "2023 Honda Accord 2.0 rear.jpg", "a": "LuvsMG481", "l": "CC BY-SA 4.0"}, {"id": "bz4x", "b": "Toyota", "m": "bZ4X", "t": "suv", "f": "2025 Toyota bZ4X Z 4WD rear.jpg", "a": "TTTNIS", "l": "CC0"}, {"id": "picanto", "b": "Kia", "m": "Picanto", "t": "hatch", "f": "2017 Kia Picanto GT-Line S 1.2 Rear.jpg", "a": "Vauxford", "l": "CC BY-SA 4.0"}];
 const $=id=>document.getElementById(id);
 const byId=Object.fromEntries(CARS.map(c=>[c.id,c]));
 const name=c=>c.b+' '+c.m;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let S={n:10,order:[],opts:[],i:0,score:0,log:[],times:[],phase:'start'};
-let t0=0,tick=null,autoT=null;
+let S={n:10,order:[],opts:[],i:0,score:0,pts:0,combo:0,maxCombo:0,gains:[],log:[],times:[],phase:'start'};
+let cont=false,contAt=0;
+function armCont(){cont=true;contAt=Date.now()+350}
+let t0=0,tick=null;
 const fmt=t=>(Math.round(t*10)/10).toFixed(1)+' 秒';
 function stopClock(){if(tick){clearInterval(tick);tick=null}}
 function startClock(){stopClock();t0=performance.now();tick=setInterval(()=>{$('timer').textContent='⏱ '+fmt((performance.now()-t0)/1000)},100)}
@@ -230,7 +242,7 @@ function makeOptions(c){
 }
 function start(n){
   const order=shuffle(CARS).slice(0,n).map(c=>c.id);
-  S={n,order,opts:order.map(id=>makeOptions(byId[id])),i:0,score:0,log:[],times:[],phase:'game'};
+  S={n,order,opts:order.map(id=>makeOptions(byId[id])),i:0,score:0,pts:0,combo:0,maxCombo:0,gains:[],log:[],times:[],phase:'game'};
   render();
 }
 function show(id){['start','game','end','lobby','bend','stu'].forEach(x=>$(x).classList.toggle('hide',x!==id));window.scrollTo(0,0)}
@@ -243,7 +255,7 @@ function render(){
   const c=byId[S.order[S.i]],picked=S.log[S.i];
   $('pos').textContent=(S.i+1)+' / '+S.n;
   $('fill').style.width=(S.i/S.n*100)+'%';
-  $('score').textContent=S.score;
+  $('scoreLab').textContent='積分';$('score').textContent=S.pts;cont=false;
   const photo=$('photo');
   photo.classList.remove('reveal');
   const iq=$('imgQ');t0=0;
@@ -269,7 +281,7 @@ function answer(id){
   if(S.log[S.i])return;
   S.times[S.i]=t0?(performance.now()-t0)/1000:0;stopClock();
   S.log[S.i]=id;
-  if(id===S.order[S.i])S.score++;
+  if(id===S.order[S.i]){S.score++;S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);S.gains[S.i]=Math.min(S.combo,5);S.pts+=S.gains[S.i]}else{S.combo=0;S.gains[S.i]=0}
   reveal(id,true);
 }
 function reveal(id,focus){
@@ -282,22 +294,19 @@ function reveal(id,focus){
   $('imgA').src='img/'+c.id+'_a.jpg';
   $('photo').classList.add('reveal');
   $('tag').textContent=name(c);
-  $('score').textContent=S.score;
+  $('score').textContent=S.pts;
   $('fill').style.width=((S.i+1)/S.n*100)+'%';
   const fb=$('fb');fb.className='fb '+(ok?'ok':'no');fb.textContent='';
-  const b=document.createElement('b');b.textContent=(ok?'答對了！':'可惜，答案是 ')+(ok?'':name(c));
-  const p=document.createElement('div');p.textContent='尾燈特徵：'+c.h+'。';
+  const b=document.createElement('b');b.textContent=ok?`答對了！+${S.gains[S.i]||1} 分${S.combo>1&&S.gains[S.i]>1?'（連擊 ×'+S.combo+'）':''}`:'可惜，答案是 '+name(c);
   const tm=document.createElement('div');tm.textContent='作答時間：'+fmt(S.times[S.i]||0);
   $('timer').textContent='⏱ '+fmt(S.times[S.i]||0);
-  fb.append(b,p,tm);
+  fb.append(b,tm);
   const nb=$('nextBtn');nb.classList.remove('hide');
-  nb.textContent=S.i+1<S.n?'下一題 →':'看成績';
-  clearTimeout(autoT);
-  if(focus&&ok){nb.classList.add('hide');autoT=setTimeout(next,1600)}
-  else if(focus)nb.focus();
+  nb.textContent=S.i+1<S.n?'👆 點畫面任意位置，進入下一題':'👆 點畫面任意位置，看成績';
+  armCont();
 }
 function next(){
-  clearTimeout(autoT);
+  cont=false;
   if(!S.log[S.i])return;
   if(S.i+1<S.n){S.i++;render()}else{S.phase='end';render()}
 }
@@ -310,6 +319,7 @@ function renderEnd(){
   const total=ts.reduce((a,x)=>a+x.t,0),okT=ts.filter(x=>x.ok).sort((a,b)=>a.t-b.t);
   const st=$('stats');st.textContent='';
   const stat=(v,l)=>{const li=document.createElement('li'),b=document.createElement('b'),sp=document.createElement('span');b.textContent=v;sp.textContent=l;li.append(b,sp);st.append(li)};
+  stat(S.pts+' 分','積分');stat('×'+S.maxCombo,'最高連擊');
   stat(fmt(total/S.n),'平均每題');
   stat(Math.floor(total/60)+' 分 '+Math.round(total%60)+' 秒','總作答時間');
   if(okT.length){stat(fmt(okT[0].t),'最快答對：'+name(byId[okT[0].id]));stat(fmt(okT[okT.length-1].t),'想最久才答對：'+name(byId[okT[okT.length-1].id]))}
@@ -338,10 +348,24 @@ document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{
   S.n=+b.dataset.n;
 });
 $('goBtn').onclick=()=>start(S.n);
-$('nextBtn').onclick=()=>B&&B.phase!=='lobby'?buzzNext():next();
-$('againBtn').onclick=()=>{S={n:S.n,order:[],opts:[],i:0,score:0,log:[],times:[],phase:'start'};render()};
+$('nextBtn').onclick=()=>{if(B&&B.phase==='q')buzzNext()};
+document.addEventListener('click',e=>{
+  if(!cont||Date.now()<contAt||e.target.closest('#quitBtn,#modal'))return;
+  if(B&&B.phase==='reveal')buzzNext();else if(!B&&S.phase==='game'&&S.log[S.i])next();
+});
+$('quitBtn').onclick=()=>$('modal').classList.remove('hide');
+$('quitNo').onclick=()=>$('modal').classList.add('hide');
+$('quitYes').onclick=()=>{
+  $('modal').classList.add('hide');cont=false;stopClock();
+  if(B&&B.phase!=='lobby'){B.phase='end';push();drawEnd();return}
+  const done=S.log.filter(Boolean).length;
+  if(!done){S.phase='start';render();return}
+  S.order=S.order.slice(0,done);S.log=S.log.slice(0,done);S.n=done;S.phase='end';render();
+};
+$('againBtn').onclick=()=>{S={n:S.n,order:[],opts:[],i:0,score:0,pts:0,combo:0,maxCombo:0,gains:[],log:[],times:[],phase:'start'};render()};
 addEventListener('keydown',e=>{
-  if(B&&(B.phase==='q'||B.phase==='reveal')){if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();$('nextBtn').click()}return}
+  if(!$('modal').classList.contains('hide'))return;
+  if(B&&(B.phase==='q'||B.phase==='reveal')){if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();buzzNext()}return}
   if(S.phase!=='game')return;
   if(e.key>='1'&&e.key<='4'){const b=document.querySelectorAll('.opt')[+e.key-1];if(b&&!b.disabled)b.click()}
   else if((e.key==='Enter'||e.key===' '||e.key==='ArrowRight')&&S.log[S.i]){e.preventDefault();next()}
@@ -361,7 +385,7 @@ const ranked=()=>Object.entries(B.players).map(([pid,p])=>({pid,name:p.name,scor
 function pubState(){
   const st={phase:B.phase,i:B.i,n:B.n,scores:Object.fromEntries(Object.entries(B.players).map(([k,p])=>[k,p.score]))};
   if(B.phase==='q'||B.phase==='reveal'){st.qid=B.qid;st.opts=B.opts[B.i].map(id=>name(byId[id]));st.wrong=B.wrong}
-  if(B.phase==='reveal'){st.ans=B.opts[B.i].indexOf(B.order[B.i]);st.winner=B.winner?{pid:B.winner,name:B.players[B.winner].name}:null}
+  if(B.phase==='reveal'){st.ans=B.opts[B.i].indexOf(B.order[B.i]);st.winner=B.winner?{pid:B.winner,name:B.players[B.winner].name,gain:B.gain||1}:null}
   if(B.phase==='end')st.rank=ranked().map(r=>[r.pid,r.name,r.score]);
   return st;
 }
@@ -384,8 +408,8 @@ function onAns(qid,d){
   }
   if(B.phase!=='q'||qid!==B.qid||!B.players[d.pid]||B.wrong.includes(d.pid)||B.winner)return;
   const correct=B.opts[B.i][d.c|0]===B.order[B.i];
-  if(correct){B.winner=d.pid;B.players[d.pid].score++;B.winT=t0?(performance.now()-t0)/1000:0;B.phase='reveal';stopClock();clearTimeout(autoT);B.auto=1;autoT=setTimeout(()=>{if(B&&B.phase==='reveal')buzzNext()},4000)}
-  else{B.wrong.push(d.pid);if(B.wrong.length>=Object.keys(B.players).length){B.phase='reveal';B.winT=0;stopClock()}}
+  if(correct){B.winner=d.pid;Object.entries(B.players).forEach(([k,p])=>{p.combo=k===d.pid?(p.combo||0)+1:0});B.gain=Math.min(B.players[d.pid].combo,3);B.players[d.pid].score+=B.gain;B.winT=t0?(performance.now()-t0)/1000:0;B.phase='reveal';stopClock()}
+  else{B.wrong.push(d.pid);if(B.wrong.length>=Object.keys(B.players).length){B.phase='reveal';B.winT=0;noWin();stopClock()}}
   push();hostDraw();
 }
 function drawLobby(){
@@ -409,19 +433,20 @@ function openRoom(){
 function buzzStart(){
   const n=Math.min(B.n,CARS.length);
   B.order=shuffle(CARS).slice(0,n).map(c=>c.id);B.opts=B.order.map(id=>makeOptions(byId[id]));B.n=n;B.i=-1;
-  Object.values(B.players).forEach(p=>p.score=0);buzzQ();
+  Object.values(B.players).forEach(p=>{p.score=0;p.combo=0});buzzQ();
 }
-function buzzQ(){B.i++;B.qid='q'+B.i+'-'+rnd(6,'abcdefghijklmnopqrstuvwxyz');B.wrong=[];B.winner=null;B.winT=0;B.auto=0;B.phase='q';push();hostDraw(true)}
+function noWin(){Object.values(B.players).forEach(p=>p.combo=0);B.gain=0}
+function buzzQ(){B.i++;B.qid='q'+B.i+'-'+rnd(6,'abcdefghijklmnopqrstuvwxyz');B.wrong=[];B.winner=null;B.winT=0;B.gain=0;B.phase='q';push();hostDraw(true)}
 function buzzNext(){
-  clearTimeout(autoT);
-  if(B.phase==='q'){B.phase='reveal';B.winT=0;stopClock();push();hostDraw();return}
+  cont=false;
+  if(B.phase==='q'){B.phase='reveal';B.winT=0;noWin();stopClock();push();hostDraw();return}
   if(B.i+1<B.n)buzzQ();else{B.phase='end';push();drawEnd()}
 }
 function hostDraw(fresh){
   show('game');
   const c=byId[B.order[B.i]],rev=B.phase==='reveal';
   $('pos').textContent=(B.i+1)+' / '+B.n;$('fill').style.width=((B.i+(rev?1:0))/B.n*100)+'%';
-  $('score').parentNode.firstChild.textContent='參加 ';$('score').textContent=Object.keys(B.players).length;
+  $('scoreLab').textContent='參加';$('score').textContent=Object.keys(B.players).length;cont=false;
   if(fresh){const iq=$('imgQ');t0=0;iq.onload=iq.onerror=startClock;$('timer').textContent='⏱ 0.0 秒';iq.src='img/'+c.id+'_q.jpg';$('imgA').removeAttribute('src');$('photo').classList.remove('reveal')}
   else if($('imgQ').getAttribute('src')!=='img/'+c.id+'_q.jpg'){$('imgQ').src='img/'+c.id+'_q.jpg'}
   $('tag').textContent=rev?name(c):'車標已遮住';$('credit').textContent='照片：'+c.a+'｜'+c.l;
@@ -432,13 +457,13 @@ function hostDraw(fresh){
   const wr=B.wrong.map(p=>B.players[p]?B.players[p].name:'').filter(Boolean);
   if(rev){
     $('imgA').src='img/'+c.id+'_a.jpg';$('photo').classList.add('reveal');
-    const b=document.createElement('b');b.textContent=B.winner?`🎉 ${B.players[B.winner].name} 搶答成功！+1 分${B.winT?'（'+fmt(B.winT)+'）':''}`:'這題沒有人答對';
-    const p=document.createElement('div');p.textContent='尾燈特徵：'+c.h+'。';fb.append(b,p);
+    const b=document.createElement('b');b.textContent=B.winner?`🎉 ${B.players[B.winner].name} 搶答成功！+${B.gain||1} 分${B.gain>1?'（連擊 ×'+B.players[B.winner].combo+'）':''}${B.winT?'　'+fmt(B.winT):''}`:'這題沒有人答對';
+    const p=document.createElement('div');p.textContent='答案：'+name(c);fb.append(b,p);armCont();
     if(B.winT)$('timer').textContent='⏱ '+fmt(B.winT);
   }else{const b=document.createElement('div');b.textContent=wr.length?'答錯（這題不能再答）：'+wr.join('、'):'等待搶答中…';fb.append(b)}
   const rb=$('rankBox');rb.classList.remove('hide');rb.textContent='';
   ranked().slice(0,10).forEach(r=>{const li=document.createElement('li'),s=document.createElement('b');li.textContent=r.name+' ';s.textContent=r.score;li.append(s);rb.append(li)});
-  const nb=$('nextBtn');nb.classList.remove('hide');nb.textContent=rev?(B.i+1<B.n?'下一題 →':'看排行榜')+(B.winner&&autoT?'（4 秒後自動）':''):'沒人答對，公布答案';
+  const nb=$('nextBtn');nb.classList.remove('hide');nb.textContent=rev?(B.i+1<B.n?'👆 點畫面任意位置，進入下一題':'👆 點畫面任意位置，看排行榜'):'沒人答對，公布答案';
 }
 function drawEnd(){
   show('bend');stopClock();
@@ -486,13 +511,13 @@ function studentApp(){
     if(st.phase==='lobby'){root.append(el('h2','',sc===undefined?'加入中…':'已加入！'),el('p','','請看大螢幕，等老師開始'));return}
     if(st.phase==='end'){
       const r=st.rank||[];let pos=0,last=null,mine=0;r.forEach((x,k)=>{if(x[2]!==last){pos=k+1;last=x[2]}if(x[0]===pid)mine=pos});
-      root.append(el('h2','',mine?`你是第 ${mine} 名`:'比賽結束'),el('div','banner info',`總共答對 ${sc||0} 題`),el('p','','排行榜請看大螢幕'));return;
+      root.append(el('h2','',mine?`你是第 ${mine} 名`:'比賽結束'),el('div','banner info',`總分 ${sc||0} 分`),el('p','','排行榜請看大螢幕'));return;
     }
     root.append(el('p','',`第 ${st.i+1} / ${st.n} 題・看大螢幕的照片`));
     const iWrong=(st.wrong||[]).includes(pid)||sent[st.qid]!==undefined&&st.phase==='q'&&false;
     if(st.phase==='reveal'){
       const win=st.winner&&st.winner.pid===pid;
-      root.append(el('div','banner '+(win?'ok':st.winner?'info':'no'),win?'🎉 你搶到了！+1 分':st.winner?`${st.winner.name} 搶答成功`:'這題沒有人答對'));
+      root.append(el('div','banner '+(win?'ok':st.winner?'info':'no'),win?`🎉 你搶到了！+${st.winner.gain||1} 分`:st.winner?`${st.winner.name} 搶答成功`:'這題沒有人答對'));
     }else if(iWrong)root.append(el('div','banner no','答錯了！這一題不能再答'));
     const box=el('div','opts');
     (st.opts||[]).forEach((t,k)=>{
@@ -512,7 +537,7 @@ function boot(d){
   if(JOIN){studentApp();return}
   const sb=ONLINE_OK?store.get('tl-buzz',null):null;
   if(sb&&sb.code&&sb.players){B=sb;S.n=B.n||10;hostConnect();if(B.phase==='lobby')drawLobby();else if(B.phase==='end')drawEnd();else hostDraw(true);return}
-  if(d&&d.order&&d.order.every(id=>byId[id])&&d.phase){S=d;if(!S.times)S.times=[]}render()}
+  if(d&&d.order&&d.order.every(id=>byId[id])&&d.phase){S=d;if(!S.times)S.times=[];if(!S.gains){S.gains=[];S.pts=S.score;S.combo=0;S.maxCombo=0}}render()}
 if(hot&&hot.snapshot)hot.snapshot(()=>S);
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
 </script>
