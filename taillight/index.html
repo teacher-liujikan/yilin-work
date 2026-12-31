@@ -51,6 +51,10 @@ h1{font-size:clamp(40px,8vw,84px);margin:0;letter-spacing:.06em;font-weight:900}
   </div>
   <p class="sub small">連續答對有連擊加分：連擊第 2 題 +2 分、第 3 題 +3 分…最多 +5 分。</p>
   <p class="sub small" id="roomNote">班級搶答：同學用手機掃 QR code 加入，看大螢幕的照片，在手機上搶答。</p>
+  <button type="button" class="shareqr" id="shareBtn" aria-label="放大這個網頁的 QR code">
+    <span id="shareQr" class="qrimg"></span>
+    <span class="sharetxt"><b>用其他裝置打開這個遊戲</b><small>用手機或平板掃描 QR code；點一下可以放大</small><small id="shareUrl"></small></span>
+  </button>
 </section>
 
 <style>
@@ -156,12 +160,20 @@ details ol{columns:2;column-gap:28px;padding-left:22px}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:grid;place-items:center;padding:16px}
 .mcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;gap:16px;text-align:center;max-width:440px}
 .next{cursor:pointer;animation:blink 1.4s ease-in-out infinite}@keyframes blink{50%{opacity:.55}}
+.shareqr{display:flex;align-items:center;gap:16px;margin:8px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 18px 12px 12px;color:inherit;text-align:left;cursor:pointer;max-width:100%}
+.sharetxt{display:grid;gap:4px}.sharetxt b{font-size:18px}.sharetxt small{color:var(--dim);font-size:14px;word-break:break-all}
+.qrimg{display:block;background:#fff;padding:8px;border-radius:10px;width:120px;height:120px;flex:none}.qrimg img,.qrimg canvas{width:100%!important;height:100%!important;display:block}
+.qrimg.big{width:min(70vmin,520px);height:min(70vmin,520px);padding:16px;margin:0 auto}
+#qrBig{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;display:grid;place-items:center;padding:16px;cursor:pointer}#qrBig .mcard{max-width:none}
 .linkbtn{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 16px;color:var(--dim)}
 </style>
 <div id="modal" class="hide" role="dialog" aria-modal="true" aria-labelledby="modalT">
   <div class="mcard"><h2 id="modalT" style="margin:0">確定要結束遊戲嗎？</h2>
   <p class="sub small" style="margin:0">結束後會直接結算目前的分數。</p>
   <div class="pick"><button class="go" id="quitYes">確定結束</button><button class="go alt" id="quitNo">繼續遊戲</button></div></div>
+</div>
+<div id="qrBig" class="hide" role="dialog" aria-modal="true" aria-label="這個網頁的 QR code">
+  <div class="mcard"><h2 style="margin:0">掃描打開尾燈猜車王</h2><div id="qrBigImg" class="qrimg big"></div><p class="sub small" id="qrBigUrl" style="margin:0"></p><p class="sub small" style="margin:0">點任意位置關閉</p></div>
 </div>
 <section id="lobby" class="hide">
   <div class="qrbox" id="qr"></div>
@@ -476,6 +488,14 @@ function closeRoom(){B=null;store.set('tl-buzz',null);if(hws){const o=hws;hws=nu
 $('roomBtn').onclick=openRoom;$('buzzGo').onclick=()=>{if(B&&Object.keys(B.players).length)buzzStart()};
 $('buzzEnd').onclick=$('buzzEnd2').onclick=closeRoom;
 $('buzzAgain').onclick=()=>{B.phase='lobby';push();drawLobby()};
+(function(){
+  $('shareUrl').textContent=PUBLIC;$('qrBigUrl').textContent=PUBLIC;
+  try{for(const id of['shareQr','qrBigImg'])new QRCode($(id),{text:PUBLIC,width:512,height:512,correctLevel:QRCode.CorrectLevel.M})}
+  catch(e){$('shareQr').classList.add('hide')}
+  $('shareBtn').onclick=()=>$('qrBig').classList.remove('hide');
+  $('qrBig').onclick=()=>$('qrBig').classList.add('hide');
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')$('qrBig').classList.add('hide')});
+})();
 if(!ONLINE_OK)$('roomNote').textContent='班級搶答要用 GitHub 網址開啟才能連線（這個預覽頁只能自己玩）。';
 
 /* ================= 班級搶答（學生手機） ================= */
