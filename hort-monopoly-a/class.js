@@ -13,7 +13,7 @@ const btnsOf=root=>[...root.querySelectorAll('button')];
 // 哪一組可以按這個按鈕：拍賣出價看按鈕是哪一組的；老師專用的按鈕學生不能按；其餘由「這個對話框屬於哪一組」決定
 // 學生平板可以按的按鈕（這一組自己要做的決定）：
 //   輪到的那一組：擲骰子（另外的鈕）、答題選項、刪去卡、購買／升級（和同一個視窗的「先不要」）、
-//                 抽卡視窗的按鈕（「好！」「答題領取道具 →」）、土地公廟「🙏 擲筊」、遙控骰子選點數
+//                 抽卡視窗的按鈕（「好！」「答題領取道具 →」）、答對後的「領取獎勵 🎁」「收下道具 🎁」、土地公廟「🙏 擲筊」、遙控骰子選點數
 //   每一組：拍賣時自己那一列的出價鈕
 // 其他（知道了、繼續、領取結果、事件說明、落槌成交、強制拍賣選地…）都由老師在黑板上按，控制全班節奏
 const BUY_RE=/^(💰 購買|🔨 升級為)/;
@@ -22,6 +22,7 @@ function isBuy(b){ const tx=b.textContent.trim(); if(BUY_RE.test(tx)) return tru
 function stuBtn(b){ if(b.classList.contains('opt')||b.id==='h50'||isBuy(b)) return true;
  const box=b.closest('.md')||b.closest('#md')||document;
  if(box.querySelector('.card3d')) return true;                 // 機會／命運／道具卡
+ const tt=b.textContent.trim(); if(tt.startsWith('領取獎勵')||tt.startsWith('收下道具')) return true; // 答對後領取獎勵／道具
  if(b.textContent.trim()==='🙏 擲筊') return true;            // 土地公廟
  const h=box.querySelector('h2'); if(h&&h.textContent.includes('遙控骰子')) return true; // 遙控骰子選點數
  return false; }
