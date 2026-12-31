@@ -63,6 +63,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <li>該打的沒打到，牠會<b>賊笑溜走</b>，連擊中斷。打錯或溜走的作物之後會更常出現，直到打對。</li>
       <li><b style="color:#b07a00">黃金地鼠</b>分數加倍，但也可能不是這一科，打錯扣的也加倍。</li>
       <li><b class="no">炸彈地鼠</b>（黑色、頭上有 💣）不管牌子寫什麼都不能打，打到體力 −30。</li>
+      <li>每一題開始前會先提示<b>這一科有哪些作物</b>（可以在下面關掉）。</li>
       <li>每隔十幾秒換一科；<b>最後 10 秒</b>地鼠變多變快。</li>
     </ol>
   </div>
@@ -75,6 +76,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="pick" id="pickLv"></div>
     <h2 style="margin-top:14px">地洞數量</h2>
     <div class="pick" id="pickGrid"></div>
+    <h2 style="margin-top:14px">開始前提示</h2>
+    <div class="pick" id="pickHint"></div>
     <h2 style="margin-top:14px">時間</h2>
     <div class="pick" id="pickDur"></div>
   </div>
@@ -226,7 +229,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* 最後 10 秒 */
 .rushflag{position:absolute;left:50%;top:38%;z-index:6;transform:translate(-50%,-50%);background:var(--bad);color:#fff;font-weight:900;font-size:clamp(26px,8vw,64px);padding:6px 26px;border-radius:18px;white-space:nowrap;pointer-events:none;box-shadow:0 6px 0 #7d2a1c;animation:rushin 1.5s ease-out forwards}
 @keyframes rushin{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-50%) scale(1.1);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
-/* 換題複習（新手） */
+/* 每題開始前的提示 */
 .olist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:94%;margin-top:6px}
 .olist span{background:var(--wood);color:#33291c;font-weight:800;border-radius:10px;padding:2px 10px;font-size:clamp(15px,3.6vw,24px)}
 @media (min-width:800px) and (orientation:landscape){
@@ -396,13 +399,14 @@ const CONFUSE={
 };
 const RANGES=[["all","全部","蔬果花＋農藝"],["v","蔬菜",""],["f","果樹",""],["h","花卉觀賞",""]];
 const LEVELS=[
- {k:"0",name:"新手",tip:"5 個大科，換題先複習",up:2500,gap:950,max:2,round:15000,rev:0,bomb:.05},
+ {k:"0",name:"新手",tip:"5 個大科，慢慢冒",up:2500,gap:950,max:2,round:15000,rev:0,bomb:.05},
  {k:"1",name:"進階",tip:"全部的科，變快",up:1900,gap:720,max:3,round:15000,rev:0,bomb:.08},
  {k:"2",name:"魔王",tip:"更快，還有反向題",up:1500,gap:560,max:3,round:12000,rev:.5,bomb:.11}
 ];
 // 地洞數量：洞越多，同時冒出的地鼠越多、冒得越密
 const GRIDS=[{k:"3",name:"3×3",tip:"9 洞",more:0,gap:1},{k:"4",name:"4×4",tip:"16 洞",more:1,gap:.8},{k:"5",name:"5×5",tip:"25 洞，適合大螢幕",more:2,gap:.66}];
 const MODES=[{k:"1",name:"單人",tip:"自己挑戰最高分"},{k:"2",name:"雙人對戰",tip:"大螢幕左右各一塊，同題比分"}];
+const HINTS=[{k:"1",name:"要提示",tip:"每題先看這一科有誰"},{k:"0",name:"不提示",tip:"直接開打"}];
 const DURS=[["60","60 秒"],["90","90 秒"],["120","120 秒"]];
 const KEY="hort-whack-115";
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -410,7 +414,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}};
 const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}};
 const saved=load();
-const S={cat:"all",lv:"0",grid:"3",mode:"1",dur:"60",sfx:true,...(saved.set||{})};
+const S={cat:"all",lv:"0",grid:"3",mode:"1",hint:"1",dur:"60",sfx:true,...(saved.set||{})};
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({set:S}));
 const keep=()=>{const o=load();o.set=S;save(o);};
@@ -458,7 +462,7 @@ function showBest(){
   $("bestLine").textContent=S.mode==="2"?"雙人對戰不記最高分":(b?`這個組合的最高分：${b} 分`:"");
 }
 function drawSetup(){
-  picks($("pickMode"),MODES,"mode");picks($("pickCat"),RANGES,"cat");picks($("pickLv"),LEVELS,"lv");picks($("pickGrid"),GRIDS,"grid");picks($("pickDur"),DURS,"dur");
+  picks($("pickMode"),MODES,"mode");picks($("pickCat"),RANGES,"cat");picks($("pickLv"),LEVELS,"lv");picks($("pickGrid"),GRIDS,"grid");picks($("pickHint"),HINTS,"hint");picks($("pickDur"),DURS,"dur");
   $("sfxBtn").setAttribute("aria-pressed",String(S.sfx));showBest();
 }
 $("sfxBtn").onclick=()=>{S.sfx=!S.sfx;keep();$("sfxBtn").setAttribute("aria-pressed",String(S.sfx));if(S.sfx)sOk(0);};
@@ -564,11 +568,14 @@ function nextRound(){
   $("over").classList.toggle("rev",G.rev);
   $("oSmall").textContent=`第 ${G.round} 題`;$("oBig").textContent=G.fam;
   $("oHint").textContent=G.rev?"反向題：這一科不要打，其他都打":"只打這一科的作物";
-  // 新手：換題時先複習「這一科有誰」
+  // 每一題開始前先提示「這一科有哪些作物」（設定頁可以關掉）；反向題提示的是不能打的
   const ol=$("oList");ol.innerHTML="";
-  const review=G.L.k==="0"&&!G.rev;
-  if(review){$("oHint").textContent="這一科有：";for(const p of shuffle(G.yes).slice(0,10)){const s=document.createElement("span");s.textContent=p.n;ol.appendChild(s);}}
-  $("over").hidden=false;G.hold=(review?2600:1250)+(G.round===1?450:0);sRound();
+  const review=S.hint!=="0";
+  if(review){
+    $("oHint").textContent=G.rev?"反向題：下面這些是這一科，不要打，其他都打":"這一科有：";
+    for(const p of shuffle(G.yes).slice(0,10)){const s=document.createElement("span");s.textContent=p.n;ol.appendChild(s);}
+  }
+  $("over").hidden=false;G.hold=(review?(G.L.k==="0"?3000:2400):1250)+(G.round===1?450:0);sRound();
 }
 // 錯題加權：打錯或溜走過的作物，被抽到的機率是 4～10 倍，直到處理對為止
 function pick(list,pl){
