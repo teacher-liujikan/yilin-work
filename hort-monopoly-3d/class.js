@@ -14,7 +14,8 @@ const btnsOf=root=>[...root.querySelectorAll('button')];
 // 學生平板可以按的按鈕（這一組自己要做的決定）：
 //   輪到的那一組：擲骰子（另外的鈕）、答題選項、刪去卡、購買／升級（和同一個視窗的「先不要」）、
 //                 抽卡視窗的按鈕（「好！」「答題領取道具 →」）、答對後的「領取獎勵 🎁」「收下道具 🎁」、土地公廟「🙏 擲筊」、遙控骰子選點數
-//   每一組：拍賣時自己那一列的出價鈕
+//   每一組：拍賣時自己那一列的出價鈕；土地挑戰對決時，挑戰方和地主各自那一列的 A B C D
+//   最後一名挑戰：輪到的那一組按「發起挑戰」、選地、確認付押金
 // 其他（知道了、繼續、領取結果、事件說明、落槌成交、強制拍賣選地…）都由老師在黑板上按，控制全班節奏
 const BUY_RE=/^(💰 購買|🔨 升級為)/;
 function isBuy(b){ const tx=b.textContent.trim(); if(BUY_RE.test(tx)) return true;
@@ -22,6 +23,7 @@ function isBuy(b){ const tx=b.textContent.trim(); if(BUY_RE.test(tx)) return tru
 function stuBtn(b){ if(b.classList.contains('opt')||b.id==='h50'||isBuy(b)) return true;
  const box=b.closest('.md')||b.closest('#md')||document;
  if(box.querySelector('.card3d')) return true;                 // 機會／命運／道具卡
+ if(box.querySelector('.chal-pick')) return true;              // 最後一名挑戰：選地、確認付押金
  const tt=b.textContent.trim(); if(tt.startsWith('領取獎勵')||tt.startsWith('收下道具')) return true; // 答對後領取獎勵／道具
  if(b.textContent.trim()==='🙏 擲筊') return true;            // 土地公廟
  const h=box.querySelector('h2'); if(h&&h.textContent.includes('遙控骰子')) return true; // 遙控骰子選點數
@@ -55,7 +57,7 @@ if(!STUDENT){
  function state(){ const s={v:1,ph:inGame()?(G.over?'over':'play'):'lobby',lock:N.lock};
   if(s.ph==='lobby'){ s.n=cfg.count; s.tm=cfg.names.slice(0,cfg.count).map((n,k)=>({n:(n||'').trim()||`第${CN[k]}組`,c:TCOL[k],r:(cfg.roles||[])[k]||ROLES[k%6].id})); N.sig=''; return s; }
   s.tm=G.teams.map((t,k)=>({n:t.name,c:t.color,r:t.role,m:t.money,l:G.owner.filter(o=>o===k).length,a:t.out?0:assets(k),o:t.out?1:0,h:t.help,s:t.skip?1:0,i:[t.items.shield||0,t.items.fert||0,t.items.remote||0]}));
-  s.turn=G.turn; s.round=G.round; s.max=G.maxRound; s.msg=$('#msg').innerHTML.slice(0,300); s.roll=!$('#bRoll').disabled&&!busy&&!G.over;
+  s.turn=G.turn; s.round=G.round; s.max=G.maxRound; { const mc=$('#msg').cloneNode(true); mc.querySelectorAll('button').forEach(b=>b.remove()); s.msg=mc.innerHTML.slice(0,300); } s.ch=(typeof chalOK==='function'&&chalOK())?1:0; s.roll=!$('#bRoll').disabled&&!busy&&!G.over;
   if(ov.classList.contains('on')){ const sig=btnsOf(md).map(b=>b.textContent+'|'+b.className+'|'+b.disabled).join('~')+'#'+md.textContent.slice(0,40);
    if(sig!==N.sig){ N.sig=sig; N.pid++; } s.pid=N.pid; s.own=N.own; s.md=md.innerHTML.replace(/<div class="chint[^"]*"[^>]*>[\s\S]*?<\/div>/,''); }
   else N.sig='';
@@ -69,6 +71,8 @@ if(!STUDENT){
    if(ROLES.some(r=>r.id===d.r)) cfg.roles[tk]=d.r; if(typeof d.n==='string'&&d.n.trim()) cfg.names[tk]=d.n.trim().slice(0,10);
    saveCfg(); drawSetup(); return; }
   if(!inGame()||N.lock) return;
+  if(m.qid==='chal'){ if(tk===G.turn&&typeof chalOK==='function'&&chalOK()) challenge(); return; }
+  if(m.qid==='duel'){ if(typeof window.__duel==='function'&&ov.classList.contains('on')) window.__duel(tk,+d.o); return; }
   if(m.qid==='roll'){ if(tk===G.turn&&!busy&&!G.over&&!$('#bRoll').disabled&&!ov.classList.contains('on')) roll(); return; }
   if(m.qid==='c'+N.pid&&ov.classList.contains('on')){ const b=btnsOf(md)[d.i]; if(b&&allowed(b,tk,N.own,G.over,N.lock)) b.click(); } }
 
@@ -95,6 +99,7 @@ if(!STUDENT){
    if(b.disabled) return; if(b.closest('.bd')) bid++; else if(s) stu++; else tea++; });
   const t=G.teams[N.own]||G.teams[G.turn]; let html='', cls='', col='';
   if(N.lock&&(stu+tea+bid)) html='👩‍🏫 學生平板目前只能看，由老師操作';
+  else if(bid&&md.querySelector('.dl')){ html='📱 挑戰方和地主各自在平板上作答（老師也可以在黑板上代按）'; cls='s'; }
   else if(bid){ html='📱 各組在自己的平板上出價　｜　👩‍🏫 老師按「落槌成交」'; cls='s'; }
   else if(stu&&t){ html=`📱 請 <b>${esc(t.name)}</b> 在平板上操作`+(tea?'　｜　👩‍🏫 標「老師」的按鈕由老師按':''); cls='s'; col=t.color; }
   else if(tea) html='👩‍🏫 由老師按下一步';
@@ -183,14 +188,16 @@ function draw(){ const tk=S.team-1, st=S.st, y=scrollY;
   <div class="sturn${mine&&!over?' me':''}" style="--c:${me.c}">${over?'比賽結束':mine?'輪到你們了！':`輪到 <b style="color:${cur.c}">${esc(cur.n)}</b>`}<span style="font-size:.6em;opacity:.85;display:block">${st.max?`第 ${Math.min(st.round,st.max)} / ${st.max} 回合`:`第 ${st.round} 回合`}</span></div>
   <div class="smsg">${st.md?'':st.msg||''}</div>
   ${mine&&st.roll&&!st.md&&!st.lock&&!over?`<button class="sroll" id="sRoll">🎲 擲骰子</button>`:''}
+  ${mine&&st.ch&&st.roll&&!st.md&&!st.lock&&!over?`<button id="sChal" style="display:block;width:100%;margin-top:12px;padding:14px 10px;font-size:clamp(20px,4.6vw,30px);font-weight:900;border-radius:20px;border:4px solid #fffaf0;background:#b5564a;color:#fff;box-shadow:0 6px 0 #7a4031">⚔️ 發起挑戰<span style="display:block;font-size:.55em;font-weight:700;opacity:.95">你們是最後一名，擲骰子前可以挑戰別組的地</span></button>`:''}
   ${st.md?`<div class="md smd" id="sMd" style="--c:${(st.tm[st.own]||me).c}">${st.md}</div>${note?`<div class="snote">${note}</div>`:''}`:''}
   <div class="srank">${rank.map((x,j)=>`<div class="${x.k===tk?'me':''}" style="--c:${x.t.c}"><span>${j+1}. ${esc(x.t.n)}</span><span>${x.t.o?'破產':'總資產 $'+x.t.a}</span></div>`).join('')}</div>`+foot;
  const rb=document.getElementById('sRoll'); if(rb) rb.onclick=()=>{ rb.disabled=true; rb.textContent='擲骰子中…'; send('roll',{}); };
+ const cb=document.getElementById('sChal'); if(cb) cb.onclick=()=>{ cb.disabled=true; if(rb) rb.disabled=true; send('chal',{}); };
  const box=document.getElementById('sMd');
  if(box){ box.querySelectorAll('.bar').forEach(b=>{ if(b.dataset.h) b.style.height=b.dataset.h+'px'; });
   const tb=box.querySelector('.tbar'); if(tb) tb.outerHTML='<div class="snote" style="margin:4px 0">⏱ 這一題有限時，倒數請看老師的螢幕</div>';
   let nOk=0; btnsOf(box).forEach((b,i)=>{ const ok=allowed(b,tk,st.own,over,st.lock)&&S.sent!==st.pid; if(!ok){ b.disabled=true; return; } nOk++;
-   b.onclick=()=>{ S.sent=st.pid; send('c'+st.pid,{i}); btnsOf(box).forEach(x=>x.disabled=true); b.classList.add('on'); setTimeout(()=>{ if(S.sent===st.pid&&S.st&&S.st.pid===st.pid){ S.sent=null; draw(); } },2500); }; });
+   b.onclick=()=>{ S.sent=st.pid; if(b.closest('.dl')&&b.dataset.o!=null) send('duel',{o:+b.dataset.o}); else send('c'+st.pid,{i}); btnsOf(box).forEach(x=>x.disabled=true); b.classList.add('on'); setTimeout(()=>{ if(S.sent===st.pid&&S.st&&S.st.pid===st.pid){ S.sent=null; draw(); } },2500); }; });
   if(!nOk&&mine&&!over&&!st.lock) box.insertAdjacentHTML('afterend','<div class="snote">👩‍🏫 這一步請看黑板，由老師操作</div>'); }
  scrollTo(0,y);
 }

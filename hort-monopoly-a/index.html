@@ -191,6 +191,20 @@ button{font:inherit;cursor:pointer;color:inherit}
 .bd span{flex:1;font-weight:900;color:var(--c);display:flex;flex-direction:column}.bd small{color:#7a5b2e;font-size:13px}
 .bd button{border:0;border-radius:10px;padding:8px 10px;font-weight:900;background:var(--c);color:#fff;font-size:15px}
 .bd button:disabled{opacity:.35;cursor:default}
+.chb{margin-left:10px;border:3px solid #fff;border-radius:30px;padding:3px 14px;font:inherit;font-weight:900;font-size:.9em;color:#fff;background:linear-gradient(180deg,#ff8787,#e03131);box-shadow:0 3px 0 #8a1c1c;animation:rp 1.2s infinite;vertical-align:middle;cursor:pointer}
+.chrule{background:#fff;border:3px dashed #d9c79b;border-radius:14px;padding:8px 14px;font-weight:700;line-height:1.7;font-size:clamp(15px,1.8vw,19px);margin:8px 0}
+.chlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:8px}
+.chl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;text-align:left;padding:8px 12px;border-radius:12px;border:3px solid var(--c);background:#fff;font:inherit;cursor:pointer}
+.chl b{font-size:clamp(16px,1.9vw,20px)}.chl small{grid-column:1;color:var(--c);font-weight:900;font-size:13px}.chl span{grid-row:1/3;grid-column:2;font-weight:900;font-size:clamp(17px,2vw,22px);color:#c92a2a}
+.chl:disabled{opacity:.4;cursor:default}
+.duel{display:grid;gap:8px;margin-top:12px}
+.bd.dl{flex-wrap:wrap}.bd.dl span{min-width:120px;font-size:clamp(16px,1.9vw,20px)}
+.bd.dl button{min-width:2.7em;padding:10px 0;font-size:clamp(18px,2.2vw,24px)}
+.bd.dl button.me{opacity:1;outline:4px solid #5c4a2e;outline-offset:1px}
+.dr{font-style:normal;font-weight:900;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.dr.ok{background:#d3f9d8;color:#1b5e20}.dr.bad{background:#ffe3e3;color:#c92a2a}.dr.wait{background:#fff3bf;color:#7a5200}
+.dopts .opt{pointer-events:none}
+@media (max-width:560px){.bd.dl span{flex:1 0 100%;flex-direction:row;align-items:baseline;gap:8px}.bd.dl button{flex:1;min-width:0}.bd.dl .dr{flex:1 0 100%;text-align:center}}
 .trow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.trow>label{font-weight:900;min-width:60px}
 .names{grid-template-columns:1fr!important}
 .names .nrow{flex-wrap:wrap;padding:6px 8px 8px 10px}
@@ -388,7 +402,7 @@ body.stu #stu{display:block}
     ② 走到<b>沒人的土地</b>：先答題，答對才能買地；答錯這次失去購買資格。<br>
     ②-1 現金不夠繳罰款或過路費時，必須<b>強制拍賣</b>自己的土地（起標價為價值一半，沒人買就由農會半價收購）；土地賣光還不夠才破產。<br>③ 走到<b>自己的土地</b>：答對可以升級（農地 → 網室 → 溫室 → 觀光農場），<b>觀光農場要連續答對 2 題</b>。<br>
     ③-1 用 2 顆骰子擲出<b>雙骰同點</b>，獎金＝點數 × $100（6＋6 給 $600）。<br>④ 走到<b>別組的土地</b>：也要答題，答對過路費打 <b>6 折</b>，答錯付全額。<br>
-    ⑤ 題目從選定的章節<b>隨機出題</b>，出過的題目不會再出，全部出完才重新開始。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡。<b>抽到獎勵卡或道具要答對才能領取；抽到罰款卡答錯，罰款加倍</b>。颱風會把你吹到休耕地。<br>⑦-1 每回合公布「📰 今日行情」，某塊地的過路費或收成會漲跌；<b>最後一回合是豐收祭</b>，過路費和收成翻倍。停在<b>🛕 土地公廟</b>可以擲筊，聖筊有好運。連續答對 3 題起有 🔥 連擊獎勵。<br>⑧ 右下角可切換 <b>1 顆／2 顆骰子</b>；按「⚡ 加速」後<b>所有過路費翻倍</b>，讓遊戲更快分出勝負。<br>⑨ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標，價高者得。<br>
+    ⑤ 題目從選定的章節<b>隨機出題</b>，出過的題目不會再出，全部出完才重新開始。每組有 <b>3 張刪去卡</b>，答題時可以刪去兩個錯誤選項。<br>⑥ <b>買齊同一區</b>過路費 ×2；每經過起點，自己的土地會<b>自動收成</b>賺錢。<br>⑦ 🎁 道具卡：防颱網、有機肥、遙控骰子；機會、命運是農業事件卡。<br>⑧ ⚔️ <b>最後一名挑戰</b>：第 3 回合起，總資產最後一名的組在擲骰子前可以挑戰別組的一塊地（每回合一次）。先付押金 $300，和地主答<b>同一題</b>：挑戰方答對、地主答錯就用<b>土地價值</b>（地價＋已付的升級費）買下這塊地，押金抵地價；挑戰方答錯，押金歸地主；兩組都答對再一題。<br><b>抽到獎勵卡或道具要答對才能領取；抽到罰款卡答錯，罰款加倍</b>。颱風會把你吹到休耕地。<br>⑦-1 每回合公布「📰 今日行情」，某塊地的過路費或收成會漲跌；<b>最後一回合是豐收祭</b>，過路費和收成翻倍。停在<b>🛕 土地公廟</b>可以擲筊，聖筊有好運。連續答對 3 題起有 🔥 連擊獎勵。<br>⑧ 右下角可切換 <b>1 顆／2 顆骰子</b>；按「⚡ 加速」後<b>所有過路費翻倍</b>，讓遊戲更快分出勝負。<br>⑨ 擁有土地的組可以按「🔨 拍賣」把土地拿出來拍賣，由其他組加價競標，價高者得。<br>
     ⑩ 回合數到了，或只剩一組沒破產，就結算：<b>總資產＝現金＋土地與建設價值</b>，最高的組獲勝。
   </div>
   <button class="go" id="bStart">開始遊戲</button>
@@ -813,8 +827,8 @@ async function transfer(from,to,amt,lines){ const a=teamPt(from), b=teamPt(to); 
 
 /* ---------- 回合流程 ---------- */
 let busy=false;
-function setMsg(h){ const m=$('#msg'); if(m) m.innerHTML=h; }
-function canRoll(on){ const b=$('#bRoll'); if(b) b.disabled=!on; }
+function setMsg(h){ const m=$('#msg'); if(m) m.innerHTML=h; updChal(); }
+function canRoll(on){ const b=$('#bRoll'); if(b) b.disabled=!on; updChal(); }
 async function roll(){
  if(busy||G.over) return; busy=true; canRoll(false); ac(); bgmStart();
  const tt=T(); let pick=0;
@@ -1016,6 +1030,84 @@ async function trade(){
    save(); busy=false; canRoll(true); };
   $('#tNo').onclick=()=>{ hide(); busy=false; canRoll(true); }; };
  show('',T().color); draw(); }
+/* ---------- 最後一名挑戰 ---------- */
+// 第 CH_FROM 回合起，總資產最後一名的組在擲骰子前可以挑戰別組的一塊地（每回合一次）。
+// 先付押金，和地主答同一題：挑戰方對、地主錯 → 用土地價值買下（押金抵地價）；挑戰方錯 → 押金歸地主；都對 → 再一題。
+const CH_DEP=300, CH_FROM=3, CH_MAXQ=3;
+function chalLast(k){ const al=G.teams.map((t,j)=>j).filter(j=>!G.teams[j].out); if(al.length<2||!al.includes(k)) return false; const A=al.map(j=>assets(j)), a=assets(k); return a<=Math.min(...A)&&a<Math.max(...A); }
+function chalLands(k){ return G.owner.map((o,i)=>o!=null&&o!==k&&!G.teams[o].out?i:-1).filter(i=>i>=0); }
+function chalOK(){ if(!G||G.over||busy) return false; const b=$('#bRoll'); if(!b||b.disabled||ov.classList.contains('on')) return false; const k=G.turn; return G.round>=CH_FROM&&G.chT!==G.round+':'+k&&chalLast(k)&&chalLands(k).length>0; }
+function updChal(){ const m=$('#msg'); if(!m) return; const old=$('#bChal'); if(!chalOK()){ if(old) old.remove(); return; } if(old) return;
+ const b=document.createElement('button'); b.id='bChal'; b.className='chb'; b.textContent='⚔️ 發起挑戰'; b.onclick=()=>{ sfx('click'); challenge(); }; m.appendChild(b); }
+function duel(k,o,i,n){ return new Promise(res=>{
+ const q=drawQ(2), ct=G.teams[k], d=TILES[i], pick={}; let done=false, tm=null;
+ const row=(j,lab)=>{ const tj=G.teams[j], p=pick[j];
+  const st=done?(p===q.a?`<i class="dr ok">✓ 選 ${'ABCD'[p]}，答對</i>`:`<i class="dr bad">✕ ${p<0?'沒作答':'選 '+'ABCD'[p]+'，答錯'}</i>`):(p!=null?'<i class="dr wait">已作答，等另一組</i>':'');
+  return `<div class="bd dl" style="--c:${tj.color}"><span>${lab}<small>${esc(tj.name)}</small></span>${[0,1,2,3].map(x=>`<button data-k="${j}" data-o="${x}" class="${done&&p===x?'me':''}" ${done||p!=null?'disabled':''}>${'ABCD'[x]}</button>`).join('')}${st}</div>`; };
+ const draw=()=>{ md.innerHTML=`<span class="purpose">⚔️ 土地挑戰｜${d.e} ${d.n}</span><span class="badge">${esc(q.src)}</span><span class="badge" style="background:#e7f5ff;border-color:#4dabf7;color:#1864ab">${CHN[q.ch]?.split(' ')[0]||''}</span><span class="badge">第 ${n} 題</span>
+  <div class="qt">${esc(q.q)}</div><div class="opts dopts">${q.o.map((s,x)=>`<div class="opt${done&&x===q.a?' ok':''}"><b>${'ABCD'[x]}</b><span>${esc(s)}</span></div>`).join('')}</div>
+  <div class="duel">${row(k,'⚔️ 挑戰方')}${row(o,'🛡️ 地主')}</div>
+  ${G.time&&!done?'<div class="tbar"><i id="tb"></i></div>':''}<div class="fb" id="fb"></div>`;
+  md.querySelectorAll('.dl button').forEach(b=>b.onclick=()=>answer(+b.dataset.k,+b.dataset.o)); };
+ const answer=(j,x)=>{ if(done||(j!==k&&j!==o)||pick[j]!=null||![0,1,2,3].includes(x)) return; pick[j]=x; sfx('click'); if(pick[k]!=null&&pick[o]!=null) finish(); else draw(); };
+ const finish=()=>{ if(done) return; done=true; clearInterval(tm); window.__duel=null;
+  [k,o].forEach(j=>{ if(pick[j]==null) pick[j]=-1; const tj=G.teams[j]; tj.qn++; if(pick[j]===q.a) tj.qo++; });
+  const c=pick[k]===q.a, df=pick[o]===q.a; draw();
+  const fb=$('#fb'), good=c&&!df; fb.className='fb '+(c?'ok':'bad');
+  fb.innerHTML=`<div class="fbh"><span class="ic">${good?'✓':c?'＝':'✕'}</span>${good?'挑戰方答對、地主答錯！':c?'兩組都答對，平手！':df?'挑戰方答錯，地主守住了！':'兩組都答錯，挑戰失敗！'}<span style="font-size:.55em;color:#5c4a2e;margin-left:auto">正確答案 ${'ABCD'[q.a]}</span></div><p>${esc(q.why)}</p>`;
+  fb.animate([{transform:'scale(.8)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:350});
+  sfx(good?'ok':c?'card':'bad'); if(good){ const r=rect(fb); burst(r.x,r.y-20,40); }
+  drawTeams(); setTimeout(()=>fb.scrollIntoView({block:'nearest',behavior:'smooth'}),100); res({c,d:df}); };
+ window.__duel=answer;
+ show('',ct.color); draw(); sfx('card');
+ if(G.time){ const t0=Date.now(), L=G.time*1000; tm=setInterval(()=>{ const left=L-(Date.now()-t0); const b=$('#tb'); if(b) b.style.width=Math.max(0,left/L*100)+'%'; if(left<5000&&Math.floor(left/1000)!==Math.floor((left+100)/1000)) sfx('tick'); if(left<=0) finish(); },100); }
+}); }
+async function challenge(){
+ if(!chalOK()) return; busy=true; canRoll(false); ac();
+ const k=G.turn, t=T(); let i=-1;
+ for(;;){
+  const lands=chalLands(k).sort((a,b)=>G.owner[a]-G.owner[b]||a-b);
+  show(`<div class="big chal-pick"><div class="e">⚔️</div><h2>${esc(t.name)} 發起挑戰！</h2><p>目前是最後一名，可以挑戰別組的一塊地。先付押金 <b>$${CH_DEP}</b>，再和地主答<b>同一題</b>。</p></div>
+   <div class="chrule">✅ 你們答對、地主答錯：用<b>土地價值</b>買下這塊地（押金抵地價）<br>❌ 你們答錯：押金 $${CH_DEP} 歸地主<br>🔁 兩組都答對：再一題（最多 ${CH_MAXQ} 題）</div>
+   <div style="font-weight:900;margin-top:8px">選一塊要挑戰的地（現金 $${t.money}，顏色淡的是現金不夠付土地價值）</div>
+   <div class="chlist">${lands.map(j=>{ const ot=G.teams[G.owner[j]], v=landValue(j,G.level[j]); return `<button class="chl" data-l="${j}" style="--c:${ot.color}" ${t.money<v?'disabled':''}><b>${TILES[j].e} ${TILES[j].n}</b><small>${esc(ot.name)}｜${LV[G.level[j]].n}</small><span>$${v}</span></button>`; }).join('')}</div>`,t.color);
+  const pick=await new Promise(res=>{ md.querySelectorAll('.chl').forEach(b=>b.onclick=()=>{ sfx('click'); res(+b.dataset.l); });
+   const box=document.createElement('div'); box.className='acts'; box.innerHTML='<button class="ab" id="chNo">先不挑戰</button>'; md.appendChild(box); $('#chNo').onclick=()=>{ sfx('click'); res(-1); }; });
+  if(pick<0){ hide(); busy=false; canRoll(true); return; }
+  const ot=G.teams[G.owner[pick]], lv=G.level[pick], v=landValue(pick,lv), d=TILES[pick];
+  clearHL(); tileEl(pick).classList.add('hl');
+  show(`<div class="big chal-pick"><div class="e">⚔️</div><h2>挑戰 ${d.e} ${d.n}？</h2><p>地主：<b style="color:${ot.color}">${esc(ot.name)}</b>（${LV[lv].n}）<br>土地價值 <b>$${v}</b>｜押金 <b>$${CH_DEP}</b><br>成功：押金抵地價，再付 <b>$${v-CH_DEP}</b> 給地主，土地歸你們。<br>失敗：押金 $${CH_DEP} 歸地主。</p></div>`,t.color);
+  const go=await buttons([{t:`⚔️ 付押金 $${CH_DEP}，開始挑戰`,cls:'red',v:1},{t:'重新選地',v:0}]);
+  clearHL(); if(go){ i=pick; break; }
+ }
+ const o=G.owner[i], ot=G.teams[o], d=TILES[i], lv=G.level[i], v=landValue(i,lv);
+ G.chT=G.round+':'+k; hide(); logMsg(`⚔️ ${tname(t)} 付押金 $${CH_DEP}，挑戰 ${tname(ot)} 的 ${d.e}${d.n}`);
+ await money(k,-CH_DEP,null,false);
+ let r='tie';
+ for(let n=1;n<=CH_MAXQ;n++){ const a=await duel(k,o,i,n);
+  if(!a.c){ r='fail'; await buttons([{t:'繼續 →',cls:'pri',v:1}]); break; }
+  if(!a.d){ r='win'; await buttons([{t:'繼續 →',cls:'pri',v:1}]); break; }
+  await buttons([{t:n<CH_MAXQ?'兩組都答對，再一題 →':'繼續 →',cls:'pri',v:1}]); }
+ if(r==='win'){
+  show(`<div class="big"><div class="e">🏆</div><h2>挑戰成功！</h2><p><b style="color:${t.color}">${esc(t.name)}</b> 以土地價值 <b>$${v}</b> 買下 <b style="color:${ot.color}">${esc(ot.name)}</b> 的 ${d.e}${d.n}（${LV[lv].n}）。<br>押金 $${CH_DEP} 抵地價${v>CH_DEP?`，再付 <b>$${v-CH_DEP}</b>`:''}。</p></div>`,t.color); sfx('fan'); confetti(120);
+  await buttons([{t:'付錢、收下土地 →',cls:'pri',v:1}]); hide();
+  if(v>CH_DEP) await transfer(k,o,v-CH_DEP,['pay','sold']);
+  await money(o,CH_DEP,null,false);
+  const before=groupOwner(d.g); G.owner[i]=k; G.level[i]=lv; paintTiles(); drawTeams();
+  const p=tilePt(i); burst(p.x,p.y,50,[t.color,'#fff','#ffd43b']); sfx('buy'); floatAt(p.x,p.y-20,'挑戰成功！',t.color); await sleep(600);
+  logMsg(`⚔️ ${tname(t)} 挑戰成功，以 $${v} 買下 ${tname(ot)} 的 ${d.n}`);
+  if(groupOwner(d.g)===k&&before!==k){ await message('👑',`${esc(t.name)} 買齊整個${GRP[d.g].n}！`,`${GRP[d.g].n}所有土地的過路費變成 2 倍！`,'太強了！',t.color); hide(); }
+ } else if(r==='fail'){
+  show(`<div class="big"><div class="e">🛡️</div><h2>挑戰失敗</h2><p><b style="color:${ot.color}">${esc(ot.name)}</b> 守住了 ${d.e}${d.n}。<br>押金 <b>$${CH_DEP}</b> 歸地主所有。</p></div>`,ot.color); sfx('bad');
+  await buttons([{t:'繼續',cls:'pri',v:1}]); hide(); await money(o,CH_DEP,null,'rent');
+  logMsg(`⚔️ ${tname(t)} 挑戰 ${d.n} 失敗，押金 $${CH_DEP} 歸 ${tname(ot)}`);
+ } else {
+  show(`<div class="big"><div class="e">🤝</div><h2>平手，地主守住了！</h2><p>連續 ${CH_MAXQ} 題兩組都答對，${d.e}${d.n} 還是 <b style="color:${ot.color}">${esc(ot.name)}</b> 的。<br>押金 <b>$${CH_DEP}</b> 退回給 ${esc(t.name)}。</p></div>`,t.color); sfx('card');
+  await buttons([{t:'繼續',cls:'pri',v:1}]); hide(); await money(k,CH_DEP,null,false);
+  logMsg(`⚔️ ${tname(t)} 挑戰 ${d.n} 平手，押金退回`);
+ }
+ refresh(); save(); busy=false; canRoll(true); setMsg('按「擲骰子」開始');
+}
 const PROD=['番茄','高麗菜','草莓','稻米','茶葉','甘蔗','花生','香蕉','鳳梨','芒果','柑橘','蝴蝶蘭','玫瑰','菊花','聖誕紅'];
 const MKT=[
  {k:'crash',e:'📉',f:(p,n)=>`${p}價格崩盤：${n}過路費減半`,rent:.5,harv:1},
@@ -1161,6 +1253,6 @@ syncAudioBtns(); fitFx(); drawSetup();
 /*A-CLS*/if(STUDENT){} else /*/A-CLS*/try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.teams){ G=s; $('#setup').style.display='none'; start(false); } }catch(e){}
 </script>
 <!--A-CLS--><script src="lib/qrcode.js"></script>
-<script src="class.js?v=20261231"></script><!--/A-CLS-->
+<script src="class.js?v=20270101"></script><!--/A-CLS-->
 </body>
 </html>

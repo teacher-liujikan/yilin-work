@@ -138,6 +138,6 @@ R('</style>\n</head>', THEME + '''</style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script>window.B3ready=new Promise(r=>window._b3r=r); const STUDENT=new URLSearchParams(location.search).get('room');</script>
 </head>''')
-R('</script>\n</body>', '</script>\n<script src="lib/qrcode.js"></script>\n<script src="class.js"></script>\n</body>')
+R('</script>\n</body>', '</script>\n<script src="lib/qrcode.js"></script>\n<script src="class.js?v=20270101"></script>\n</body>')
 open(out + '/index.html', 'w', encoding='utf8').write(t)
 print('index.html', len(t))
